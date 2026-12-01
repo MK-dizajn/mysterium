@@ -102,16 +102,25 @@ export function StoryVideo({
 
     // Krátky zvuk pred videom s hlasom: video začne až po ňom. Pri vypnutom
     // zvuku alebo bez pripraveného súboru sa video spustí hneď ako doteraz.
+    let timer: number | undefined;
+
     if (cueSound && soundManager.canPlay(cueSound)) {
       soundManager.play(cueSound);
-      const timer = window.setTimeout(() => {
+      timer = window.setTimeout(() => {
         video.play().catch(() => setPhase("paused"));
       }, CUE_LEAD_MS);
-
-      return () => window.clearTimeout(timer);
+    } else {
+      video.play().catch(() => setPhase("paused"));
     }
 
-    video.play().catch(() => setPhase("paused"));
+    // Počas videa (má vlastný hlas) sa zvuk mesta stíši a krátke zvuky
+    // nezaznejú; zvuk pred videom zaznel ešte pred týmto stíšením.
+    soundManager.setQuiet("video", true);
+
+    return () => {
+      window.clearTimeout(timer);
+      soundManager.setQuiet("video", false);
+    };
     // Zvuk pred videom sa rozhoduje iba pri spustení videa.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [src]);

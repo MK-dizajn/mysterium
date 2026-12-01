@@ -6503,3 +6503,60 @@ Všetky dĺžky sú v rozpätí zo zoznamu zvukov.
 - zvuky: nové súbory dodá používateľ, potom zapnúť (`ready: false` odstrániť) a vyskúšať na mobile,
 - ďalší krok (mini hry podľa `docs/NAVRH-MINIHIER.md`) iba po potvrdení používateľa,
 - celá séria v prehliadači pri najbližšom kroku (so zapojenou nabíjačkou).
+
+---
+
+## 1. 12. 2026 – Zvuky: 19 hotových súborov (ElevenLabs Sound Effects)
+
+**Dodané:**
+- 19 mp3 (ElevenLabs Sound Effects, 1. 12. 2026), pomenované podľa hry,
+- používateľ uviedol priečinok `Projekty\mysterium-zdroje\zvuky\`, ten však neexistuje,
+- súbory boli priamo v `Projekty\mysterium-zdroje\` spolu s balíkom `zvuky-hotove.zip`; voľné súbory sú s balíkom bajt po bajte zhodné,
+- všetky sú platné mp3 (128 kb/s, 44,1 kHz).
+- `photo-piece-snap` nebol dodaný a ostáva vypnutý.
+
+**Čo je nové:**
+- **`public/sounds/`:**
+  - 19 súborov skopírovaných (rovnaké názvy),
+  - prázdne `city-ambient`, `npc-message` a `puzzle-success` sú tým nahradené.
+- **`lib/soundManager.ts`:**
+  - `ready: false` odstránené pri 19 zvukoch,
+  - tiché ostávajú `photo-piece-snap` (súbor chýba) a `button-click` (voliteľný, nezapojený).
+- **Zvuk mesta (`city-ambient`):**
+  - slučka tichšie na pozadí (hlasitosť 0,3 → 0,2),
+  - nové `soundManager.startAmbient` a `stopAmbient` (obrazovka, kde má hrať) a `setQuiet` (stíšenie),
+  - **pri nahratom hlase** (prehrávač hlasov hlási začiatok a koniec) **aj počas videa s hlasom** (`StoryVideo`) zvuk mesta plynulo stíchne a potom sa plynulo vráti,
+  - `components/audio/CityAmbient.tsx` už len hovorí, či má hrať,
+  - vypínač zvuku v lište ho vypne ako doteraz.
+- **Krátke zvuky:**
+  - nezaznejú počas nahratého hlasu (ako doteraz) ani počas videa s hlasom (nové),
+  - zvuk pred videom Strážcu zaznie ešte pred stíšením a video začne 0,5 s po ňom.
+- **Kontrola zapojenia podľa `docs/ZOZNAM-ZVUKOV.md`:** každý zvuk sa spúšťa na mieste podľa zoznamu:
+  - úloha, rozhovor a video Strážcu, „Prezrieť“,
+  - mini hra a schránka v scéne 9,
+  - truhlica v 3D aj 2D,
+  - skladanie fotografie (`photo-piece-snap`, zatiaľ tichý).
+  - `tile-slide` a `minigame-correct-step` sú hotové, ale hra ich zatiaľ nespúšťa (budúce mini hry), ako je v zozname.
+- **`docs/MEDIA-LICENCIE.md`:** 19 riadkov „ElevenLabs Sound Effects, 1. 12. 2026, komerčné podmienky NEOVERENÉ“; `photo-piece-snap` chýba, `button-click` voliteľný.
+- **`docs/ZOZNAM-ZVUKOV.md`:**
+  - stav pri každom zvuku (hotový so skutočnou dĺžkou alebo chýba), pravidlo pre zvuk mesta,
+  - zoznam zvukov, ktoré sú dlhšie alebo kratšie než zadanie, na posúdenie na mobile.
+- **`docs/KONTROLA-PRED-VYDANIM.md`:** bod o zvukoch, čo vyskúšať na mobile a overiť licenciu.
+
+**Súbory:**
+- `public/sounds/` (19 mp3),
+- `lib/soundManager.ts`, `lib/voicePlayer.ts`, `components/audio/CityAmbient.tsx`, `components/ui/StoryVideo.tsx`,
+- `docs/MEDIA-LICENCIE.md`, `docs/ZOZNAM-ZVUKOV.md`, `docs/KONTROLA-PRED-VYDANIM.md`, `docs/PRACOVNY-DENNIK.md`.
+
+**Testy (na pokyn používateľa iba rýchle kontroly, notebook bez nabíjačky):**
+- **typy:** bez chýb,
+- **lint v upravených súboroch:** bez chýb,
+- **nespustené:**
+  - Node testy,
+  - build,
+  - testy v prehliadači a celá séria (**čaká na neskôr, počítadlo ostáva 4 z 3**).
+- **Pri najbližšom behu treba upraviť staré testy**, ktoré dnes čakajú tiché zvuky (O14, O3, O5, O7, C5, prípadne G1 kvôli zvuku pred videom), a doplniť test stíšenia zvuku mesta pri hlase a videu.
+
+**Server:** nespustený.
+
+**Krokov od poslednej celej série:** 4 z 3 (celá séria čaká, kým bude notebook na nabíjačke).

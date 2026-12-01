@@ -20,20 +20,13 @@ export function CityAmbient({
       currentScreen !== "artifact" &&
       currentScreen !== "npc";
 
+    // Slučka mesta na pozadí; pri nahratom hlase a videu ju soundManager
+    // sám stíši (setQuiet) a vypínač zvuku v lište ju vypne.
     function updateAmbient() {
-      if (
-        shouldPlayAmbient &&
-        !soundManager.isMuted()
-      ) {
-        soundManager.fadeIn(
-          "city-ambient",
-          1800
-        );
+      if (shouldPlayAmbient) {
+        soundManager.startAmbient();
       } else {
-        soundManager.fadeOut(
-          "city-ambient",
-          900
-        );
+        soundManager.stopAmbient();
       }
     }
 
@@ -50,10 +43,7 @@ export function CityAmbient({
         updateAmbient
       );
 
-      soundManager.fadeOut(
-        "city-ambient",
-        900
-      );
+      soundManager.stopAmbient();
     };
   }, [currentScreen]);
 

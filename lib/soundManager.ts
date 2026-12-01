@@ -49,52 +49,41 @@ export const SOUND_SETTING_EVENT =
  * ready: false odstrániť.
  * Zvuky starej truhlice (artifact-unlock, chest-unlock) sú vyradené
  * (23. 11. 2026) – stará truhlica sa v hre nepoužíva.
+ * 1. 12. 2026: 19 hotových zvukov (ElevenLabs Sound Effects) je zapnutých;
+ * tiché ostávajú photo-piece-snap (súbor chýba) a button-click (voliteľný,
+ * nezapojený).
  */
 const sounds: Record<SoundId, SoundConfig> = {
-  "puzzle-success": {
-    src: "/sounds/puzzle-success.mp3",
-    volume: 0.65,
-    ready: false,
-  },
-  "digit-found": {
-    src: "/sounds/digit-found.mp3",
-    volume: 0.5,
-    ready: false,
-  },
+  "puzzle-success": { src: "/sounds/puzzle-success.mp3", volume: 0.65 },
+  "digit-found": { src: "/sounds/digit-found.mp3", volume: 0.5 },
   // Voliteľný, nezapojený (rozhodnutie z 23. 11. 2026).
   "button-click": {
     src: "/sounds/button-click.mp3",
     volume: 0.35,
     ready: false,
   },
-  "npc-message": {
-    src: "/sounds/npc-message.mp3",
-    volume: 0.45,
-    ready: false,
-  },
-  "city-ambient": {
-    src: "/sounds/city-ambient.mp3",
-    volume: 0.3,
-    loop: true,
-    ready: false,
-  },
-  // Zvuky mini hier vyrobí Miloš; kým súbory nie sú, ready: false (ticho).
-  "dial-click": { src: "/sounds/dial-click.mp3", volume: 0.5, ready: false },
-  "tile-slide": { src: "/sounds/tile-slide.mp3", volume: 0.5, ready: false },
-  "minigame-correct-step": { src: "/sounds/minigame-correct-step.mp3", volume: 0.5, ready: false },
-  "minigame-wrong": { src: "/sounds/minigame-wrong.mp3", volume: 0.5, ready: false },
-  "compartment-open": { src: "/sounds/compartment-open.mp3", volume: 0.7, ready: false },
-  "digit-reveal": { src: "/sounds/digit-reveal.mp3", volume: 0.6, ready: false },
-  "hint-open": { src: "/sounds/hint-open.mp3", volume: 0.4, ready: false },
+  "npc-message": { src: "/sounds/npc-message.mp3", volume: 0.45 },
+  // Slučka mesta tichšie na pozadí; pri nahratom hlase a videu sa stíši (startAmbient).
+  "city-ambient": { src: "/sounds/city-ambient.mp3", volume: 0.2, loop: true },
+  // Mini hry.
+  "dial-click": { src: "/sounds/dial-click.mp3", volume: 0.5 },
+  "tile-slide": { src: "/sounds/tile-slide.mp3", volume: 0.5 },
+  "minigame-correct-step": { src: "/sounds/minigame-correct-step.mp3", volume: 0.5 },
+  "minigame-wrong": { src: "/sounds/minigame-wrong.mp3", volume: 0.5 },
+  "compartment-open": { src: "/sounds/compartment-open.mp3", volume: 0.7 },
+  "digit-reveal": { src: "/sounds/digit-reveal.mp3", volume: 0.6 },
+  "hint-open": { src: "/sounds/hint-open.mp3", volume: 0.4 },
+  // Súbor zatiaľ chýba (1. 12. 2026).
   "photo-piece-snap": { src: "/sounds/photo-piece-snap.mp3", volume: 0.5, ready: false },
-  "chest-dial-click": { src: "/sounds/chest-dial-click.mp3", volume: 0.4, ready: false },
-  "chest-lock-open": { src: "/sounds/chest-lock-open.mp3", volume: 0.7, ready: false },
-  "chest-lock-wrong": { src: "/sounds/chest-lock-wrong.mp3", volume: 0.6, ready: false },
-  "chest-shine": { src: "/sounds/chest-shine.mp3", volume: 0.5, ready: false },
-  "chest-key-insert": { src: "/sounds/chest-key-insert.mp3", volume: 0.5, ready: false },
-  "chest-key-turn": { src: "/sounds/chest-key-turn.mp3", volume: 0.6, ready: false },
-  "chest-lid-creak": { src: "/sounds/chest-lid-creak.mp3", volume: 0.6, ready: false },
-  "chest-hasp-release": { src: "/sounds/chest-hasp-release.mp3", volume: 0.6, ready: false },
+  // Truhlica vo finále (3D aj 2D).
+  "chest-dial-click": { src: "/sounds/chest-dial-click.mp3", volume: 0.4 },
+  "chest-lock-open": { src: "/sounds/chest-lock-open.mp3", volume: 0.7 },
+  "chest-lock-wrong": { src: "/sounds/chest-lock-wrong.mp3", volume: 0.6 },
+  "chest-shine": { src: "/sounds/chest-shine.mp3", volume: 0.5 },
+  "chest-key-insert": { src: "/sounds/chest-key-insert.mp3", volume: 0.5 },
+  "chest-key-turn": { src: "/sounds/chest-key-turn.mp3", volume: 0.6 },
+  "chest-lid-creak": { src: "/sounds/chest-lid-creak.mp3", volume: 0.6 },
+  "chest-hasp-release": { src: "/sounds/chest-hasp-release.mp3", volume: 0.6 },
 };
 
 /**
@@ -112,10 +101,17 @@ function clampVolume(volume: number) {
   return Math.max(0, Math.min(1, volume));
 }
 
+/** Čo práve stíši zvuky: nahratý hlas alebo video s hlasom. */
+type QuietReason = "voice" | "video";
+
 class SoundManager {
   private activeSounds = new Map<SoundId, HTMLAudioElement>();
   private activeFades = new Map<SoundId, FadeState>();
   private muted = false;
+  /** Zvuk mesta: hráč je na obrazovke, kde má hrať (CityAmbient). */
+  private ambientWanted = false;
+  /** Hrá nahratý hlas alebo video s hlasom: zvuk mesta sa stíši, krátke zvuky nezaznejú. */
+  private quietReasons = new Set<QuietReason>();
 
   constructor() {
     if (typeof window !== "undefined") {
@@ -171,8 +167,12 @@ class SoundManager {
   }
 
   play(soundId: SoundId) {
-    // Krátky zvuk nikdy neznie súčasne s nahratým hlasom.
-    if (!this.canPlay(soundId) || isVoicePlaying()) {
+    // Krátky zvuk nikdy neznie súčasne s nahratým hlasom ani s videom s hlasom.
+    if (
+      !this.canPlay(soundId) ||
+      isVoicePlaying() ||
+      this.quietReasons.has("video")
+    ) {
       return;
     }
 
@@ -351,6 +351,48 @@ class SoundManager {
 
   isMuted() {
     return this.muted;
+  }
+
+  /** Zvuk mesta má hrať (slučka tichšie na pozadí), ak ho nič nestíši. */
+  startAmbient() {
+    this.ambientWanted = true;
+    this.updateAmbient();
+  }
+
+  /** Zvuk mesta nemá hrať (úvodná obrazovka, artefakt, rozhovor). */
+  stopAmbient() {
+    this.ambientWanted = false;
+    this.updateAmbient();
+  }
+
+  /**
+   * Nahratý hlas alebo video s hlasom začal (true) či skončil (false).
+   * Počas neho sa zvuk mesta plynulo stíši a krátke zvuky nezaznejú.
+   */
+  setQuiet(reason: QuietReason, active: boolean) {
+    if (this.quietReasons.has(reason) === active) {
+      return;
+    }
+
+    if (active) {
+      this.quietReasons.add(reason);
+    } else {
+      this.quietReasons.delete(reason);
+    }
+
+    this.updateAmbient();
+  }
+
+  private updateAmbient() {
+    if (
+      this.ambientWanted &&
+      this.quietReasons.size === 0 &&
+      this.canPlay("city-ambient")
+    ) {
+      this.fadeIn("city-ambient", 1800);
+    } else {
+      this.fadeOut("city-ambient", 600);
+    }
   }
 }
 

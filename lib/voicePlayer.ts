@@ -138,6 +138,9 @@ class VoicePlayer {
       document.documentElement.dataset.voicePlaying = this.state.src ?? "";
     }
 
+    // Počas hlasu sa zvuk mesta stíši a krátke zvuky nezaznejú.
+    soundManager.setQuiet("voice", Boolean(this.state.src));
+
     this.listeners.forEach((listener) => listener());
   }
 
