@@ -6738,3 +6738,34 @@ po obnovení samostatne: c1, d2, e5, e5:reduced : TEST: všetko OK
 **Server:** po testoch spustený pre mobil, beží do pokynu používateľa.
 
 **Krokov od poslednej celej série:** 2 z 3.
+
+**Oprava zápisu:** v predchádzajúcom zázname má byť „vypínač zvuku v lište“ (nie „v lišt“).
+
+---
+
+## 7. 12. 2026 – Mini hra scény 2, krok A: ilustrácia najužšieho domu
+
+**Schválený návrh mini hry scény 2:**
+- posuvné puzzle 3 × 3 s výklenkom v stene,
+- nápovedy v mini hre zadarmo, iba „Preskočiť (−10 bodov)“ ako v scéne 9,
+- vlastná ilustrácia kódom,
+- vo výklenku mosadzný žetón s číslicou.
+- Postup po krokoch: A ilustrácia, B mechanika.
+
+**Krok A (používateľ schválil ilustráciu):**
+- **`components/minigames/NarrowHouseArt.tsx`:** vlastná kresba (SVG 300 × 300) v štýle starej rytiny:
+  - sépiový papier so starnutím, tušové čiary, šrafovanie,
+  - Michalská veža s bránou, ochodzou, cibuľovou strechou, lucernou a sochou,
+  - vpravo vtesnaný najužší dom (bez čísla domu), susedná stavba s vikierom a komínom, dlažba, oblaky a vtáky, dvojitý rám.
+  - Bez fotky, bez znaku mesta, bez vodoznaku.
+- **Rozvrhnutie pre mriežku 3 × 3:**
+  - vrchol veže v ľavom hornom dieliku,
+  - najužší dom v strednom stĺpci vedľa veže,
+  - dlažba v spodnom riadku,
+  - každý dielik je rozpoznateľný.
+  - Výrez dielika cez `viewBox`.
+- **`app/nahlad/najuzsi-dom/page.tsx`:** samostatná stránka iba na náhľad (celý obrázok a rozdelenie na dieliky). Hra ju nepoužíva; v kroku B sa odstráni, keď bude obrázok priamo v mini hre.
+
+**Testy:** typy a lint bez chýb, snímka náhľadu v testovacom prehliadači bez chýb. Používateľ si ilustráciu pozrel na mobile a schválil ju.
+
+**Krokov od poslednej celej série:** 2 z 3 (iba ilustrácia, celá séria po kroku B podľa počítadla).
