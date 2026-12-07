@@ -6560,3 +6560,70 @@ Všetky dĺžky sú v rozpätí zo zoznamu zvukov.
 **Server:** nespustený.
 
 **Krokov od poslednej celej série:** 4 z 3 (celá séria čaká, kým bude notebook na nabíjačke).
+
+---
+
+## 7. 12. 2026 – Testy po zapnutí zvukov a celá séria v prehliadači
+
+Notebook na nabíjačke. Na pokyn používateľa „môžeš vykonať test“.
+
+**Stratené pomocné súbory testov:**
+- okolo 2. 12. 2026 upratovanie dočasných súborov Windows zmazalo časť testovacích pomôcok mimo projektu (zložka testov v `AppData\Local\Temp`):
+  - 18 spúšťačov testov v prehliadači,
+  - uložené hry, z ktorých testy vychádzajú (pri Strážcovi, koniec aktu III, uloženia pre C1 a E5),
+  - zoznam starých odpovedí pre test L1,
+  - časť starej kópie projektu pre D2.
+- **Obnovené:**
+  - spúšťače podľa zachovaného vzoru,
+  - uložené hry prehratím celej kapitoly v engine (ako test B7, skóre 1010),
+  - uloženia pre E5 hernou funkciou odomknutia aktu zo záznamov v dátach (bez čitateľného kódu),
+  - uloženia pre C1 jeho zachovaným generátorom,
+  - zoznam odpovedí pre L1 z histórie gitu (stav pred krokom L1),
+  - test D2 si teraz vždy vyrobí čerstvú kópiu projektu.
+- Samotné testy (`*-browser.mjs`, Node testy) ostali.
+- **Návrh na neskôr:** presunúť testy do projektu, aby ich upratovanie nemohlo zmazať.
+
+**Staré testy upravené na zapnuté zvuky:**
+- O14 (Node a prehliadač): 19 hotových zvukov, tiché `photo-piece-snap` a `button-click`, stíšenie zvuku mesta pri hlase a videu,
+- O5, O7: zvuky truhlice zapnuté,
+- C5: nové znenie bodu o zvukoch v KONTROLE,
+- O14 v prehliadači navyše meria hlasitosť a začiatok každého súboru.
+
+**Výsledky:**
+- **Node:** 41 testov OK. **Typy:** bez chýb. **Lint:** 14 starých problémov, v upravených súboroch žiadny.
+- **Celá séria v prehliadači:** 52 behov, 78 minút, server najviac 110 MB:
+  - 46 OK,
+  - **C1, D2, E5 (oba režimy):** chýbajúce uložené hry; po obnovení samostatne všetky OK,
+  - **O14 (oba režimy), 2 chyby, skutočný problém so zvukmi:** pozri nižšie.
+- Zvuk mesta pri hlase aj počas videa stíchne a po hlase sa vráti. Krátky zvuk počas hlasu nezaznie. Zvuk pred videom Strážcu zaznie a video začne o 0,5 s neskôr. Vypínač v lište všetko stíši a nič sa nesťahuje. Všetko overené v O14, OK.
+
+**Zistený problém – dodané zvuky sú takmer tiché:**
+- 18 krátkych zvukov z `Projekty\mysterium-zdroje\` (a `zvuky-hotove.zip`), ktoré sú od 1. 12. v hre:
+  - najhlasnejšie miesto majú iba −23 až −56 dB (bežne −1 až −6 dB),
+  - toto najhlasnejšie miesto je až na samom konci súboru,
+  - vyzerá to, že pri úprave sa odstrihla zvuková časť a ostal tichý úvod.
+- **Pôvodné súbory** v `Stiahnuté\skupina 1–3` majú normálnu hlasitosť (−0,3 až −20 dB, iba `npc-message` −32 dB) a zvuk začína do 0,3 s.
+- **Zvuk mesta je v poriadku** (−15 dB).
+- Súbory som nemenil, rozhodne používateľ: dať do hry pôvodné súbory alebo dodať nové správne upravené.
+
+**Celý výpis série** (dlhé riadky O14 sú skrátené, hodnoty sú vyššie):
+
+```
+b3b, b4b, b4c1, b4c2, b4c3, b4c3:reduced : TEST: všetko OK
+c1           : chýba uložená hra (ENOENT)
+d2           : chýba súbor kópie projektu (ENOENT)
+d3a, d4, d5, c6, g1, g1:reduced : TEST: všetko OK
+e5, e5:reduced : chýba uložená hra (ENOENT)
+f3, f3:reduced, h2, h2:reduced, h3, h3:reduced, i1, i1:reduced : TEST: všetko OK
+k2, k2:reduced, k3, k3:reduced, l1, l1:reduced, n1, n1:reduced : TEST: všetko OK
+o1, o1:reduced, o3, o3:reduced, o4, o4:reduced, o5, o5:reduced : TEST: všetko OK
+o6, o6:reduced, o7, o7:reduced, o9, o9:reduced : TEST: všetko OK
+o12, o12:reduced, o13, o13:reduced : TEST: všetko OK
+o14, o14:reduced : TEST: 2 chýb (18 zvukov takmer tichých, zvuk až na konci súboru)
+trvanie: 78 min, server najviac 110 MB
+po obnovení samostatne: c1, d2, e5, e5:reduced : TEST: všetko OK
+```
+
+**Server:** po testoch zastavený.
+
+**Krokov od poslednej celej série:** 0 z 3.
