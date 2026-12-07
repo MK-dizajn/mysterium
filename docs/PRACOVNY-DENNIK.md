@@ -6627,3 +6627,55 @@ po obnovení samostatne: c1, d2, e5, e5:reduced : TEST: všetko OK
 **Server:** po testoch zastavený.
 
 **Krokov od poslednej celej série:** 0 z 3.
+
+---
+
+## 7. 12. 2026 – Opravené zvuky (náhrada takmer tichých súborov z 1. 12.)
+
+**Dodané:**
+- opravené zvuky; používateľ: chyba bola v jeho spracovaní, zvuk ostal iba na konci súboru,
+- používateľ uviedol `Projekty\mysterium-zdroje\zvuky\`, súbory však boli o úroveň nižšie, v `zvuky\zvuky-hotove-opravene\` (19 mp3, 7. 12. 2026),
+- 18 súborov je iných ako chybné z 1. 12., `city-ambient` je bajt po bajte rovnaký (bol v poriadku).
+
+**Čo je zmenené:**
+- 19 súborov v `public/sounds/` prepísaných,
+- `lib/soundManager.ts` bez zmeny (na pokyn používateľa).
+
+**Meranie hotových súborov** (hranica používateľa: najhlasnejšie miesto lepšie ako −15 dB):
+
+| Zvuk | Dĺžka | Najhlasnejšie miesto | V poriadku |
+|---|---|---|---|
+| puzzle-success | 0,31 s | −3,2 dB | áno |
+| npc-message | 0,23 s | −10,5 dB | áno |
+| digit-found | 0,61 s | −5,8 dB | áno |
+| city-ambient | 28,5 s | −15,2 dB | o 0,2 dB pod hranicou (tichá slučka na pozadí, súbor nezmenený) |
+| dial-click | 0,34 s | −9,2 dB | áno |
+| minigame-wrong | 0,18 s | −9,7 dB | áno |
+| hint-open | 0,43 s | −10,7 dB | áno |
+| compartment-open | 1,42 s | −4,2 dB | áno |
+| digit-reveal | 1,03 s | −7,9 dB | áno |
+| tile-slide | 0,35 s | −10,5 dB | áno |
+| minigame-correct-step | 0,35 s | −9,3 dB | áno |
+| chest-dial-click | 0,17 s | −11,4 dB | áno |
+| chest-lock-open | 0,17 s | −5,0 dB | áno |
+| chest-lock-wrong | 0,27 s | −5,6 dB | áno |
+| chest-shine | 0,68 s | −8,1 dB | áno |
+| chest-hasp-release | 0,51 s | −4,0 dB | áno |
+| chest-key-insert | 0,69 s | −6,5 dB | áno |
+| chest-key-turn | 0,62 s | −8,3 dB | áno |
+| chest-lid-creak | 1,19 s | −4,7 dB | áno |
+
+- Zvuk začína do 0,03 s; iba `chest-hasp-release`, `chest-key-turn` a `chest-lid-creak` majú na začiatku 0,21 až 0,27 s pokojnej časti.
+
+**Testy (na pokyn používateľa iba O14):**
+- O14 v prehliadači, oba režimy, všetko OK:
+  - zvuky hrajú, vypínač stíši všetko,
+  - zvuk mesta pri hlase a videu stíchne,
+  - zvuk pred videom Strážcu zaznie skôr než video,
+  - všetky súbory počuteľné a začnú do 0,3 s.
+- Test si na čas behu spustil vlastný testovací server a po teste ho zastavil.
+- Iné testy ani build neboli spustené.
+
+**Súbory:** `public/sounds/` (18 zmenených mp3), `docs/PRACOVNY-DENNIK.md`.
+
+**Krokov od poslednej celej série:** 1 z 3.
