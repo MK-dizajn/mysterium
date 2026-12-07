@@ -12,3 +12,4 @@ export * from "./finale";
 export * from "./maps";
 export * from "./unlockCodes";
 export * from "./minigames/dateDials";
+export * from "./minigames/slidingPuzzle";

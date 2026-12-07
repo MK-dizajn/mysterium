@@ -428,6 +428,119 @@ function CasketArt({ idPrefix, digit, look, tooth, frame }: CasketArtProps) {
   );
 }
 
+/** Kamene múru okolo výklenku: [x, y, šírka, výška] (pevné, kresba sa nemení). */
+const WALL_STONES = [
+  [14, 20, 58, 30], [76, 18, 70, 32], [150, 20, 62, 30], [216, 18, 90, 32],
+  [10, 54, 44, 32], [58, 54, 52, 30], [208, 54, 56, 30], [268, 54, 42, 32],
+  [14, 90, 70, 32], [236, 90, 72, 32],
+  [10, 126, 64, 30], [244, 126, 66, 30],
+  [14, 160, 58, 32], [246, 160, 62, 32],
+  [10, 196, 72, 30], [86, 198, 64, 28], [154, 198, 78, 28], [236, 196, 74, 30],
+  [14, 230, 54, 26], [72, 230, 82, 26], [158, 230, 60, 26], [222, 230, 86, 26],
+] as const;
+
+type NicheArtProps = {
+  idPrefix: string;
+  digit: string;
+  frame: CasketArtProps["frame"];
+};
+
+/**
+ * Výklenok v múre (scéna 2, SVG 320 × 270): uvoľnený kameň sa vysunie,
+ * zvnútra vyjde svetlo a vo výklenku sa ukáže mosadzný žetón s číslicou.
+ */
+function NicheArt({ idPrefix, digit, frame }: NicheArtProps) {
+  const id = (name: string) => `${idPrefix}-${name}`;
+  const url = (name: string) => `url(#${id(name)})`;
+  // Oblúkový otvor výklenku a kameň, ktorý ho zakrýva.
+  const opening = "M112,192 V104 A48,40 0 0 1 208,104 V192 Z";
+
+  return (
+    <svg
+      viewBox="0 0 320 270"
+      className={`niche niche--${frame} block h-auto w-full max-w-[300px]`}
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id={id("stone")} x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stopColor="#b9a684" />
+          <stop offset="1" stopColor="#7d6a4c" />
+        </linearGradient>
+        <linearGradient id={id("loose")} x1="0" x2="1" y1="0" y2="1">
+          <stop offset="0" stopColor="#c8b591" />
+          <stop offset="1" stopColor="#8a7655" />
+        </linearGradient>
+        <radialGradient id={id("hollow")} cx="50%" cy="60%" r="65%">
+          <stop offset="0" stopColor="#3a2a16" />
+          <stop offset="1" stopColor="#0e0904" />
+        </radialGradient>
+        <radialGradient id={id("glow")} cx="50%" cy="60%" r="50%">
+          <stop offset="0" stopColor="#fff3c4" stopOpacity="0.85" />
+          <stop offset="0.5" stopColor="#fbbf24" stopOpacity="0.3" />
+          <stop offset="1" stopColor="#fbbf24" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id={id("brass")} cx="38%" cy="32%" r="75%">
+          <stop offset="0" stopColor="#fbe7a1" />
+          <stop offset="0.5" stopColor="#c9962f" />
+          <stop offset="1" stopColor="#6b4a14" />
+        </radialGradient>
+        <clipPath id={id("opening")}>
+          <path d={opening} />
+        </clipPath>
+      </defs>
+
+      {/* Múr: malta a kamene. */}
+      <rect width="320" height="270" fill="#4a3c2a" />
+      {WALL_STONES.map(([x, y, w, h]) => (
+        <rect key={`${x}-${y}`} x={x} y={y} width={w} height={h} rx="4" fill={url("stone")} stroke="#3a2c1a" strokeWidth="1" />
+      ))}
+      {/* Oblúk z klinových kameňov okolo výklenku. */}
+      <path d="M100,194 V104 A60,52 0 0 1 220,104 V194" fill="none" stroke="#9c8a68" strokeWidth="14" />
+      <path d="M100,194 V104 A60,52 0 0 1 220,104 V194" fill="none" stroke="#3a2c1a" strokeWidth="1" strokeDasharray="1 17" />
+
+      {/* Dutina výklenku, svetlo a žetón. */}
+      <path data-compartment-lining d={opening} fill={url("hollow")} />
+      <g clipPath={url("opening")}>
+        <ellipse data-compartment-glow className="niche-glow" cx="160" cy="150" rx="70" ry="60" fill={url("glow")} />
+        <g data-compartment-contents="digit" className="niche-token">
+          <ellipse cx="160" cy="184" rx="30" ry="5" fill="#000" opacity="0.45" />
+          <circle cx="160" cy="150" r="30" fill={url("brass")} stroke="#5a3d10" strokeWidth="2" />
+          <circle cx="160" cy="150" r="24" fill="none" stroke="#5a3d10" strokeOpacity="0.6" strokeWidth="1" />
+          <text x="160" y="165" textAnchor="middle" fontSize="38" fontWeight="900" fontFamily="Georgia, serif" fill="#fff3c4" opacity="0.5">
+            {digit}
+          </text>
+          <text data-engraved-digit className="niche-digit" x="160" y="163" textAnchor="middle" fontSize="38" fontWeight="900" fontFamily="Georgia, serif" fill="#4a3008" stroke="#2a1a04" strokeWidth="3" paintOrder="stroke">
+            {digit}
+          </text>
+        </g>
+      </g>
+
+      {/* Uvoľnený kameň: najprv sa zachveje, potom sa vysunie a zmizne. */}
+      <g data-compartment-lid className="niche-stone">
+        <path d={opening} fill={url("loose")} stroke="#3a2c1a" strokeWidth="1.5" />
+        <path d="M122,120 C140,116 170,126 198,118" fill="none" stroke="#3a2c1a" strokeOpacity="0.35" />
+        <path d="M120,164 C150,170 178,158 200,166" fill="none" stroke="#3a2c1a" strokeOpacity="0.35" />
+        <circle cx="140" cy="142" r="2" fill="#3a2c1a" opacity="0.4" />
+        <circle cx="184" cy="134" r="1.6" fill="#3a2c1a" opacity="0.4" />
+      </g>
+
+      {/* Prach z malty. */}
+      {DUST.map(([x, y, r, delay]) => (
+        <circle
+          key={`${x}-${y}`}
+          data-dust
+          className="niche-dust"
+          cx={x + 2}
+          cy={y + 70}
+          r={r}
+          fill="#e8dcc0"
+          style={{ animationDelay: `${0.9 + delay}s` }}
+        />
+      ))}
+    </svg>
+  );
+}
+
 /**
  * Tajná schránka: pečať praskne, západka cvakne, veko sa odklopí, zvnútra
  * vyjde svetlo a zo zamatu sa nadvihne obsah (zub kľúča s číslicou).
@@ -506,9 +619,12 @@ export function SecretCompartment({ digit, text, look = {}, tooth, onDone }: Sec
     timersRef.current.push(window.setTimeout(done, AFTER_SKIP_MS));
   }
 
-  const art = (frame: CasketArtProps["frame"], prefix: string) => (
-    <CasketArt idPrefix={prefix} digit={digit} look={look} tooth={tooth} frame={frame} />
-  );
+  const art = (frame: CasketArtProps["frame"], prefix: string) =>
+    look.shape === "niche" ? (
+      <NicheArt idPrefix={prefix} digit={digit} frame={frame} />
+    ) : (
+      <CasketArt idPrefix={prefix} digit={digit} look={look} tooth={tooth} frame={frame} />
+    );
 
   return (
     <div data-secret-compartment className="mt-5 flex w-full flex-col items-center">

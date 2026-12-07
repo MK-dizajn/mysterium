@@ -1805,8 +1805,92 @@ body {
   fill: #fff3c4;
 }
 
+/*
+ * ===== Výklenok v múre (scéna 2) =====
+ * 0,1 s kameň sa chveje · 0,8 s vysunie sa a zmizne · 1 s svetlo ·
+ * 1,5 s žetón vystúpi · 2,2 s číslica sa rozžiari. Spolu 2,6 s.
+ */
+@keyframes niche-wobble {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+
+  25% {
+    transform: translate(-2px, 0);
+  }
+
+  75% {
+    transform: translate(2px, 0);
+  }
+}
+
+@keyframes niche-slide-out {
+  from {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+
+  to {
+    opacity: 0;
+    transform: translate(26px, 34px) scale(1.08);
+  }
+}
+
+@keyframes niche-token-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.niche-stone {
+  transform-box: view-box;
+  transform-origin: 160px 150px;
+}
+
+.niche--animated .niche-stone {
+  animation:
+    niche-wobble 0.15s linear 0.1s 4,
+    niche-slide-out 0.8s cubic-bezier(0.45, 0, 0.2, 1) 0.8s both;
+}
+
+.niche--animated .niche-glow {
+  animation: casket-fade-in 0.8s ease-out 1s both;
+}
+
+.niche--animated .niche-dust {
+  animation: casket-dust 1.4s ease-out both;
+}
+
+.niche--animated .niche-token {
+  animation: niche-token-rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) 1.5s both;
+}
+
+.niche--animated .niche-digit {
+  animation: casket-digit-light 0.3s ease-out 2.2s both;
+}
+
+.niche--closed .niche-glow,
+.niche--closed .niche-dust,
+.niche--closed .niche-token,
+.niche--open .niche-stone,
+.niche--open .niche-dust {
+  opacity: 0;
+}
+
+.niche--open .niche-digit {
+  fill: #fff3c4;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .casket *,
+  .niche *,
   .minigame-shake {
     animation: none !important;
   }

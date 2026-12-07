@@ -102,6 +102,31 @@ Nájdi fasádu, ktorá je nápadne užšia než všetky ostatné. Keď dom objav
               countPoints: OLD_TOWN_TOWERS,
               countLabel: "Veža",
             },
+            // Mini hra (M2): posuvné puzzle 3 × 3 s vlastnou kresbou najužšieho domu.
+            minigame: {
+              type: "slidingPuzzle",
+              art: "narrowHouse",
+              size: 3,
+              seed: 2026,
+              shuffleMoves: 30,
+              artLabel:
+                "Obraz Michalskej veže s bránou a najužšieho domu, rozstrihaný na osem dielikov.",
+              intro:
+                "Pátrač rozstrihal obraz najužšieho domu na dieliky. Poskladaj ho a ukáže sa, čo ukryl v jeho múre.",
+              solvedText: "Obraz je celý. V múre domu niečo zaškrípalo.",
+              hints: [
+                "Začni rohom s bránou: vrchol veže patrí do ľavého horného rohu.",
+                "Úzky dom patrí do stredného stĺpca, hneď vedľa veže; dlažba je celá v spodnom riadku.",
+                "Na dielikoch sa ukážu písmená A až H. Zoraď ich po riadkoch zľava doprava, voľné miesto ostane vpravo dole.",
+              ],
+              compartment: {
+                openText:
+                  "Kameň v múre povolil. Vo výklenku leží mosadzný žetón s vyrytou číslicou.",
+                look: { shape: "niche", contents: "digit" },
+              },
+              // Hráč s čítačkou obrazovky obrázok nevidí: môže hru preskočiť bez pokuty.
+              accessibleFreeSkip: true,
+            },
             evidenceOrder: 2,
             actId: "act-1",
           },

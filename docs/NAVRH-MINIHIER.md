@@ -97,13 +97,21 @@ Rozhodnutia autora z 23. 11. 2026. Každá podmienka sa splní **v tom istom kro
 - **Scéna 9 – dátum na číselníkoch (hotové):**
   - rok 1805 ostáva v texte hry (príbeh a artefakt),
   - deň a mesiac sú iba na tabuli (a v 3. nápovede mini hry).
+- **Scéna 2 – posuvné puzzle (hotové 7. 12. 2026):**
+  - obraz je vlastná kresba kódom v štýle starej rytiny (Michalská veža s bránou, najužší dom, susedná stavba, dlažba), bez znaku mesta a **bez čísla domu**,
+  - mriežka 3 × 3, jedno voľné miesto vpravo dole; zamiešanie je vždy rovnaké a riešiteľné,
+  - ovládanie: ťuknutie, potiahnutie prstom, šípky na klávesnici; čítačka počuje písmeno, riadok, stĺpec a smer posunu,
+  - nápovedy zadarmo, iba „Preskočiť (−10 bodov)“ ako v scéne 9; 3. nápoveda ukáže na dielikoch **písmená A až H** (namiesto čísel, aby sa nemiešali s číslom domu) a povie poradie,
+  - na konci výklenok v múre: kameň sa vysunie a vo výklenku leží mosadzný žetón s číslicou,
+  - hráč s čítačkou môže hru preskočiť bez pokuty,
+  - orientačné číslo domu hráč stále hľadá na reálnej fasáde (úloha scény), mini hra ho nikde neukazuje.
 
 ## Typy mini hier
 
 | Typ | Ako sa hrá | Väzba na miesto | Nápovedy (3 stupne) | Kde v kapitole I |
 |---|---|---|---|---|
 | **Otočná ružica** (vylepšené otáčanie) | Na žetóne je otočný prstenec s menami miest. Hráč ho otočí tak, aby šípka ukazovala na mesto s najkratšou cestou. Žetón cvakne a na hrane sa rozžiari číslica. | Bronzový kruh v dlažbe: smer a vzdialenosti. | 1. Pozri sa na kruh v dlažbe. 2. Hľadaj najkratšie číslo. 3. Otoč šípku na Viedeň. | scéna 1 |
-| **Posuvné puzzle + tajná schránka** | Mapa je rozbitá na 3 × 3 dieliky (jeden chýba), hráč ich posúva. Po zložení sa na obrázku otvorí tajná schránka s číslicou. | Obrázok je pohľad na úzky dom; kontrolné miesto: číslo domu na dieliku musí sedieť so skutočným. | 1. Začni rohom s bránou. 2. Úzky dom patrí doprava od brány. 3. Ukáže sa obrys zloženého obrázka. | scéna 2 |
+| **Posuvné puzzle + tajná schránka** | Obraz je rozbitý na 3 × 3 dieliky (jeden chýba), hráč ich posúva. Po zložení sa v múre otvorí výklenok so žetónom a číslicou. | Obrázok je pohľad na Michalskú vežu a úzky dom (bez čísla domu – to hráč hľadá na fasáde). | 1. Začni rohom s bránou. 2. Úzky dom patrí do stredného stĺpca vedľa veže. 3. Na dielikoch sa ukážu písmená A až H a poradie. | scéna 2 (hotové) |
 | **Šifra (posun písmen)** | Na zadnej strane listu je zašifrovaný riadok. Hráč otáča šifrovacím kolieskom (posun abecedy), kým nevznikne čitateľné slovo, ktoré je číslica slovom. | Posun = počet slov latinského nápisu na lekárni. | 1. Pátrač šifroval podľa nápisu. 2. Spočítaj slová nápisu. 3. Posuň o daný počet. | scéna 3 |
 | **Kryptex / číselníky** | Pečať je valec so 4 krúžkami číslic. Nastaviť správny rok, potom sa valec otvorí a vnútri je pergamen s číslicou. | Rok založenia z pamätnej tabule. | 1. Na tabuli je rok. 2. Je to 15. storočie. 3. Prvé dve číslice. | scéna 4 |
 | **Hľadanie rozdielov** | Stará rytina priečelia vedľa prázdneho rámu. Hráč porovnáva so skutočnou budovou a ťuká na miesta, kde sa rytina líši (3 rozdiely). Po treťom sa erb otvorí. | Priečelie paláca; rozdiely sú viditeľné iba na mieste. | 1. Pozri sa hore na štít. 2. Porovnaj okná a sochy. 3. Rozsvietia sa oblasti. | scéna 5 |
@@ -239,7 +247,7 @@ Každý krok bude mať test pred a po zmene, build, lint, denník a commit iba d
 |---|---|---|
 | M0 | Rámec: `MiniGameShell`, nápovedy, „Preskočiť“ s pokutou, uloženie stavu, tajná schránka 2D, vibrácia, dáta `minigame` | 1 väčší krok |
 | M1 | Scéna 9: dátum na číselníkoch + schránka (používa logiku koliesok z truhlice, overený detail) | 1 krok |
-| M2 | Scéna 2: posuvné puzzle + schránka | 1 krok |
+| M2 | Scéna 2: posuvné puzzle + schránka (výklenok v múre) – **hotové 7. 12. 2026**, písmená A až H namiesto čísel | 1 krok |
 | M3 | Scéna 4: kryptex (rok z tabule, treba overiť) | 1 krok |
 | M4 | Scéna 3: šifra | 1 krok |
 | M5 | Scéna 1: otočná ružica (3D žetón ostáva) | 1 krok |

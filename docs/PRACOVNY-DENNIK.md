@@ -6769,3 +6769,48 @@ po obnovení samostatne: c1, d2, e5, e5:reduced : TEST: všetko OK
 **Testy:** typy a lint bez chýb, snímka náhľadu v testovacom prehliadači bez chýb. Používateľ si ilustráciu pozrel na mobile a schválil ju.
 
 **Krokov od poslednej celej série:** 2 z 3 (iba ilustrácia, celá séria po kroku B podľa počítadla).
+
+---
+
+## 7. 12. 2026 – Mini hra scény 2, krok B: posuvné puzzle a výklenok v múre (M2)
+
+**Ilustrácia** bola commitnutá zvlášť už v kroku A (commit `029c4e7`), tento commit obsahuje iba mechaniku.
+
+**Čo pribudlo:**
+- **`engine/minigames/slidingPuzzle.ts`:** logika posuvného puzzle:
+  - stav = rozloženie dielikov po pozíciách, voľné miesto vpravo dole,
+  - posun iba dielika vedľa voľného miesta, šípky na klávesnici,
+  - kontrola uloženého stavu (po F5 sa poškodený stav nahradí novým zamiešaním),
+  - zamiešanie je vždy rovnaké (semienko) a vždy riešiteľné; najkratšie riešenie má 22 ťahov,
+  - písmená dielikov A až H.
+- **`types/game.ts`:** nový typ mini hry `slidingPuzzle` a tvar schránky `niche` (výklenok v múre).
+- **`components/minigames/SlidingPuzzleGame.tsx`:** hracia plocha 3 × 3 s výrezmi kresby najužšieho domu:
+  - posun ťuknutím, potiahnutím prstom (od 18 px, iba smerom k voľnému miestu) aj šípkou,
+  - pohyb dielika 150 ms, pri vypnutých animáciách skok,
+  - čítačka: „Dielik B, riadok 1, stĺpec 2 – posunúť doľava“ a ohlásenie každého posunu,
+  - zvuky: `tile-slide` pri posune, `minigame-correct-step` keď dielik dosadne na svoje miesto, `puzzle-success` po poskladaní (+ vibrácia),
+  - poskladaný obraz ostane 0,9 s (pri vypnutých animáciách 0,3 s), potom sa otvorí výklenok,
+  - po 3. nápovede sa na dielikoch ukážu písmená.
+- **`MiniGame.tsx`:** rámec rozozná posuvné puzzle (začiatočný stav, overenie uloženého stavu, písmená po 3. nápovede).
+- **`SecretCompartment.tsx` + `globals.css`:** výklenok v múre:
+  - kamenný múr s oblúkom, uvoľnený kameň sa zachveje a vysunie,
+  - zvnútra svetlo, mosadzný žetón s vyrytou číslicou vystúpi a rozžiari sa (spolu 2,6 s, ťuknutím hneď koniec),
+  - pri vypnutých animáciách iba prelínanie.
+- **Dáta scény 2** (`tajna-stopa-michalska.ts`): mini hra s úvodom, 3 nápovedami zadarmo, „Preskočiť (−10 bodov)“, bezplatné preskočenie pre čítačku, výklenok so žetónom. V textoch mini hry nie je žiadna číslica ani číslo domu; neopakujú zadanie úlohy.
+- **Odstránený náhľad** `app/nahlad/najuzsi-dom/page.tsx` (obrázok je už priamo v hre).
+- **Dokumenty:** `NAVRH-MINIHIER.md` (M2 hotová, písmená namiesto čísel), `ZOZNAM-ZVUKOV.md` (`tile-slide` a `minigame-correct-step` zapojené), `KONTROLA-PRED-VYDANIM.md` (vyskúšať puzzle na mobile prstom a s čítačkou VoiceOver aj TalkBack).
+
+**Poznámka:** staré uložené hry, ktoré už majú predmet scény 2 v batohu, mini hru neuvidia (predmet sa ukladá celý, ako pri scéne 9). Nová hra ju má.
+
+**Testy:**
+- **Pred zmenou:** posledné stále testy z dnešného dopoludnia (Node 41 OK, O14 OK).
+- Typy a lint bez chýb (prvá kontrola typov hlásila zastaraný záznam náhľadu v priečinku `.next`; zostavenie ho obnovilo).
+- **Node:** 42 testov OK.
+  - nový test **O15** (logika, rovnaké a riešiteľné zamiešanie, dáta, texty bez číslic, zapojenie zvukov, dokumenty, odstránený náhľad),
+  - **O1** doplnený o pravidlo pre posuvné puzzle (3. nápoveda prezradí poradie),
+  - **N1** upravený: mini hru má už aj scéna 2 (zámerná zmena).
+- **Prehliadač, nový test O15** v oboch režimoch OK: 320 a 360 px (dieliky aspoň 44 px, bez posúvania do strany), ťuknutie, nesusedný dielik, šípka, ťah prstom (aj opačný ťah a ťuknutie hneď po ťahu), F5 uprostred hry, poskladanie, zvuky, výklenok so žetónom a číslicou zo hry, zápis do zápisníka, „Preskočiť“ po 3 nápovedách (−10), bezplatné preskočenie pre čítačku.
+  - **Chyba v mojom teste:** prvý beh vo vypnutých animáciách čakal pohyb dielika presne 0 s, hra má 0,00001 s (spoločné pravidlo pre vypnuté animácie). Test opravený, potom OK.
+- **N1 a O14** v oboch režimoch OK.
+
+**Krokov od poslednej celej série:** 3 z 3 – **celá séria je na rade** (spustí sa s používateľom pri nabíjačke).

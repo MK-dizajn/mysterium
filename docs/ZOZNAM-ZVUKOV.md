@@ -32,7 +32,7 @@ Stĺpec „Dĺžka“ je cieľová dĺžka zo zadania; pri hotových zvukoch je 
 
 | Súbor | Kedy zaznie | Ako má znieť | Dĺžka | Hlasitosť | Stav súboru | Zapojenie |
 |---|---|---|---|---|---|---|
-| `puzzle-success.mp3` | správna odpoveď v úlohe („Odpoveď potvrdená…“); od 7. 12. 2026 aj odomknutie kapitoly alebo aktu kódom („Odomknuté“) a správne zadané ďalšie miesto vo finále | krátky jasný pozitívny tón, ako cvaknutie zámku s ťingom; nie fanfára | 0,4–0,7 s | 0,65 | hotový (0,31 s) | zapojený |
+| `puzzle-success.mp3` | správna odpoveď v úlohe („Odpoveď potvrdená…“); od 7. 12. 2026 aj odomknutie kapitoly alebo aktu kódom („Odomknuté“), správne zadané ďalšie miesto vo finále a poskladaný obraz v posuvnom puzzle scény 2 | krátky jasný pozitívny tón, ako cvaknutie zámku s ťingom; nie fanfára | 0,4–0,7 s | 0,65 | hotový (0,31 s) | zapojený |
 | `npc-message.mp3` | každá nová replika v písanom rozhovore so Strážcom; tesne pred videom Strážcu pri bráne (video začne 0,5 s po ňom, nie súčasne s hlasom) | tichý šuchot pergamenu alebo jemné cinknutie, „niekto prehovorí“ | 0,2–0,4 s | 0,45 | hotový (0,29 s) | zapojený |
 | `digit-found.mp3` | v okne „Prezrieť“ sa objaví číslica (hľadanie číslice na predmete) | krátke svetlé cinknutie, objav | 0,4–0,8 s | 0,5 | hotový (0,68 s) | zapojený |
 | `city-ambient.mp3` | zvuk mesta v pozadí počas hry (okrem úvodnej obrazovky, artefaktu a rozhovoru); pri nahratom hlase a videu stíchne | tiché staré mesto: kroky na dlažbe, vzdialené hlasy, holuby, bez hudby a bez áut; bez výrazných udalostí | 30–60 s, plynulá slučka (koniec nadväzuje na začiatok) | 0,2 | hotový (28,6 s) | **vypnutý** rozhodnutím Miloša (7. 12. 2026), nehrá nikde |
@@ -47,8 +47,8 @@ Stĺpec „Dĺžka“ je cieľová dĺžka zo zadania; pri hotových zvukoch je 
 | `hint-open.mp3` | otvorenie nápovedy v mini hre; od 7. 12. 2026 aj prečítanie nápovedy v úlohe („Prečítať ďalšiu poznámku“, „Ukázať odpoveď“) | šuchot papiera (otočenie strany zápisníka) | 0,3–0,5 s | 0,4 | hotový (0,43 s) | zapojený (mini hra, úlohy) |
 | `compartment-open.mp3` | otvorenie tajnej schránky (pečať praskne, veko sa odklopí) | cvaknutie, škrípnutie pántu a krátke zvonenie, tajomné | 1,2–1,8 s | 0,7 | hotový (1,49 s) | zapojený (scéna 9) |
 | `digit-reveal.mp3` | číslica sa vynorí zo schránky a vpíše do zápisníka; od 7. 12. 2026 aj objavený artefakt po vyriešení úlohy (okno „Tajomstvo odhalené“), keď sa rozbehne svetlo a čiastočky (0,45 s po otvorení okna, asi 1,15 s po správnej odpovedi; pri vypnutých animáciách hneď) | magický svetelný zvuk, trblietanie, končí čistým tónom | 1,0–1,5 s | 0,6 | hotový (1,03 s) | zapojený (scéna 9, artefakty) |
-| `tile-slide.mp3` | posun dielika v puzzle, položenie úlomku (budúce mini hry scén 2 a 7) | krátke šúchnutie dreva alebo kameňa | 0,2–0,3 s | 0,5 | hotový (0,42 s) | pripravený pre budúce mini hry, zatiaľ nezapojený |
-| `minigame-correct-step.mp3` | správny čiastkový krok (správny symbol v poradí, nájdený rozdiel; budúce mini hry) | jemný jasný tón, „ťing“ | 0,3 s | 0,5 | hotový (0,42 s) | pripravený pre budúce mini hry, zatiaľ nezapojený |
+| `tile-slide.mp3` | posun dielika v posuvnom puzzle scény 2 (od 7. 12. 2026); neskôr aj položenie úlomku v scéne 7 | krátke šúchnutie dreva alebo kameňa | 0,2–0,3 s | 0,5 | hotový (0,42 s) | zapojený (scéna 2) |
+| `minigame-correct-step.mp3` | správny čiastkový krok: v scéne 2 dielik dosadne na svoje miesto (namiesto `tile-slide`, od 7. 12. 2026); neskôr správny symbol v poradí, nájdený rozdiel | jemný jasný tón, „ťing“ | 0,3 s | 0,5 | hotový (0,42 s) | zapojený (scéna 2) |
 
 ## Finále: fotografia
 
@@ -77,7 +77,7 @@ Stĺpec „Dĺžka“ je cieľová dĺžka zo zadania; pri hotových zvukoch je 
   - Zapojených a znejúcich je 16 (zvuk mesta je vypnutý rozhodnutím Miloša, 7. 12. 2026).
   - Od 7. 12. 2026 znejú aj pri artefakte (`digit-reveal`), na konci aktu (`chest-shine`), pri odomknutí kódom a ďalšom mieste vo finále (`puzzle-success`), pri nápovede (`hint-open`) a zlej odpovedi v úlohe (`minigame-wrong`).
   - Bez zvuku zámerne ostáva záver kapitoly (sám sa spustí hlas #77), zápis č. 1 (hlas #8) a video Strážcu (má vlastný zvuk pred sebou).
-  - `tile-slide` a `minigame-correct-step` sú hotové, ale čakajú na budúce mini hry.
+  - `tile-slide` a `minigame-correct-step` sú od 7. 12. 2026 zapojené v posuvnom puzzle scény 2; po poskladaní obrazu zaznie `puzzle-success`.
 - **Chýba:** `photo-piece-snap` (tiché miesto), `button-click` (voliteľný, nezapojený).
 - **Na posúdenie na mobile:** niektoré dodané zvuky sú dlhšie alebo kratšie, než predpokladalo zadanie. Ak sa niektorý počúva dobre, netreba nič meniť:
   - dlhšie: `dial-click` a `chest-dial-click` (pri rýchlom otáčaní nasledujúce cvaknutie preruší predchádzajúce, nehrajú cez seba), `tile-slide`, `minigame-correct-step`, `chest-key-insert`, `chest-key-turn`,

@@ -101,8 +101,8 @@ export type MiniGameDial = {
  * Pečať nesie vlastný znak hry, nikdy znak mesta.
  */
 export type CompartmentLook = {
-  /** Tvar schránky; výklenok v múre pribudne so scénou 2. */
-  shape?: "casket";
+  /** Tvar schránky: truhlička (scéna 9) alebo výklenok v múre (scéna 2). */
+  shape?: "casket" | "niche";
   /** Vosková pečať cez škáru veka, alebo bez pečate (iba zámok). */
   seal?: "wax" | "none";
   /** Čo leží vnútri: zub Zlatého kľúča s vyrytou číslicou, alebo iba číslica. */
@@ -125,14 +125,33 @@ export type MiniGameSpec = {
   compartment?: { openText: string; look?: CompartmentLook };
   /** Pre čítačku obrazovky „Preskočiť“ bez pokuty (posuvné puzzle, skladanie). */
   accessibleFreeSkip?: boolean;
-} & {
-  type: "dateDials";
-  dials: MiniGameDial[];
-  submitLabel: string;
-  wrongText: string;
-};
+} & (
+  | {
+      type: "dateDials";
+      dials: MiniGameDial[];
+      submitLabel: string;
+      wrongText: string;
+    }
+  | {
+      /** Posuvné puzzle: obrázok rozdelený na size × size dielikov, jedno voľné miesto. */
+      type: "slidingPuzzle";
+      /** Obrázok skladačky (vlastná kresba v kóde). */
+      art: "narrowHouse";
+      size: 3;
+      /** Zamiešanie: počet ťahov z poskladaného stavu a semienko (vždy rovnaké rozloženie). */
+      shuffleMoves: number;
+      seed: number;
+      /** Popis obrázka pre čítačku obrazovky. */
+      artLabel: string;
+      /** Text po poskladaní, kým sa otvorí výklenok. */
+      solvedText: string;
+    }
+);
 
-/** Uložený stav jednej mini hry (prečítané nápovedy a nastavenie, napríklad číselníky). */
+/**
+ * Uložený stav jednej mini hry (prečítané nápovedy a nastavenie: číselníky,
+ * alebo pri posuvnom puzzle rozloženie dielikov po pozíciách).
+ */
 export type MiniGameSavedState = {
   hintsRead?: number;
   values?: number[];

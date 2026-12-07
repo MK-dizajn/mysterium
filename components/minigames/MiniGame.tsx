@@ -2,10 +2,16 @@
 
 import { useEffect, useState } from "react";
 import type { MiniGameSavedState, MiniGameSpec } from "../../types/game";
-import { SKIP_PENALTY, createDateDialsState } from "../../engine";
+import {
+  SKIP_PENALTY,
+  createDateDialsState,
+  createSlidingPuzzleState,
+  isValidSlidingState,
+} from "../../engine";
 import { soundManager } from "../../lib/soundManager";
 import { ActionButton } from "../ui/ActionButton";
 import { DateDialsGame } from "./DateDialsGame";
+import { SlidingPuzzleGame } from "./SlidingPuzzleGame";
 import { SecretCompartment, type CompartmentToothArt } from "./SecretCompartment";
 
 type MiniGameProps = {
@@ -25,6 +31,15 @@ const HINT_OFFER_MS = 30_000;
 /** Po koľkých sekundách je „Preskočiť“ dostupné aj bez troch nápovedí. */
 const SKIP_AVAILABLE_MS = 120_000;
 
+/** Začiatočné nastavenie hry: uložené (ak je platné), inak nové. */
+function getInitialValues(spec: MiniGameSpec, saved?: number[]) {
+  if (spec.type === "slidingPuzzle") {
+    return isValidSlidingState(saved, spec.size) ? saved : createSlidingPuzzleState(spec);
+  }
+
+  return saved ?? createDateDialsState(spec);
+}
+
 /**
  * Spoločný rám mini hry: úvod, hracia plocha, nápovedy v troch stupňoch,
  * „Preskočiť“ s pokutou (po troch nápovedách alebo po 2 minútach), tajná
@@ -41,7 +56,7 @@ export function MiniGame({
 }: MiniGameProps) {
   const [hintsRead, setHintsRead] = useState(savedState?.hintsRead ?? 0);
   const [values, setValues] = useState<number[]>(
-    () => savedState?.values ?? createDateDialsState(spec)
+    () => getInitialValues(spec, savedState?.values)
   );
   const [phase, setPhase] = useState<"play" | "confirmSkip" | "opening">("play");
   const [result, setResult] = useState<{ skipped: boolean; free?: boolean }>({ skipped: false });
@@ -110,6 +125,19 @@ export function MiniGame({
         <DateDialsGame
           spec={spec}
           values={values}
+          onChange={(next) => {
+            setValues(next);
+            save({ values: next });
+          }}
+          onSolved={() => finish({ skipped: false })}
+        />
+      )}
+
+      {phase === "play" && spec.type === "slidingPuzzle" && (
+        <SlidingPuzzleGame
+          spec={spec}
+          values={values}
+          showLetters={hintsRead >= 3}
           onChange={(next) => {
             setValues(next);
             save({ values: next });
