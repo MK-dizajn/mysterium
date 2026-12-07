@@ -64,7 +64,9 @@ const sounds: Record<SoundId, SoundConfig> = {
   },
   "npc-message": { src: "/sounds/npc-message.mp3", volume: 0.45 },
   // Slučka mesta tichšie na pozadí; pri nahratom hlase a videu sa stíši (startAmbient).
-  "city-ambient": { src: "/sounds/city-ambient.mp3", volume: 0.2, loop: true },
+  // Vypnutá rozhodnutím Miloša (7. 12. 2026): zvuk pozadia ruší pri hre. Súbor aj
+  // zapojenie ostávajú; zapnúť sa dá odstránením ready: false.
+  "city-ambient": { src: "/sounds/city-ambient.mp3", volume: 0.2, loop: true, ready: false },
   // Mini hry.
   "dial-click": { src: "/sounds/dial-click.mp3", volume: 0.5 },
   "tile-slide": { src: "/sounds/tile-slide.mp3", volume: 0.5 },

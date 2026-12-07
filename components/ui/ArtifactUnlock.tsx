@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { soundManager } from "../../lib/soundManager";
 import type { Artifact } from "../../types/game";
+import { useReducedMotion } from "../items/useReducedMotion";
 
 type ArtifactUnlockProps = {
   artifact: Artifact;
@@ -9,6 +11,8 @@ type ArtifactUnlockProps = {
 };
 
 const particles = Array.from({ length: 12 }, (_, index) => index);
+/** Kedy sa rozbehne svetlo a čiastočky (ms od otvorenia okna). */
+const START_MS = 450;
 
 export function ArtifactUnlock({
   artifact,
@@ -16,11 +20,31 @@ export function ArtifactUnlock({
 }: ArtifactUnlockProps) {
   const [isStarted, setIsStarted] = useState(false);
   const [canContinue, setCanContinue] = useState(false);
+  const reducedMotion = useReducedMotion();
+  const hasPlayedRef = useRef(false);
+
+  // Zvuk objaveného artefaktu: keď sa rozbehne svetlo a čiastočky,
+  // pri vypnutých animáciách hneď pri otvorení okna (iba raz).
+  useEffect(() => {
+    if (hasPlayedRef.current) {
+      return;
+    }
+
+    const timer = window.setTimeout(
+      () => {
+        hasPlayedRef.current = true;
+        soundManager.play("digit-reveal");
+      },
+      reducedMotion ? 0 : START_MS
+    );
+
+    return () => window.clearTimeout(timer);
+  }, [reducedMotion]);
 
   useEffect(() => {
     const startTimeout = window.setTimeout(() => {
       setIsStarted(true);
-    }, 450);
+    }, START_MS);
 
     const continueTimeout = window.setTimeout(() => {
       setCanContinue(true);

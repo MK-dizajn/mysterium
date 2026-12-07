@@ -73,6 +73,8 @@ export function PuzzleScreen({
       );
 
       setSuccessMessage("");
+      // Zlá odpoveď: tlmený úder (počas nahratého hlasu nezaznie).
+      soundManager.play("minigame-wrong");
       setError(
         nearMiss?.message ??
           "Táto odpoveď zatiaľ nesedí. Vráť sa pohľadom k detailu pred sebou a skús nájsť niečo, čo si si predtým nevšimol."
@@ -95,6 +97,8 @@ export function PuzzleScreen({
       return;
     }
 
+    // Prečítaná nápoveda: šuchot papiera (ten istý ako v mini hre).
+    soundManager.play("hint-open");
     onRevealHint();
   }
 

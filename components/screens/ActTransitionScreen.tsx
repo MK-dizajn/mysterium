@@ -1,3 +1,7 @@
+"use client";
+
+import { useEffect } from "react";
+import { soundManager } from "../../lib/soundManager";
 import type { ActEnding, FinalePhoto, InspectCountPoint } from "../../types/game";
 import {
   getFragmentIndex,
@@ -28,6 +32,9 @@ type ActTransitionScreenProps = {
   ownedItemIds?: string[];
   onContinue: () => void;
 };
+
+/** Hlas Strážcu začne až po zvuku odmeny (chest-shine má 0,68 s). */
+const REWARD_VOICE_DELAY_MS = 800;
 
 const ENDING_ICONS: Record<ActEnding["kind"], string> = {
   guardianVoice: "🔊",
@@ -83,6 +90,15 @@ export function ActTransitionScreen({
 }: ActTransitionScreenProps) {
   const reward = ending?.reward;
   const fragmentIndex = reward ? getFragmentIndex(photo, reward.id) : -1;
+  // Odmena aktu (útržok fotografie, zložený Zlatý kľúč): krátky zvuk hneď,
+  // nahratý hlas (Strážca pri akte I) až po ňom, aby neznel súčasne.
+  const hasRewardSound = Boolean(reward) || ending?.kind === "keyAssembly";
+
+  useEffect(() => {
+    if (hasRewardSound) {
+      soundManager.play("chest-shine");
+    }
+  }, [hasRewardSound]);
 
   return (
     <ScreenContainer>
@@ -119,7 +135,11 @@ export function ActTransitionScreen({
               <p className="min-w-0 flex-1 italic leading-relaxed text-amber-100">
                 „{ending.text}“
               </p>
-              <VoiceButton src={ending.audioSrc} autoPlay="once" />
+              <VoiceButton
+                src={ending.audioSrc}
+                autoPlay="once"
+                autoPlayDelayMs={hasRewardSound ? REWARD_VOICE_DELAY_MS : 0}
+              />
             </div>
           </SectionCard>
         )}

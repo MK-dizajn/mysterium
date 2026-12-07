@@ -1,6 +1,7 @@
 "use client";
 
 import { type FormEvent, useRef, useState } from "react";
+import { soundManager } from "../../lib/soundManager";
 import type { ChapterFinale } from "../../types/game";
 import { FinaleDialog } from "../finale/FinaleDialog";
 import { FinalePhotoViewer } from "../finale/FinalePhotoViewer";
@@ -57,6 +58,8 @@ export function FinalePlaceScreen({
     }
 
     if (isCorrect) {
+      // Správne zadané ďalšie miesto: krátky zvuk úspechu.
+      soundManager.play("puzzle-success");
       window.requestAnimationFrame(() => cardTitleRef.current?.focus());
     }
   }

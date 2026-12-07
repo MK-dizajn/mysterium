@@ -11,6 +11,8 @@ type VoiceButtonProps = {
    * „once“ = iba pri prvom zobrazení, nie po návrate na obrazovku.
    */
   autoPlay?: boolean | "once";
+  /** Samospustenie až po tomto čase (ms), napríklad po krátkom zvuku odmeny. */
+  autoPlayDelayMs?: number;
   className?: string;
 };
 
@@ -22,7 +24,12 @@ const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
  * ukazuje zastavenie a zlatý krúžok priebehu. Pri odchode z obrazovky hlas
  * zastaví; keď súbor chýba, tlačidlo zmizne (text ostáva).
  */
-export function VoiceButton({ src, autoPlay = false, className = "" }: VoiceButtonProps) {
+export function VoiceButton({
+  src,
+  autoPlay = false,
+  autoPlayDelayMs = 0,
+  className = "",
+}: VoiceButtonProps) {
   const state = useSyncExternalStore(
     voicePlayer.subscribe,
     voicePlayer.getSnapshot,
@@ -34,12 +41,23 @@ export function VoiceButton({ src, autoPlay = false, className = "" }: VoiceButt
       return;
     }
 
+    let timer: number | undefined;
+
     if (autoPlay) {
-      voicePlayer.autoPlay(src, { once: autoPlay === "once" });
+      const start = () => voicePlayer.autoPlay(src, { once: autoPlay === "once" });
+
+      if (autoPlayDelayMs > 0) {
+        timer = window.setTimeout(start, autoPlayDelayMs);
+      } else {
+        start();
+      }
     }
 
-    return () => voicePlayer.stop(src);
-  }, [src, autoPlay]);
+    return () => {
+      window.clearTimeout(timer);
+      voicePlayer.stop(src);
+    };
+  }, [src, autoPlay, autoPlayDelayMs]);
 
   if (!src || state.failed.has(src)) {
     return null;

@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import type { UnlockCode } from "../../types/game";
 import { verifyUnlockCode } from "../../lib/codeVerifier";
+import { soundManager } from "../../lib/soundManager";
 import { ActionButton } from "../ui/ActionButton";
 import { ConfirmDialog } from "../ui/ConfirmDialog";
 
@@ -59,6 +60,9 @@ export function UnlockCodeScreen({
     if (!unlockedCode) {
       return;
     }
+
+    // Odomknutá kapitola alebo akt: krátky zvuk úspechu (rovnaký ako správna odpoveď).
+    soundManager.play("puzzle-success");
 
     const timer = window.setTimeout(
       () => onUnlockRef.current(unlockedCode),

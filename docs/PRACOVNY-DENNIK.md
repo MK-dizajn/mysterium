@@ -6679,3 +6679,62 @@ po obnovení samostatne: c1, d2, e5, e5:reduced : TEST: všetko OK
 **Súbory:** `public/sounds/` (18 zmenených mp3), `docs/PRACOVNY-DENNIK.md`.
 
 **Krokov od poslednej celej série:** 1 z 3.
+
+---
+
+## 7. 12. 2026 – Zvuk mesta vypnutý a nové zvuky pri významných chvíľach
+
+**Rozhodnutia používateľa:**
+- zvuk mesta (`city-ambient`) v hre nechce, ruší pri hre,
+- schválený návrh zvukov pri významných chvíľach.
+
+**Čo je nové:**
+- **Zvuk mesta vypnutý:** `ready: false` v `lib/soundManager.ts`.
+  - Nehrá nikde (ani v menu) a súbor sa nesťahuje.
+  - Súbor `city-ambient.mp3`, zapojenie aj stíšenie pri hlase ostávajú. Zapnúť sa dá odstránením `ready: false`.
+- **Artefakt** (okno „Tajomstvo odhalené“, `components/ui/ArtifactUnlock.tsx`):
+  - `digit-reveal`, keď sa rozbehne svetlo a čiastočky (0,45 s po otvorení okna, asi 1,15 s po správnej odpovedi),
+  - pri vypnutých animáciách hneď pri otvorení.
+  - So zvukom správnej odpovede sa neprekryje.
+- **Koniec aktu** (`ActTransitionScreen`, útržok fotografie, zložený Zlatý kľúč):
+  - `chest-shine` pri zobrazení odmeny,
+  - hlas Strážcu (akt I) sa spustí až o 0,8 s neskôr. Nová voľba `autoPlayDelayMs` v `VoiceButton`.
+- **Odomknutie kapitoly alebo aktu kódom** (`UnlockCodeScreen`, „Odomknuté“): `puzzle-success`.
+- **Správne zadané ďalšie miesto vo finále** (`FinalePlaceScreen`): `puzzle-success`.
+- **Úloha** (`PuzzleScreen`):
+  - `hint-open` pri prečítaní nápovedy,
+  - `minigame-wrong` pri zlej (aj blízkej) odpovedi.
+- **Bez zvuku ostáva:** záver kapitoly (hlas #77), zápis č. 1 (hlas #8), video Strážcu (má zvuk pred sebou).
+- **Pravidlá ostávajú:**
+  - vypínač zvuku v lišt,
+  - krátky zvuk nezaznie počas nahratého hlasu ani videa,
+  - zvuky sa nezdvoja.
+- **`docs/ZOZNAM-ZVUKOV.md`:** zvuk mesta vypnutý rozhodnutím Miloša, nové miesta pri piatich zvukoch, skutočné dĺžky.
+
+**Súbory:**
+- `lib/soundManager.ts`,
+- `components/ui/ArtifactUnlock.tsx`, `components/ui/VoiceButton.tsx`,
+- `components/screens/ActTransitionScreen.tsx`, `PuzzleScreen.tsx`, `FinalePlaceScreen.tsx`, `UnlockCodeScreen.tsx`,
+- `docs/ZOZNAM-ZVUKOV.md`, `docs/PRACOVNY-DENNIK.md`.
+
+**Testy (iba dotknuté, celá séria nie):**
+- **Typy:** bez chýb. **Lint v upravených súboroch:** bez chýb. **Node:** 41 testov OK. O14 rozšírený o kontrolu vypnutého zvuku mesta a nových miest.
+- **V prehliadači:**
+  - **O14** (oba režimy) všetko OK:
+    - zvuk mesta nehrá ani sa nestiahne,
+    - nápoveda zaznie `hint-open`, zlá odpoveď `minigame-wrong`, správna odpoveď `puzzle-success`,
+    - artefakt `digit-reveal` po nej (nie súčasne),
+    - počas hlasu krátky zvuk nezaznie,
+    - vypínač stíši všetko,
+    - zvuk pred videom Strážcu.
+  - **Chyba v mojom teste:** prvý beh O14 nenašiel zvuk artefaktu, lebo testovacia hra už artefakt scény 9 mala a okno sa neotvorilo. Opravené (testovacia hra bez tohto artefaktu), potom OK.
+  - **Dotknuté obrazovky**, všetko OK:
+    - B3b (koniec aktu III),
+    - H2 a H3 v oboch režimoch (hlasy, samospustenie na konci aktu I aj s oneskorením),
+    - F3 a K3 (odomknutie kódom),
+    - O1 v oboch režimoch (úloha a ďalšie miesto vo finále),
+    - L1 (úloha scény 9).
+
+**Server:** po testoch spustený pre mobil, beží do pokynu používateľa.
+
+**Krokov od poslednej celej série:** 2 z 3.
