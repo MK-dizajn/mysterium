@@ -141,7 +141,7 @@ Rozhodnutia autora z 23. 11. 2026. Každá podmienka sa splní **v tom istom kro
 | 4 Academia | ťukať 6 lúčov | **kryptex** s rokom z tabule | zmeniť (nové) |
 | 5 Mirbachov palác | otočiť mapu | ~~hľadanie rozdielov~~ – **nie v kapitole I** (rozhodnutie Miloša 8. 12. 2026), nápad pre ďalšiu kapitolu | ponechať |
 | 6 Stará radnica | ťuknúť na zvýraznené slovo | **slovo v prepise bez zvýraznenia** | ponechať, vylepšiť |
-| 7 Fontána | ťukať 9 zárezov | **skladanie úlomkov v tajnej schránke** | zmeniť (nové) |
+| 7 Fontána | ťukať 9 zárezov | ~~skladanie úlomkov v tajnej schránke~~ – **zatiaľ nerobí sa** (rozhodnutie Miloša 8. 12. 2026: tretia skladačka v kapitole, bez väzby na detail fontány) | ponechať |
 | 8 Primaciálny palác | ťukať 2 zárezy | ~~poradie podľa príbehu~~ – **bez mini hry** (rozhodnutie Miloša 8. 12. 2026: poradie C a I je odpoveď úlohy a je v texte aj v nahratých hlasoch) | ponechať |
 | 9 Bratislavský mier | ťukať 7 zárezov | **dátum na číselníkoch** (rímske číslice) | zmeniť (nové) |
 | 10 Pátračov denník | skladanie kľúča | bez zmeny | ponechať |
@@ -154,7 +154,8 @@ Výsledok: 9 rôznych zážitkov namiesto 5× počítania. **Tajná schránka** 
 - **Mini hier nemá byť priveľa:** cieľ je asi **5 až 6 z 10 scén**. Definitívny výber scén s mini hrou sa urobí neskôr; mapovanie vyššie je preto iba zoznam možností, nie záväzok.
 - **Scéna 5 (Mirbachov palác, hľadanie rozdielov) nebude v kapitole I.** Scéna ostáva ako dnes (otočenie mapy). Nápad s rytinou a rozdielmi na priečelí sa necháva na ďalšiu kapitolu (krok M8 sa v kapitole I nerobí).
 - **Scéna 8 (Primaciálny palác) ostáva bez mini hry.** Navrhnuté „poradie podľa príbehu“ (C – láskavosť, I – spravodlivosť) je odpoveď úlohy a poradie je v texte hry (názov scény, nápoveda úlohy, príbeh miesta, artefakt, opis predmetu) aj v nahratých hlasoch, ktoré sa nemenia. Druhý zub kľúča ostáva hľadaním zárezov ako dnes.
-- **Stav k 8. 12. 2026:** hotové sú mini hry v scénach 2, 4 a 9; bez mini hry ostávajú scény 1, 5 a 8. Ďalej sa vyberá zo scén 3, 6 a 7 tak, aby ich spolu bolo asi 5 až 6.
+- **Scéna 7 (Maximiliánova fontána, skladanie úlomkov) sa zatiaľ nerobí.** Dôvody: bola by to už tretia skladačka v kapitole (posuvné puzzle v scéne 2, fotografia vo finále, zub v scéne 7) a hra nemá väzbu na skutočný detail fontány (hráč v nej nezadáva nič, čo by videl na mieste). Pri prípadnom návrate platí: úlomky nesmú mať tvar brnenia (odpoveď úlohy by bola v kresbe) a v textoch mini hry nesmú byť slová brnenie, zbroj, pancier ani prilba. Scéna ostáva ako dnes (hľadanie zárezov na prvom zube).
+- **Stav k 8. 12. 2026:** hotové sú mini hry v scénach 2, 4 a 9; bez mini hry ostávajú scény 1, 5 a 8; scéna 7 sa zatiaľ nerobí. Ďalej sa vyberá zo scén 3 a 6 tak, aby ich spolu bolo asi 5 až 6.
 
 ## Wow efekty
 
@@ -269,7 +270,7 @@ Každý krok bude mať test pred a po zmene, build, lint, denník a commit iba d
 | M4 | Scéna 3: šifra | 1 krok |
 | M5 | ~~Scéna 1: otočná ružica~~ – **nerobí sa**, scéna 1 ostáva bez mini hry (rozhodnutie Miloša 8. 12. 2026) | – |
 | M6 | ~~Scéna 8: poradie podľa príbehu~~ – **nerobí sa**, scéna 8 ostáva bez mini hry (rozhodnutie Miloša 8. 12. 2026) | – |
-| M7 | Scéna 7: skladanie úlomkov v schránke | 1 krok |
+| M7 | ~~Scéna 7: skladanie úlomkov v schránke~~ – **zatiaľ nerobí sa** (rozhodnutie Miloša 8. 12. 2026) | – |
 | M8 | ~~Scéna 5: hľadanie rozdielov~~ – **nerobí sa v kapitole I**, nápad pre ďalšiu kapitolu (rozhodnutie Miloša 8. 12. 2026) | – |
 | M9 | Scéna 6: prepis bez zvýraznenia | malý krok |
 | M10 | Zvuky (keď budú súbory), voliteľná 3D schránka, celková séria testov a terénna skúška | 1 krok |
