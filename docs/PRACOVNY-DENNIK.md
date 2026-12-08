@@ -7187,3 +7187,24 @@ po obnovení samostatne: c1, d2, e5, e5:reduced : TEST: všetko OK
 - **MEDIA-LICENCIE:** nové veľkosti a poznámka o prekódovaní.
 - **Testy:** typy a lint bez chýb, Node 44 zo 44 OK.
 - **Server pre mobil** reštartovaný (nová verzia aj s textom scény 10).
+
+## 8. 12. 2026 – Hlas #63 (úvod scény 10) nahratý znova: „pátračova rada“
+
+**Na pokyn používateľa.**
+
+- **Súbor:** `mysterium-zdroje\hlasy-nove\hlas-063-rozpravac.mp3` prepísal `public/audio/hlas-063-rozpravac.mp3`.
+  - 363 515 B, md5 e8f5e860bb21…, 29,78 s.
+  - Miloš uviedol 357 713 B. Rozdiel je ID3 štítok s pôvodom C2PA na začiatku súboru (potvrdil Miloš). Štítok je ponechaný bez zmeny.
+  - Starý súbor ostáva v histórii gitu.
+- **Text pri hlase** (obrazovka úlohy scény 10 aj SUPIS-HLASOV): „Číslo domu, pátračova rada, meno kráľa,“ namiesto „latinský odkaz“. Text pri tlačidle hlasu sedí so súpisom.
+- **trvanie.json:** #63 29,78 s. Spolu 24 hlasov, 6 min 27 s.
+- **SUPIS-HLASOV:** riadok 63 „áno – nahraté“, súčty 4,6 MB a 6 min 27 s, poznámka o štítku C2PA.
+- **KONTROLA-PRED-VYDANIM:** nový riadok „Hlas #63 (úvod scény 10): vypočuť na mobile“.
+- **Testy:**
+  - typy a lint bez chýb,
+  - Node 44 zo 44 OK, po dvoch úpravách testov:
+    - H1 (24 hlasov, #63 29,78 s, presný nový text) najprv hlásil dĺžku o 0,026 s vyššiu: hľadanie úvodného rámca „Info“ ho nenašlo za štítkom C2PA. Opravené, rámec sa hľadá hneď za štítkom ID3.
+    - O11: nový odtlačok nahovoreného textu scény 10.
+  - H2 v prehliadači v oboch režimoch všetko OK.
+- **Server pre mobil** beží s novou verziou.
+- Krokov od poslednej celej série: 3 z 3 (celá séria je na rade, nespustená).

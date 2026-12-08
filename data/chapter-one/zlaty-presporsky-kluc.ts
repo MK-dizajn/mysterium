@@ -6,7 +6,7 @@ export const zlatyPresporskyKlucScene: Scene = {
   title: "10. Zlatý prešporský kľúč",
 
   cinematicText:
-  "Zostávaš pri Primaciálnom paláci, no pozornosť sa už neupiera na ďalšiu budovu. Všetky indície, ktoré si počas cesty získal, sa pred tebou spájajú do jedného obrazu. Číslo domu, latinský odkaz, meno kráľa, rodový erb, rana v múre, strážca nad vodou, láskavosť, spravodlivosť aj mier. Jednotlivo sú úlomkami minulosti. Spolu vytvárajú význam Zlatého prešporského kľúča.",
+  "Zostávaš pri Primaciálnom paláci, no pozornosť sa už neupiera na ďalšiu budovu. Všetky indície, ktoré si počas cesty získal, sa pred tebou spájajú do jedného obrazu. Číslo domu, pátračova rada, meno kráľa, rodový erb, rana v múre, strážca nad vodou, láskavosť, spravodlivosť aj mier. Jednotlivo sú úlomkami minulosti. Spolu vytvárajú význam Zlatého prešporského kľúča.",
   cinematicAudioSrc: "/audio/hlas-063-rozpravac.mp3",
 
   voiceLine:
