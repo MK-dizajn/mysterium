@@ -97,7 +97,7 @@ Rozhodnutia autora z 23. 11. 2026. Každá podmienka sa splní **v tom istom kro
   - otvorenie: krúžky zapadnú, koncovky sa rozostúpia, zo štrbiny sa vysunie zvinutý pergamen a rozvinie sa s číslicou (2,6 s, ťuknutím hneď koniec; pri vypnutých animáciách prelínanie),
   - po hre ostane otvorený kryptex ako pokojný obrázok; krúžky sú pootočené o pol číslice a zakryté pergamenom, rok nie je čitateľný; pečať s lúčmi sa už neukáže,
   - zvuky: `dial-click`, `minigame-wrong`, `minigame-correct-step`, `compartment-open`, `digit-reveal` (bez `puzzle-success`).
-- **Scéna 5 – hľadanie rozdielov (krok M8):**
+- **Scéna 5 – hľadanie rozdielov (krok M8; nie v kapitole I, rozhodnutie Miloša 8. 12. 2026 – podmienky ostávajú pre ďalšiu kapitolu):**
   - rozdiely budú v oknách, balkóne, pilastroch, mrežiach a portáloch, nie na erbe (ani na korune a medailónoch),
   - stále platí: rozdiely na tvaroch a počte, nie na farbách.
 - **Scéna 9 – dátum na číselníkoch (hotové):**
@@ -139,7 +139,7 @@ Rozhodnutia autora z 23. 11. 2026. Každá podmienka sa splní **v tom istom kro
 | 2 Najužší dom | ťukať 8 veží | **posuvné puzzle + tajná schránka** | zmeniť (nové) |
 | 3 Lekáreň | otočiť list | **šifra** na zadnej strane listu | zmeniť (nové) |
 | 4 Academia | ťukať 6 lúčov | **kryptex** s rokom z tabule | zmeniť (nové) |
-| 5 Mirbachov palác | otočiť mapu | **hľadanie rozdielov** rytina a priečelie | zmeniť (nové) |
+| 5 Mirbachov palác | otočiť mapu | ~~hľadanie rozdielov~~ – **nie v kapitole I** (rozhodnutie Miloša 8. 12. 2026), nápad pre ďalšiu kapitolu | ponechať |
 | 6 Stará radnica | ťuknúť na zvýraznené slovo | **slovo v prepise bez zvýraznenia** | ponechať, vylepšiť |
 | 7 Fontána | ťukať 9 zárezov | **skladanie úlomkov v tajnej schránke** | zmeniť (nové) |
 | 8 Primaciálny palác | ťukať 2 zárezy | **poradie podľa príbehu** | zmeniť (nové) |
@@ -152,6 +152,8 @@ Výsledok: 9 rôznych zážitkov namiesto 5× počítania. **Tajná schránka** 
 **Rozhodnutie Miloša (8. 12. 2026):**
 - **Scéna 1 (Michalská brána) ostáva bez mini hry.** Nultý žetón (otočenie žetónu a nájdenie číslice, aj v 3D) ostáva presne ako dnes. Pôvodný návrh otočnej ružice sa nerobí.
 - **Mini hier nemá byť priveľa:** cieľ je asi **5 až 6 z 10 scén**. Definitívny výber scén s mini hrou sa urobí neskôr; mapovanie vyššie je preto iba zoznam možností, nie záväzok.
+- **Scéna 5 (Mirbachov palác, hľadanie rozdielov) nebude v kapitole I.** Scéna ostáva ako dnes (otočenie mapy). Nápad s rytinou a rozdielmi na priečelí sa necháva na ďalšiu kapitolu (krok M8 sa v kapitole I nerobí).
+- **Stav k 8. 12. 2026:** hotové sú mini hry v scénach 2, 4 a 9; ďalej sa vyberá z ostatných scén tak, aby ich spolu bolo asi 5 až 6.
 
 ## Wow efekty
 
@@ -267,6 +269,6 @@ Každý krok bude mať test pred a po zmene, build, lint, denník a commit iba d
 | M5 | ~~Scéna 1: otočná ružica~~ – **nerobí sa**, scéna 1 ostáva bez mini hry (rozhodnutie Miloša 8. 12. 2026) | – |
 | M6 | Scéna 8: poradie podľa príbehu | 1 krok |
 | M7 | Scéna 7: skladanie úlomkov v schránke | 1 krok |
-| M8 | Scéna 5: hľadanie rozdielov (po overení priečelia) | 1 krok |
+| M8 | ~~Scéna 5: hľadanie rozdielov~~ – **nerobí sa v kapitole I**, nápad pre ďalšiu kapitolu (rozhodnutie Miloša 8. 12. 2026) | – |
 | M9 | Scéna 6: prepis bez zvýraznenia | malý krok |
 | M10 | Zvuky (keď budú súbory), voliteľná 3D schránka, celková séria testov a terénna skúška | 1 krok |
