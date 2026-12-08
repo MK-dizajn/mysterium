@@ -7165,3 +7165,25 @@ po obnovení samostatne: c1, d2, e5, e5:reduced : TEST: všetko OK
   - pohyb v obraze Strážcu začína hneď od začiatku (pomalý príchod, výraznejší od 2 s); úvodné video sa hýbe hneď,
   - ffmpeg na počítači nie je, snímky a pohyb som meral v prehliadači.
 - **Testy:** typy a lint bez chýb, Node 44 zo 44 OK.
+
+---
+
+## 8. 12. 2026 – Videá A, B a 3 prekódované (H.264 High 4:2:0) s plagátmi z prvého snímku
+
+**Na pokyn používateľa.**
+
+- **Zdroj:** Miloš uviedol priečinok `mysterium-zdroje\videa-nove\`, ten neexistuje. Súbory s rovnakými názvami sú v `mysterium-zdroje\videa-opravene\` (8. 12. 2026 20:43, zhodné s kópiou v Stiahnutých). Pred kopírovaním overené, že sú to prekódované videá; staré videá sú odložené v `mysterium-zdroje\videa-stare\` (Miloš).
+- **Overenie** (ffprobe nie je, čítané priamo zo súborov):
+
+| Video | Pred | Po | Dĺžka | Snímky |
+|---|---|---|---|---|
+| `uvod-bratislava.mp4` | 11 840 820 B, High 4:4:4 | 10 015 469 B, High 4:2:0, úroveň 4.1 | 36,2 s | 1 738 (48/s) |
+| `strazca-michalska-brana.mp4` | 4 919 860 B, High 4:4:4 | 5 430 164 B, High 4:2:0, úroveň 4.1 | 30,5 s | 732 (24/s) |
+| `strazca-truhlica.mp4` | 4 264 745 B, High 4:4:4 | 4 310 194 B, High 4:2:0, úroveň 4.1 | 19,8 s | 468 (24/s) |
+
+  - všetky tri: faststart (údaje na prehratie na začiatku súboru), 720 × 1280, dĺžka a počet snímok rovnaké ako predtým,
+  - plagáty (720 × 1280): 89 587 B, 192 355 B, 141 040 B; v prehliadači porovnané s prvým snímkom videa, zhodujú sa (rozdiel iba kompresia JPEG; pri starom plagáte Strážcu bol Strážca z polovice videa),
+  - titulky `.vtt` bez zmeny; cesty v dátach (úvod kapitoly, Michalská brána, finále) sedia s názvami súborov, plagát majú všetky tri videá.
+- **MEDIA-LICENCIE:** nové veľkosti a poznámka o prekódovaní.
+- **Testy:** typy a lint bez chýb, Node 44 zo 44 OK.
+- **Server pre mobil** reštartovaný (nová verzia aj s textom scény 10).
