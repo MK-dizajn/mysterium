@@ -7,48 +7,55 @@ export const lekarenUSalvatoraScene: Scene = {
   mapPoint: { lat: 48.141446, lng: 17.105571 },
   title: "3. Mysli na koniec",
 
+  // Hlasy #21 a #22 majú od 8. 12. 2026 nový text a nahrajú sa znova. Kým nová
+  // nahrávka nie je, cesta k súboru chýba: tlačidlo „Prečítať nahlas“ sa neukáže
+  // a starý hlas nezaznie k novému textu (docs/SUPIS-HLASOV.md).
   cinematicText:
-  "Po Michalskej a Ventúrskej ulici prichádzaš na Panskú ulicu k historickej Lekárni U Salvátora. Si na správnom mieste. Jej fasáda však ukrýva viac než názov a výzdobu — zostal na nej odkaz starší než samotná budova.",
-  cinematicAudioSrc: "/audio/hlas-021-rozpravac.mp3",
-  
-  voiceLine:
-    "Liečiteľ musí poznať nielen začiatok svojho rozhodnutia, ale aj jeho následky. Zapísal som si preto jedinú radu: Čokoľvek robíš, mysli na koniec. Nájdi miesto, odkiaľ tieto slová pochádzajú.",
-  voiceLineAudioSrc: "/audio/hlas-022-patrac.mp3",
+    "Po Michalskej a Ventúrskej ulici prichádzaš na Panskú ulicu k historickej Lekárni U Salvátora. Si na správnom mieste. Jej priečelie však ukrýva viac než názov. Pátrač tu nehľadal slová, ale tých, ktorí ich nesú.",
 
+  voiceLine:
+    "Liečiteľ musí poznať nielen začiatok svojho rozhodnutia, ale aj jeho následky. Preto počítam. Spočítaj tých, ktorí nesú názov, a vynásob ich tým, čo nesú. Výsledok je koniec rady.",
+
+  // Latinský nápis „Quidquid agis…“ na fasáde v teréne nie je (overenie Miloša
+  // 8. 12. 2026). Úloha stojí na anjelikoch pri tabuliach s názvom lekárne nad
+  // výkladmi. Počet anjelikov ani počet tabúľ nesmie byť v žiadnom texte hry.
   investigation: {
     objective:
-        "Postav sa pred Lekáreň U Salvátora a pozorne si prezri jej vonkajšie priečelie. Pátrač nehľadá názov lekárne ani súčasné nápisy. Hľadá starý latinský odkaz a rok, ktorým sa končí.",
+      "Postav sa pred Lekáreň U Salvátora a pozri sa na priečelie nad výkladmi. Pátrač tentoraz nehľadá slová, ale tých, ktorí ich nesú.",
     detectiveHint:
-        "Keď nájdeš latinský text, nečítaj iba jeho začiatok. Skutočná stopa sa ukrýva na jeho úplnom konci.",
-    observationType: "inscription",
-   },
+      "Počítaj iba anjelikov, ktorí stoja pri tabuliach s názvom. Malé hlavičky pri vchode do výpočtu nepatria.",
+    observationType: "counting",
+  },
 
   puzzle: {
     id: "puzzle-lekaren-salvator",
-    answerLabel: "Zadaj rok, ktorým sa končí latinský nápis.",
+    answerLabel: "Zadaj výsledok ako číslo.",
     question:
-      "Nájdi pri Lekárni U Salvátora latinský nápis, ktorý sa končí slovami „respice finem“. Aký rok je uvedený na jeho konci?",
+      "Spočítaj všetkých anjelikov, ktorí držia tabule s názvom lekárne, a vynásob ich počet počtom týchto tabúľ. Aký je výsledok?",
     acceptedAnswers: [
-      "1658",
-      "rok 1658",
-      "v roku 1658",
-      "tisic seststo patdesiat osem",
-      "tisíc šesťsto päťdesiatosem",
+      "18",
+      "osemnásť",
+      "osemnast",
+      "výsledok je 18",
+      "vysledok je 18",
+      "je to 18",
+      "výsledok je osemnásť",
+      "vysledok je osemnast",
     ],
     hints: [
-      "Hľadaj vetu „Quidquid agis, prudenter agas et respice finem“. Po slovensky znamená: Čokoľvek robíš, rob rozvážne a mysli na koniec.",
-      "Nápis má dve časti: latinskú vetu a číslo. Hľadaj štvorciferné číslo, ktoré je súčasťou nápisu, rok zo 17. storočia.",
-      "Správna odpoveď je 1658.",
+      "Pozri sa nad výklady, pod okná prvého poschodia. Anjelikovia stoja po stranách tabúľ.",
+      "Najprv zisti, koľko je tabúľ a koľko anjelikov stojí pri nich. Potom tieto dve čísla vynásob.",
+      "Správna odpoveď je 18.",
     ],
   },
 
   history: {
     id: "history-lekaren-salvator",
-    title: "Odkaz, ktorý prežil stáročia",
+    title: "Lekáreň, ktorú strážia anjelikovia",
     shortText:
-      "Latinský nápis pripomína, že pri každom rozhodnutí treba myslieť na jeho následky.",
+      "Názov lekárne na priečelí nesú krídlatí anjelikovia. Budova je z roku 1904, no vzácny mobiliár vo vnútri je omnoho starší.",
     fullText:
-      "Nápis „Quidquid agis, prudenter agas et respice finem, 1658“ možno preložiť ako: „Čokoľvek robíš, rob rozvážne a mysli na koniec.“ Rok 1658 odkazuje na staršiu históriu lekárne a jej zariadenia. Dnešná budova Lekárne U Salvátora vznikla až v roku 1904 pre lekárnika Rudolfa Adlera. Vo vnútri sa však nachádza barokový lekárenský mobiliár s viac než 300-ročnou históriou, ktorý sa spája s niekdajšou jezuitskou lekárňou.",
+      "Dnešná budova Lekárne U Salvátora vznikla v roku 1904 pre lekárnika Rudolfa Adlera. Názov lekárne na jej priečelí držia krídlatí anjelikovia, ktorých si okoloidúci často nevšimnú. Vo vnútri sa nachádza barokový lekárenský mobiliár s viac než 300-ročnou históriou, ktorý sa spája s niekdajšou jezuitskou lekárňou. Pátrač si tu zapísal jedinú radu: Čokoľvek robíš, mysli na koniec.",
   },
 
   artifact: {
@@ -56,13 +63,13 @@ export const lekarenUSalvatoraScene: Scene = {
     title: "Lekáreň U Salvátora",
     icon: "⚕️",
     shortFact:
-      "Historická lekáreň ukrýva latinský odkaz z roku 1658: pri všetkom, čo robíš, mysli na koniec.",
+      "Historická lekáreň z roku 1904 ukrýva barokový mobiliár starší než 300 rokov.",
     fullText:
-      "Lekáreň U Salvátora patrí medzi najvýraznejšie historické lekárne Bratislavy. Budova pochádza z roku 1904, no jej príbeh siaha omnoho hlbšie. Vzácny barokový mobiliár má viac než 300 rokov a latinský nápis pripomína zásadu, ktorá platila pre lekárnikov aj pátračov: konať rozvážne a myslieť na následky.",
+      "Lekáreň U Salvátora patrí medzi najvýraznejšie historické lekárne Bratislavy. Budova pochádza z roku 1904, no jej príbeh siaha omnoho hlbšie. Vzácny barokový mobiliár má viac než 300 rokov. Pátrač si tu zapísal zásadu, ktorá platila pre lekárnikov aj pátračov: konať rozvážne a myslieť na následky.",
   },
 
   nextReflection:
-    "Rok 1658 bol druhou časťou skladačky. Pátrač tým pripomenul, že každé rozhodnutie má svoj dôsledok.",
+    "Výsledok z priečelia bol druhou časťou skladačky. Pátrač tým pripomenul, že každé rozhodnutie má svoj dôsledok.",
 
   // Bez čísla domu – číslo by sa dalo zameniť za stopu alebo číslicu kódu.
   route:
@@ -90,7 +97,7 @@ export const lekarenUSalvatoraScene: Scene = {
             title: "Pátračova strana z denníka",
             icon: "📜",
             description:
-              "Zažltnutá strana vytrhnutá z pátračovho denníka. Pátrač si na ňu prepísal latinský odkaz z Lekárne U Salvátora.",
+              "Zažltnutá strana z pátračovho denníka. Pátrač si na ňu nakreslil staré lekárnické váhy a zapísal radu: Čokoľvek robíš, mysli na koniec.",
             evidenceKind: "document",
             secretCode: "1",
             clue: "Vráť sa na ulicu, kde sa v meste prvýkrát učilo ako na univerzite. Hľadaj dom poznania.",

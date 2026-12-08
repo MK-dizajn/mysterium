@@ -1,6 +1,7 @@
 /**
  * Pátračova strana z denníka (scéna 3) ako SVG text – jediný zdroj kresby
- * pre 2D aj 3D. Líce: latinský odkaz z lekárne. Rub: poznámky
+ * pre 2D aj 3D. Líce: perokresba lekárnických váh a rada „Čokoľvek robíš,
+ * mysli na koniec“ (bez latinskej vety a roku, 8. 12. 2026). Rub: poznámky
  * s podčiarknutou číslicou.
  */
 
@@ -26,15 +27,34 @@ function getRuledLines() {
     + `<line x1="40" y1="20" x2="40" y2="380" stroke="#b5574a" stroke-width="1.5" opacity="0.4"/>`;
 }
 
+/** Perokresba lekárnických váh (bez čísel a nápisov). */
+function getScalesSketch() {
+  const line = `fill="none" stroke="${INK}" stroke-linecap="round" stroke-linejoin="round"`;
+
+  return `<g opacity="0.88">`
+    // Podstavec, stĺpik, vidlica a čap.
+    + `<path d="M112,224 H188 M118,224 Q120,214 136,212 H164 Q180,214 182,224" ${line} stroke-width="1.6"/>`
+    + `<path d="M150,212 V112" ${line} stroke-width="2.2"/>`
+    + `<path d="M144,118 Q144,100 150,96 Q156,100 156,118" ${line} stroke-width="1.2"/>`
+    + `<circle cx="150" cy="108" r="3.2" ${line} stroke-width="1.2"/>`
+    + `<path d="M150,104 L150,86" ${line} stroke-width="1.2"/>`
+    // Ramienko.
+    + `<path d="M88,108 Q150,104 212,108" ${line} stroke-width="1.8"/>`
+    + `<circle cx="88" cy="108" r="2.6" fill="${INK}"/><circle cx="212" cy="108" r="2.6" fill="${INK}"/>`
+    // Retiazky a misky.
+    + `<path d="M88,110 L66,170 M88,110 L110,170 M212,110 L190,170 M212,110 L234,170" ${line} stroke-width="0.9" stroke-dasharray="3 2"/>`
+    + `<path d="M62,170 Q88,192 114,170 Z M186,170 Q212,192 238,170 Z" ${line} stroke-width="1.4"/>`
+    // Šrafovanie misiek.
+    + `<path d="M74,176 L80,172 M82,180 L90,173 M92,180 L100,173 M198,176 L204,172 M206,180 L214,173 M216,180 L224,173" ${line} stroke-width="0.6" opacity="0.7"/>`
+    + `</g>`;
+}
+
 function getFrontContent() {
   return getRuledLines()
     + `<text x="150" y="52" text-anchor="middle" font-family="${HAND}" font-size="18" font-style="italic" font-weight="700" fill="${INK}">Lekáreň U Salvátora</text>`
-    + `<text x="150" y="118" text-anchor="middle" font-family="${HAND}" font-size="21" font-style="italic" fill="${INK}">Quidquid agis,</text>`
-    + `<text x="150" y="150" text-anchor="middle" font-family="${HAND}" font-size="21" font-style="italic" fill="${INK}">prudenter agas</text>`
-    + `<text x="150" y="182" text-anchor="middle" font-family="${HAND}" font-size="21" font-style="italic" fill="${INK}">et respice finem.</text>`
-    + `<text x="150" y="222" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="22" font-weight="700" fill="${INK}" style="font-variant-numeric: lining-nums">1658</text>`
-    + `<text x="150" y="268" text-anchor="middle" font-family="${HAND}" font-size="13" font-style="italic" fill="${INK}">Čokoľvek robíš, rob rozvážne</text>`
-    + `<text x="150" y="290" text-anchor="middle" font-family="${HAND}" font-size="13" font-style="italic" fill="${INK}">a mysli na koniec.</text>`
+    + getScalesSketch()
+    + `<text x="150" y="266" text-anchor="middle" font-family="${HAND}" font-size="17" font-style="italic" fill="${INK}">Čokoľvek robíš,</text>`
+    + `<text x="150" y="292" text-anchor="middle" font-family="${HAND}" font-size="17" font-style="italic" fill="${INK}">mysli na koniec.</text>`
     // Atramentová škvrna
     + `<circle cx="238" cy="342" r="9" fill="${INK}" opacity="0.22"/>`
     + `<circle cx="250" cy="350" r="3" fill="${INK}" opacity="0.18"/>`;

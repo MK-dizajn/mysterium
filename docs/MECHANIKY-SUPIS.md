@@ -47,8 +47,8 @@ Stav k 20. 11. 2026. Dokument opisuje, čo hra **robí dnes**. Návrh zmien je v
 
 | | |
 |---|---|
-| Čo hráč robí na mieste | Hľadá latinský nápis na fasáde lekárne. |
-| Úloha a odpoveď | „Zadaj rok, ktorým sa končí latinský nápis.“ → **1658** |
+| Čo hráč robí na mieste | Počíta krídlatých anjelikov pri tabuliach s názvom lekárne nad výkladmi a násobí ich počtom tabúľ (od 8. 12. 2026; latinský nápis na fasáde nie je). |
+| Úloha a odpoveď | „Spočítaj všetkých anjelikov, ktorí držia tabule s názvom lekárne, a vynásob ich počet počtom týchto tabúľ. Aký je výsledok?“ → **18** (počty anjelikov a tabúľ nesmú byť v žiadnom texte hry) |
 | Predmet | Pátračova strana z denníka |
 | Mechanika číslice | **Otočenie (hotspot):** otočiť list, na zadnej strane je podčiarknutá číslica. |
 | Číslica | **1** (zámok I, 3. miesto) |

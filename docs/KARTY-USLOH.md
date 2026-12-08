@@ -29,7 +29,7 @@ Súvisí s `docs/KONCEPT-ZAZITKU.md` (časti B, C, D a F).
 |---|---|---|---|---|
 | 1 | Michalská brána | mosadzný žetón nultého kilometra | **3** | vyrytá na okraji – predmet treba otočiť na hranu |
 | 2 | Najužší dom | kus starej mapy s vyznačeným domom č. 15 | **8** | spočítať veže v starom meste |
-| 3 | Lekáreň U Salvátora | strana z denníka s latinskou vetou a rokom | **1** | podčiarknutá číslica v poznámke na okraji |
+| 3 | Lekáreň U Salvátora | strana z denníka s perokresbou váh a radou „Čokoľvek robíš, mysli na koniec“ (od 8. 12. 2026) | **1** | podčiarknutá číslica v poznámke na okraji |
 | 4 | Academia Istropolitana | pečať vzdelanosti | **6** | spočítať lúče okolo koruny |
 | 5 | Mirbachov palác | druhý kus mapy | **0** | číslica pri kompase |
 | 6 | Stará radnica | hlasová nahrávka Strážcu (zatiaľ iba text) | **4** | Strážca povie číslicu a v prepise sa zvýrazní |

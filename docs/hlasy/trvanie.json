@@ -11,12 +11,6 @@
   "chars": 242,
   "cps": 15.1
  },
- "hlas-021-rozpravac.mp3": {
-  "id": 21,
-  "sec": 14.76,
-  "chars": 214,
-  "cps": 14.5
- },
  "hlas-027-rozpravac.mp3": {
   "id": 27,
   "sec": 16.22,
@@ -70,18 +64,6 @@
   "sec": 12.12,
   "chars": 172,
   "cps": 14.2
- },
- "hlas-022-patrac.mp3": {
-  "id": 22,
-  "sec": 14.71,
-  "chars": 190,
-  "cps": 12.9
- },
- "hlas-028-patrac.mp3": {
-  "id": 28,
-  "sec": 14.16,
-  "chars": 197,
-  "cps": 13.9
  },
  "hlas-034-patrac.mp3": {
   "id": 34,

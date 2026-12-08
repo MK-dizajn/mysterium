@@ -7052,3 +7052,33 @@ po obnovení samostatne: c1, d2, e5, e5:reduced : TEST: všetko OK
 - **Testy:** typy bez chýb; lint našiel prepisovanie premennej počas vykresľovania (rozloženie závaží na miske), opravené výpočtom bez prepisovania, výsledná kresba je zhodná s náhľadmi (porovnané výstupy).
 
 **Krokov od poslednej celej série:** 2 z 3 (samostatná kresba bez zapojenia do hry sa nepočíta).
+
+---
+
+## 8. 12. 2026 – Scéna 3: nová úloha s anjelikmi, príbeh a hlasy #21, #22, #28
+
+**Na pokyn používateľa** (texty schválené 8. 12. 2026; latinský nápis „Quidquid agis…“ na fasáde v teréne nie je).
+
+- **Úloha** (`data/chapter-one/lekaren-u-salvatora.ts`):
+  - zadanie: „Postav sa pred Lekáreň U Salvátora a pozri sa na priečelie nad výkladmi. Pátrač tentoraz nehľadá slová, ale tých, ktorí ich nesú.“,
+  - Rada pátrača: „Počítaj iba anjelikov, ktorí stoja pri tabuliach s názvom. Malé hlavičky pri vchode do výpočtu nepatria.“,
+  - pokyn „Zadaj výsledok ako číslo.“, otázka o anjelikoch pri tabuliach s názvom (vynásobiť počtom tabúľ), odpoveď 18 (aj „osemnásť“, „osemnast“, „výsledok je 18“ a podobne),
+  - nápovedy: 1 (Milošova) „Pozri sa nad výklady, pod okná prvého poschodia…“, 2 „Najprv zisti, koľko je tabúľ a koľko anjelikov stojí pri nich. Potom tieto dve čísla vynásob.“, 3 „Správna odpoveď je 18.“,
+  - typ pátrania `counting` namiesto `inscription`.
+  - **Počet anjelikov ani počet tabúľ nie je v žiadnom texte hry** (ani slovom, ani výpočtom jazykov tabúľ); 18 je iba v odpovediach a v 3. nápovede.
+- **Príbeh, artefakt, ďalšia stopa:** bez latinskej vety a roku 1658; iba fakty, ktoré už v textoch boli (budova z roku 1904 pre Rudolfa Adlera, barokový mobiliár) a Milošov opis priečelia (krídlatí anjelikovia držia názov lekárne). Nadpis „Lekáreň, ktorú strážia anjelikovia“, ďalšia stopa „Výsledok z priečelia bol druhou časťou skladačky…“.
+- **Predmet:** opis „Zažltnutá strana z pátračovho denníka. Pátrač si na ňu nakreslil staré lekárnické váhy a zapísal radu: Čokoľvek robíš, mysli na koniec.“; líce kresby listu (`journalPageArt.ts`) má perokresbu váh a radu, bez latinskej vety a roku. Rub listu (číslica) sa mení až s mechanikou váh.
+- **Hlasy #21, #22 (scéna 3) a #28 (scéna 4) – nový text, nahrajú sa znova:**
+  - texty v hre podľa Miloša (#28: „Druhý si vypočítal na priečelí lekárne.“),
+  - v dátach chýba cesta k súboru, tlačidlo „Prečítať nahlas“ sa pri nich neukáže a starý hlas nezaznie k novému textu,
+  - staré nahrávky presunuté do `mysterium-zdroje\hlasy-stare\` a odstránené z `public/audio/` aj z `docs/hlasy/trvanie.json` (v hre 21 hlasov, 5 min 38 s).
+  - **Zistenie počas kroku:** o 16:23 sa v `public/audio/` objavili nové súbory s rovnakými názvami (15,9 s, 15,5 s a 16,4 s, iné ako staré). Pravdepodobne nové nahrávky od Miloša; **nezapojil som ich a necommitol**, kým ich Miloš nepotvrdí (overiť, že hlas hovorí nový text).
+- **Dokumenty:** SUPIS-HLASOV (nové texty #21 až #26 a #28, počty znakov, stav „čaká na nové nahratie“, postup po nahratí), KONTROLA (latinský nápis uzavretý, nové položky: anjelikovia naživo, nové nahratie #21, #22, #28), KARTY-USLOH, MECHANIKY-SUPIS.
+- **Testy:**
+  - typy bez chýb; lint zmenených súborov bez chýb (celý projekt má staré známe chyby v nezmenených súboroch truhlice a `useGameEngine.ts`),
+  - nový **O18** (Node, časť úloha a texty): schválené znenie, žiadny počet anjelikov ani tabúľ v textoch, 18 iba v odpovedi a 3. nápovede, bez latinskej vety a roku, nápovedy neopakujú 4 slová zo zadania, hlasy bez cesty, dokumenty,
+  - upravené na novú úlohu: H1 (21 zapojených hlasov, #21, #22, #28 bez cesty, nové súbory sa pripúšťajú, text v hre = text v súpise), O1, O11, L1 (Node), C1 (prehliadač),
+  - **O3 mal od 8. 12. starú chybu:** stále čakal tichý zvuk `photo-piece-snap`, hoci ho Miloš dodal; opravené (predtým sa po zvuku spúšťal iba O14),
+  - Node 43 zo 44 OK; O14 hlási navyše `weight-clink.mp3` (Milošov nový zvuk, zapojí sa v ďalšom kroku s mechanikou váh).
+
+**Krokov od poslednej celej série:** 2 z 3 (úloha a texty idú spolu s mechanikou váh ako jeden celok).
