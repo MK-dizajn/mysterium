@@ -129,7 +129,7 @@ Rozhodnutia autora z 23. 11. 2026. Každá podmienka sa splní **v tom istom kro
 
 | Scéna | Dnes | Návrh | Zmena |
 |---|---|---|---|
-| 1 Michalská brána | otočiť žetón, nájsť číslicu | **otočná ružica** na žetóne (3D ostáva) | zmeniť |
+| 1 Michalská brána | otočiť žetón, nájsť číslicu | **bez mini hry** (rozhodnutie Miloša 8. 12. 2026), nultý žetón ostáva ako dnes | ponechať |
 | 2 Najužší dom | ťukať 8 veží | **posuvné puzzle + tajná schránka** | zmeniť (nové) |
 | 3 Lekáreň | otočiť list | **šifra** na zadnej strane listu | zmeniť (nové) |
 | 4 Academia | ťukať 6 lúčov | **kryptex** s rokom z tabule | zmeniť (nové) |
@@ -142,6 +142,10 @@ Rozhodnutia autora z 23. 11. 2026. Každá podmienka sa splní **v tom istom kro
 | Finále | truhlica so zámkami | bez zmeny | ponechať |
 
 Výsledok: 9 rôznych zážitkov namiesto 5× počítania. **Tajná schránka** sa objaví trikrát (scény 2, 7, 9) ako stupňujúci sa motív.
+
+**Rozhodnutie Miloša (8. 12. 2026):**
+- **Scéna 1 (Michalská brána) ostáva bez mini hry.** Nultý žetón (otočenie žetónu a nájdenie číslice, aj v 3D) ostáva presne ako dnes. Pôvodný návrh otočnej ružice sa nerobí.
+- **Mini hier nemá byť priveľa:** cieľ je asi **5 až 6 z 10 scén**. Definitívny výber scén s mini hrou sa urobí neskôr; mapovanie vyššie je preto iba zoznam možností, nie záväzok.
 
 ## Wow efekty
 
@@ -253,7 +257,7 @@ Každý krok bude mať test pred a po zmene, build, lint, denník a commit iba d
 | M2 | Scéna 2: posuvné puzzle + schránka (výklenok v múre) – **hotové 7. 12. 2026**, písmená A až H namiesto čísel | 1 krok |
 | M3 | Scéna 4: kryptex (rok z tabule, treba overiť) | 1 krok |
 | M4 | Scéna 3: šifra | 1 krok |
-| M5 | Scéna 1: otočná ružica (3D žetón ostáva) | 1 krok |
+| M5 | ~~Scéna 1: otočná ružica~~ – **nerobí sa**, scéna 1 ostáva bez mini hry (rozhodnutie Miloša 8. 12. 2026) | – |
 | M6 | Scéna 8: poradie podľa príbehu | 1 krok |
 | M7 | Scéna 7: skladanie úlomkov v schránke | 1 krok |
 | M8 | Scéna 5: hľadanie rozdielov (po overení priečelia) | 1 krok |
