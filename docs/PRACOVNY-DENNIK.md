@@ -7082,3 +7082,32 @@ po obnovení samostatne: c1, d2, e5, e5:reduced : TEST: všetko OK
   - Node 43 zo 44 OK; O14 hlási navyše `weight-clink.mp3` (Milošov nový zvuk, zapojí sa v ďalšom kroku s mechanikou váh).
 
 **Krokov od poslednej celej série:** 2 z 3 (úloha a texty idú spolu s mechanikou váh ako jeden celok).
+
+---
+
+## 8. 12. 2026 – Scéna 3: mechanika lekárnických váh so zvukom weight-clink (krok M4 hotový)
+
+**Na pokyn používateľa** (tretí z troch commitov scény 3; kresba váh s kĺbom schválená).
+
+- **Hra** (`components/minigames/ScalesGame.tsx`, logika `engine/minigames/scales.ts`):
+  - na ľavej miske liečivá látka so známou hmotnosťou, na podnose závažia 2, 5, 7 a 10 drachiem (každé raz),
+  - závažie sa položí ťuknutím, klávesnicou (Enter) alebo ťahom prstom na pravú misku; ťuknutie na položené závažie ho vráti, „Zobrať späť“ vráti naposledy položené,
+  - ťuknutie alebo ťah na ľavú misku: „Na tejto miske je látka. Závažia patria na druhú misku.“,
+  - ramienko sa po každej zmene prekývne do novej polohy (0,7 s, mierny prekmit), pri vypnutých animáciách sa prepne hneď,
+  - tri kolá: šalvia, harmanček, myrha; žiadna kombinácia závaží nedá 3, 6 ani 18 ani číslicu predmetu (overuje test),
+  - kolá ako bodky ●○○; čítačka počuje „Prvé kolo / Druhé kolo / Posledné kolo“ a po každom závaží hmotnosť na oboch miskách a ktorá je ťažšia,
+  - vyrovnanie: „Váhy sú v rovnováhe.“, „ťing“ a vibrácia; po 1,2 s (pri vypnutých animáciách 0,4 s) ďalšie kolo,
+  - po 3. nápovede sa závažia riešenia aktuálneho kola zvýraznia (aj v popise pre čítačku),
+  - stav sa ukladá (kolo a závažia v poradí položenia), po F5 pokračuje; poškodený stav začne odznova, uložené vyrovnané kolo pokračuje ďalším kolom.
+- **Odhalenie** (`ScalesArt`, `SecretCompartment`, `app/globals.css`): prázdna pravá miska zmizne, miska s vyrytou číslicou sa nadvihne a rozžiari (2,6 s, ťuknutím hneď koniec, pri vypnutých animáciách prelínanie). Po hre ostane pokojný obrázok vyrovnaných váh s číslicou. Zvuk `compartment-open` sa pri váhach nehrá (nemajú veko ani západku), `digit-reveal` áno.
+- **Zvuk `weight-clink`** (Milošov vlastný, dodaný 8. 12. 2026): zapnutý v `lib/soundManager.ts`, zaznie pri každom položení a zobratí závažia. Meranie: 0,33 s, vrchol −8,4 dB. Hra má 22 zvukov, 21 hotových.
+- **Dáta scény 3:** mini hra so schváleným úvodom a nápovedami, text schránky „Ramienko sa ustálilo a pravá miska sa nadvihla. Na jej dne je vyrytá číslica.“, bezplatné preskočenie pre čítačku. Rub listu z denníka: namiesto poznámky s číslicou veta „Zvyšok prezradia váhy.“.
+- **Dokumenty:** ZOZNAM-ZVUKOV, MEDIA-LICENCIE (weight-clink NEOVERENÉ), KONTROLA (zvuky; nová položka „Lekárnické váhy na skutočnom mobile“), NAVRH-MINIHIER (M4 hotové, opis mechaniky; opravená stará veta, že hlasy #21 a #22 sa nemenia), MECHANIKY-SUPIS.
+- **Testy:**
+  - typy bez chýb, lint zmenených súborov bez chýb (jedna chyba počas práce: pomocná funkcia použitá pred svojím zápisom, presunutá von z komponentu),
+  - Node 44 zo 44 OK; rozšírené O18 (logika váh, riešiteľnosť kôl, zakázané čísla, texty, zvuky, schránka), upravené N1 (scéna 3 má váhy), O1 (pravidlo pre 3. nápovedu váh), O14 (22 zvukov, weight-clink), O16 (text „scény 2, 3 a 4“),
+  - nový **O18 v prehliadači**, oba režimy OK: ťuknutie, ťah, „Zobrať späť“, klávesnica, ľavá miska, ohlásenia, prevaženie, tri kolá, F5, odhalenie číslice, pokojný obrázok po hre, „Preskočiť“ (−10), bezplatné preskočenie, poškodený stav, skryté hlasy #21, #22 a #28, 320 a 360 px, 4× spomalený procesor,
+  - chyby testu počas ladenia (nie hry): kláves Enter treba v prehliadači poslať aj so znakom; text „(zámok I, miesto 3)“ pri zápise do zápisníka je spoločný popis miesta kódu vo všetkých scénach, nie údaj z úlohy (test ho vynecháva; na posúdenie Milošom),
+  - N1, O14, O15, O16 a L1 v prehliadači OK.
+
+**Krokov od poslednej celej série:** 3 z 3 – **celá séria testov je na rade** (veľký celok scény 3 hotový).

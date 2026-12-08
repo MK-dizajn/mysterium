@@ -50,9 +50,9 @@ Stav k 20. 11. 2026. Dokument opisuje, čo hra **robí dnes**. Návrh zmien je v
 | Čo hráč robí na mieste | Počíta krídlatých anjelikov pri tabuliach s názvom lekárne nad výkladmi a násobí ich počtom tabúľ (od 8. 12. 2026; latinský nápis na fasáde nie je). |
 | Úloha a odpoveď | „Spočítaj všetkých anjelikov, ktorí držia tabule s názvom lekárne, a vynásob ich počet počtom týchto tabúľ. Aký je výsledok?“ → **18** (počty anjelikov a tabúľ nesmú byť v žiadnom texte hry) |
 | Predmet | Pátračova strana z denníka |
-| Mechanika číslice | **Otočenie (hotspot):** otočiť list, na zadnej strane je podčiarknutá číslica. |
+| Mechanika číslice | **Mini hra „Lekárnické váhy“ (od 8. 12. 2026, krok M4):** na ľavej miske je liečivá látka so známou hmotnosťou, hráč kladie závažia 2, 5, 7 a 10 drachiem na pravú misku (ťuknutím, ťahom prstom, „Zobrať späť“), kým sa ramienko nevyrovná. Tri kolá: šalvia, harmanček, myrha. Po poslednom kole sa pravá miska nadvihne a na jej dne je vyrytá číslica; po hre ostane ako pokojný obrázok. Zvuky `weight-clink` (závažie), `minigame-correct-step` (vyrovnanie), `digit-reveal`. Na rube listu je namiesto číslice veta „Zvyšok prezradia váhy.“ |
 | Číslica | **1** (zámok I, 3. miesto) |
-| Nápovedy v okne „Prezrieť“ | 20 s: „Aj druhá strana listu môže niečo skrývať…“; 40 s: „Ukáž číslicu“ |
+| Nápovedy v okne „Prezrieť“ | 3 nápovedy mini hry zadarmo (tretia prezradí závažia každého kola), „Preskočiť (−10 bodov)“ po 3 nápovedách alebo 2 minútach, skryté preskočenie bez pokuty pre čítačku |
 | Nápovedy k úlohe | 2 |
 | Body | 100 / −20 |
 

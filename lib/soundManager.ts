@@ -14,6 +14,8 @@ export type SoundId =
   | "hint-open"
   // Útržok fotografie cvakne na miesto (úprava 3).
   | "photo-piece-snap"
+  // Závažie cvakne o misku lekárnických váh (scéna 3).
+  | "weight-clink"
   // Zámky truhlice (úprava 4, krok T2).
   | "chest-dial-click"
   | "chest-lock-open"
@@ -50,7 +52,7 @@ export const SOUND_SETTING_EVENT =
  * Zvuky starej truhlice (artifact-unlock, chest-unlock) sú vyradené
  * (23. 11. 2026) – stará truhlica sa v hre nepoužíva.
  * 1. 12. 2026: 19 hotových zvukov (ElevenLabs Sound Effects) je zapnutých.
- * 8. 12. 2026: dodaný aj photo-piece-snap; tichý ostáva iba button-click
+ * 8. 12. 2026: dodaný aj photo-piece-snap a weight-clink; tichý ostáva iba button-click
  * (voliteľný, nezapojený) a zvuk mesta (vypnutý rozhodnutím Miloša).
  */
 const sounds: Record<SoundId, SoundConfig> = {
@@ -77,6 +79,8 @@ const sounds: Record<SoundId, SoundConfig> = {
   "hint-open": { src: "/sounds/hint-open.mp3", volume: 0.4 },
   // Súbor dodaný 8. 12. 2026.
   "photo-piece-snap": { src: "/sounds/photo-piece-snap.mp3", volume: 0.5 },
+  // Vlastný zvuk Miloša, dodaný 8. 12. 2026 (lekárnické váhy).
+  "weight-clink": { src: "/sounds/weight-clink.mp3", volume: 0.5 },
   // Truhlica vo finále (3D aj 2D).
   "chest-dial-click": { src: "/sounds/chest-dial-click.mp3", volume: 0.4 },
   "chest-lock-open": { src: "/sounds/chest-lock-open.mp3", volume: 0.7 },

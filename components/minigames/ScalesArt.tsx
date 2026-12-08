@@ -52,6 +52,29 @@ function getArmEnd(side: "left" | "right", tilt: number) {
   };
 }
 
+/** Stred otáčania ramienka (stred čapu) – pre animáciu kývania v hre. */
+export const SCALES_PIVOT = { x: PIVOT_X, y: PIVOT_Y } as const;
+
+/** Posun misky oproti vodorovnej polohe: miska ide s koncom ramienka, ostáva zvislá. */
+export function getScalesPanOffset(side: "left" | "right", tilt: number) {
+  const end = getArmEnd(side, tilt);
+  const level = getArmEnd(side, 0);
+
+  return { x: end.x - level.x, y: end.y - level.y };
+}
+
+/** CSS transformácie ramienka a misiek pri danom náklone (rovnaké pre kresbu aj animáciu). */
+export function getScalesTransforms(tilt: number) {
+  const left = getScalesPanOffset("left", tilt);
+  const right = getScalesPanOffset("right", tilt);
+
+  return {
+    arm: `rotate(${tilt}deg)`,
+    left: `translate(${left.x}px, ${left.y}px)`,
+    right: `translate(${right.x}px, ${right.y}px)`,
+  };
+}
+
 /** Rozmery závažia podľa hodnoty (ťažšie je väčšie). */
 export function getWeightSize(value: number) {
   return { width: 11 + value, height: 14 + value };
@@ -214,16 +237,21 @@ type ScalesArtProps = {
   weights: number[];
   /** Po vyriešení: misky prázdne, ramienko vodorovne, číslica na dne pravej misky. */
   revealed?: boolean;
+  /** Odhalenie s animáciou (miska sa nadvihne, číslica sa rozžiari); inak pokojný obrázok. */
+  animated?: boolean;
 };
 
-export function ScalesArt({ idPrefix, digit, sackMass, weights, revealed = false }: ScalesArtProps) {
+export function ScalesArt({ idPrefix, digit, sackMass, weights, revealed = false, animated = false }: ScalesArtProps) {
   const id = (name: string) => `${idPrefix}-${name}`;
   const url = (name: string) => `url(#${id(name)})`;
   const rightMass = weights.reduce((sum, value) => sum + value, 0);
   const tilt = revealed ? 0 : getScalesTilt(sackMass ?? 0, rightMass);
-  const left = getArmEnd("left", tilt);
-  const right = getArmEnd("right", tilt);
+  // Misky sa kreslia vo vodorovnej polohe a posúvajú sa štýlom (aby sa dali plynulo animovať).
+  const left = getArmEnd("left", 0);
+  const right = getArmEnd("right", 0);
   const rightRim = right.y + CHAIN;
+  const transforms = getScalesTransforms(tilt);
+  const armStyle = { transform: transforms.arm, transformOrigin: `${PIVOT_X}px ${PIVOT_Y}px` };
 
   // Závažia vedľa seba v strede misky.
   const sizes = weights.map((value) => getWeightSize(value).width);
@@ -237,7 +265,7 @@ export function ScalesArt({ idPrefix, digit, sackMass, weights, revealed = false
   return (
     <svg
       viewBox="0 0 320 250"
-      className={`scales ${revealed ? "scales--revealed" : ""} block h-auto w-full max-w-[300px]`}
+      className={`scales ${revealed ? "scales--revealed" : ""} ${revealed && animated ? "scales--animated" : ""} block h-auto w-full max-w-[300px]`}
       aria-hidden="true"
       data-scales-tilt={tilt}
     >
@@ -298,13 +326,23 @@ export function ScalesArt({ idPrefix, digit, sackMass, weights, revealed = false
       </g>
 
       {/* Misky (zostávajú zvislé, posúvajú sa s koncami ramienka). */}
-      <g className="scales-pan scales-pan-left">
+      <g className="scales-pan scales-pan-left" style={{ transform: transforms.left }}>
         <HangingPan x={left.x} y={left.y} url={url}>
           {!revealed && sackMass !== null && <Sack x={left.x} base={left.y + CHAIN + 2} mass={sackMass} url={url} />}
         </HangingPan>
       </g>
-      <g className="scales-pan scales-pan-right">
-        {revealed ? (
+      <g className="scales-pan scales-pan-right" style={{ transform: transforms.right }}>
+        {revealed && animated ? (
+          <>
+            {/* Prázdna miska zmizne a na jej mieste sa nadvihne miska s číslicou. */}
+            <g className="scales-reveal-old">
+              <HangingPan x={right.x} y={right.y} url={url} />
+            </g>
+            <g className="scales-reveal-new">
+              <RevealedPan x={right.x} y={right.y} digit={digit} url={url} />
+            </g>
+          </>
+        ) : revealed ? (
           <RevealedPan x={right.x} y={right.y} digit={digit} url={url} />
         ) : (
           <HangingPan x={right.x} y={right.y} url={url}>
@@ -316,7 +354,7 @@ export function ScalesArt({ idPrefix, digit, sackMass, weights, revealed = false
       </g>
 
       {/* Ramienko s jazýčkom (otáča sa okolo osi). */}
-      <g className="scales-arm" transform={`rotate(${tilt} ${PIVOT_X} ${PIVOT_Y})`}>
+      <g className="scales-arm" style={armStyle}>
         <path
           d={`M${PIVOT_X - ARM},${PIVOT_Y - 1.6} Q${PIVOT_X},${PIVOT_Y - 5} ${PIVOT_X + ARM},${PIVOT_Y - 1.6} V${PIVOT_Y + 1.6} Q${PIVOT_X},${PIVOT_Y + 7} ${PIVOT_X - ARM},${PIVOT_Y + 1.6} Z`}
           fill={url("brass")}
@@ -364,7 +402,7 @@ export function ScalesArt({ idPrefix, digit, sackMass, weights, revealed = false
       </g>
 
       {/* Jazýček je súčasťou ramienka: otáča sa s ním okolo toho istého čapu. */}
-      <g className="scales-arm scales-arm-pointer" transform={`rotate(${tilt} ${PIVOT_X} ${PIVOT_Y})`}>
+      <g className="scales-arm scales-arm-pointer" style={armStyle}>
         <path d={`M${PIVOT_X - 2.2},${PIVOT_Y - 6} L${PIVOT_X},${PIVOT_Y - 27} L${PIVOT_X + 2.2},${PIVOT_Y - 6} Z`} fill="#5e4d2b" stroke={INK} strokeWidth="0.6" />
       </g>
 

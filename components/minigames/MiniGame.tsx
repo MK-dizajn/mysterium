@@ -6,14 +6,17 @@ import {
   SKIP_PENALTY,
   createCryptexState,
   createDateDialsState,
+  createScalesState,
   createSlidingPuzzleState,
   isValidCryptexState,
+  isValidScalesState,
   isValidSlidingState,
 } from "../../engine";
 import { soundManager } from "../../lib/soundManager";
 import { ActionButton } from "../ui/ActionButton";
 import { CryptexGame } from "./CryptexGame";
 import { DateDialsGame } from "./DateDialsGame";
+import { ScalesGame } from "./ScalesGame";
 import { SlidingPuzzleGame } from "./SlidingPuzzleGame";
 import { SecretCompartment, type CompartmentToothArt } from "./SecretCompartment";
 
@@ -43,6 +46,11 @@ function getInitialValues(spec: MiniGameSpec, saved?: number[]) {
   if (spec.type === "cryptex") {
     // Poškodený uložený stav: začiatok 0 · 0 · 0 · 0.
     return isValidCryptexState(saved, spec.answer.length) ? saved : createCryptexState(spec);
+  }
+
+  if (spec.type === "scales") {
+    // Poškodený uložený stav: prvé kolo, prázdna miska.
+    return isValidScalesState(saved, spec) ? saved : createScalesState(spec);
   }
 
   return saved ?? createDateDialsState(spec);
@@ -159,6 +167,19 @@ export function MiniGame({
         <CryptexGame
           spec={spec}
           values={values}
+          onChange={(next) => {
+            setValues(next);
+            save({ values: next });
+          }}
+          onSolved={() => finish({ skipped: false })}
+        />
+      )}
+
+      {phase === "play" && spec.type === "scales" && (
+        <ScalesGame
+          spec={spec}
+          values={values}
+          showSolution={hintsRead >= 3}
           onChange={(next) => {
             setValues(next);
             save({ values: next });

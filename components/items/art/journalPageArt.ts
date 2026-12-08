@@ -2,10 +2,10 @@
  * Pátračova strana z denníka (scéna 3) ako SVG text – jediný zdroj kresby
  * pre 2D aj 3D. Líce: perokresba lekárnických váh a rada „Čokoľvek robíš,
  * mysli na koniec“ (bez latinskej vety a roku, 8. 12. 2026). Rub: poznámky
- * s podčiarknutou číslicou.
+ * a veta „Zvyšok prezradia váhy.“ – číslicu ukáže až mini hra s váhami.
  */
 
-import { escapeXml, getHandwrittenDigit, getPaperBackground } from "./paper";
+import { escapeXml, getPaperBackground } from "./paper";
 
 export const JOURNAL_PAGE_WIDTH = 300;
 export const JOURNAL_PAGE_HEIGHT = 400;
@@ -60,7 +60,7 @@ function getFrontContent() {
     + `<circle cx="250" cy="350" r="3" fill="${INK}" opacity="0.18"/>`;
 }
 
-function getBackContent(digit: string, isDigitFound: boolean) {
+function getBackContent() {
   const lines = [
     "Pri lekárni som pochopil,",
     "že každé tajomstvo má",
@@ -80,10 +80,9 @@ function getBackContent(digit: string, isDigitFound: boolean) {
   return getRuledLines()
     + `<text x="150" y="52" text-anchor="middle" font-family="${HAND}" font-size="16" font-style="italic" fill="${INK}">Poznámky</text>`
     + body
-    // Poznámka na okraji s podčiarknutou číslicou
-    + `<text x="196" y="${JOURNAL_PAGE_DIGIT_Y + 9}" text-anchor="end" font-family="${HAND}" font-size="14" font-style="italic" fill="${INK}">Môj prvý krok:</text>`
-    + getHandwrittenDigit(digit, JOURNAL_PAGE_DIGIT_X, JOURNAL_PAGE_DIGIT_Y + 10, isDigitFound)
-    + `<line x1="${JOURNAL_PAGE_DIGIT_X - 13}" y1="${JOURNAL_PAGE_DIGIT_Y + 17}" x2="${JOURNAL_PAGE_DIGIT_X + 13}" y2="${JOURNAL_PAGE_DIGIT_Y + 19}" stroke="${INK}" stroke-width="2.5" stroke-linecap="round"/>`;
+    // Poznámka na okraji: číslica nie je na liste, ukáže ju až mini hra (váhy).
+    + `<text x="150" y="${JOURNAL_PAGE_DIGIT_Y + 9}" text-anchor="middle" font-family="${HAND}" font-size="15" font-style="italic" fill="${INK}">Zvyšok prezradia váhy.</text>`
+    + `<line x1="96" y1="${JOURNAL_PAGE_DIGIT_Y + 17}" x2="204" y2="${JOURNAL_PAGE_DIGIT_Y + 19}" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/>`;
 }
 
 export function getJournalPageSvg(
@@ -91,10 +90,10 @@ export function getJournalPageSvg(
   digit: string,
   isDigitFound: boolean
 ) {
-  const content =
-    side === "front"
-      ? getFrontContent()
-      : getBackContent(digit, isDigitFound);
+  // Od 8. 12. 2026 je číslica na dne misky váh (mini hra), nie na liste.
+  void digit;
+  void isDigitFound;
+  const content = side === "front" ? getFrontContent() : getBackContent();
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${JOURNAL_PAGE_WIDTH} ${JOURNAL_PAGE_HEIGHT}" width="${JOURNAL_PAGE_WIDTH}" height="${JOURNAL_PAGE_HEIGHT}">`
     + getPaperBackground(`journal-paper-${side}`, JOURNAL_PAGE_WIDTH, JOURNAL_PAGE_HEIGHT)

@@ -8,6 +8,7 @@ import { getKeyToothParts } from "../items/art/keyToothArt";
 import { useReducedMotion } from "../items/useReducedMotion";
 import { CryptexArt } from "./CryptexArt";
 import { NicheArt } from "./NicheArt";
+import { ScalesArt } from "./ScalesArt";
 
 /** Zub kľúča, ktorý leží v schránke (zárezy a poradie časti z predmetu). */
 export type CompartmentToothArt = {
@@ -461,6 +462,20 @@ function CompartmentArt({
     return <CryptexArt idPrefix={idPrefix} digit={digit} frame={frame} values={values} />;
   }
 
+  // Váhy: zatvorené = prázdne a vyrovnané, otvorené = pravá miska nadvihnutá s číslicou.
+  if (look.shape === "scales") {
+    return (
+      <ScalesArt
+        idPrefix={idPrefix}
+        digit={digit}
+        sackMass={null}
+        weights={[]}
+        revealed={frame !== "closed"}
+        animated={frame === "animated"}
+      />
+    );
+  }
+
   return look.shape === "niche" ? (
     <NicheArt idPrefix={idPrefix} digit={digit} frame={frame} />
   ) : (
@@ -519,7 +534,10 @@ export function SecretCompartment({ digit, text, look = {}, tooth, values, onDon
 
   useEffect(() => {
     isDoneRef.current = false;
-    soundManager.play("compartment-open");
+    // Váhy nemajú veko ani západku: zvuk otvárania schránky sa nehrá.
+    if (look.shape !== "scales") {
+      soundManager.play("compartment-open");
+    }
     vibrate(HAPTIC.step);
 
     const schedule = (callback: () => void, ms: number) =>

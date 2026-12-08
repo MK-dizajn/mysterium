@@ -2,8 +2,8 @@
 
 Spoločný zoznam všetkých zvukov hry (kapitola I): kedy zaznejú a ako majú znieť, aby ich Miloš mohol pripraviť. Stav k 1. 12. 2026.
 
-**Hra má 21 zvukov.**
-- **20 je hotových** (19 ElevenLabs Sound Effects z 1. 12. 2026 a `photo-piece-snap` dodaný 8. 12. 2026). Zapnuté sú všetky okrem zvuku mesta (vypnutý rozhodnutím Miloša, 7. 12. 2026).
+**Hra má 22 zvukov.**
+- **21 je hotových** (19 ElevenLabs Sound Effects z 1. 12. 2026, `photo-piece-snap` a `weight-clink` dodané 8. 12. 2026). Zapnuté sú všetky okrem zvuku mesta (vypnutý rozhodnutím Miloša, 7. 12. 2026).
 - `button-click` je voliteľný a nezapojený (jediný bez súboru).
 - Kým súbor chýba alebo je prázdny, zvuk sa nespúšťa a nič sa nesťahuje (tiché miesto, `ready: false`).
 
@@ -47,7 +47,8 @@ Stĺpec „Dĺžka“ je cieľová dĺžka zo zadania; pri hotových zvukoch je 
 | `compartment-open.mp3` | otvorenie tajnej schránky (pečať praskne, veko sa odklopí; v scéne 2 sa odsunie kameň, v scéne 4 sa rozostúpia koncovky kryptexu) | cvaknutie, škrípnutie pántu a krátke zvonenie, tajomné | 1,2–1,8 s | 0,7 | hotový (1,49 s) | zapojený (scény 2, 4 a 9) |
 | `digit-reveal.mp3` | číslica sa vynorí zo schránky a vpíše do zápisníka; od 7. 12. 2026 aj objavený artefakt po vyriešení úlohy (okno „Tajomstvo odhalené“), keď sa rozbehne svetlo a čiastočky (0,45 s po otvorení okna, asi 1,15 s po správnej odpovedi; pri vypnutých animáciách hneď) | magický svetelný zvuk, trblietanie, končí čistým tónom | 1,0–1,5 s | 0,6 | hotový (1,03 s) | zapojený (scény 2, 4 a 9, artefakty) |
 | `tile-slide.mp3` | posun dielika v posuvnom puzzle scény 2 (od 7. 12. 2026); neskôr aj položenie úlomku v scéne 7 | krátke šúchnutie dreva alebo kameňa | 0,2–0,3 s | 0,5 | hotový (0,42 s) | zapojený (scéna 2) |
-| `minigame-correct-step.mp3` | správny čiastkový krok: v scéne 2 dielik dosadne na svoje miesto (namiesto `tile-slide`, od 7. 12. 2026); v scéne 4 krúžky kryptexu zapadnú pri správnom roku (od 8. 12. 2026); neskôr správny symbol v poradí, nájdený rozdiel | jemný jasný tón, „ťing“ | 0,3 s | 0,5 | hotový (0,42 s) | zapojený (scény 2 a 4) |
+| `minigame-correct-step.mp3` | správny čiastkový krok: v scéne 2 dielik dosadne na svoje miesto (namiesto `tile-slide`, od 7. 12. 2026); v scéne 4 krúžky kryptexu zapadnú pri správnom roku (od 8. 12. 2026); v scéne 3 sa váhy vyrovnajú (každé kolo, od 8. 12. 2026); neskôr správny symbol v poradí, nájdený rozdiel | jemný jasný tón, „ťing“ | 0,3 s | 0,5 | hotový (0,42 s) | zapojený (scény 2, 3 a 4) |
+| `weight-clink.mp3` | závažie sa položí na misku lekárnických váh alebo sa z nej zoberie (scéna 3, od 8. 12. 2026; ťuknutie, ťah prstom aj „Zobrať späť“) | krátke cinknutie mosadzného závažia o kovovú misku | 0,2–0,4 s | 0,5 | hotový (0,33 s) | zapojený (scéna 3) |
 
 ## Finále: fotografia
 
@@ -83,6 +84,11 @@ Stĺpec „Dĺžka“ je cieľová dĺžka zo zadania; pri hotových zvukoch je 
   - rozloženie: zvuk začína hneď (do 0,03 s) tichým nábehom −22 až −28 dB, hlavné cvaknutie je v čase 0,15–0,25 s (vrchol 0,21 s),
   - prvá dodaná verzia (nespracovaná, 0,49 s, 0,27 s ticha na začiatku) je nahradená,
   - nástroj a komerčné podmienky treba doplniť do `docs/MEDIA-LICENCIE.md`.
+- **`weight-clink` (vlastný zvuk Miloša, dodaný 8. 12. 2026 o 16:10):**
+  - meranie po dekódovaní v prehliadači: dĺžka 0,33 s, najhlasnejšie miesto −8,4 dB v čase 0,072 s (hranica −15 dB splnená), zvuk začína do 0,03 s, mono, súbor 12 115 B,
+  - zaznie pri každom položení a zobratí závažia v lekárnických váhach (scéna 3); keď sa kolo vyrovná, zaznie aj `minigame-correct-step`,
+  - nástroj a komerčné podmienky treba doplniť do `docs/MEDIA-LICENCIE.md`.
+- Lekárnické váhy scény 3 (od 8. 12. 2026): `weight-clink` pri závaží, `minigame-correct-step` pri vyrovnaní, na konci `digit-reveal`. `compartment-open` tu neznie (váhy nemajú veko ani západku).
 - **Chýba iba** `button-click` (voliteľný, nezapojený). Všetky ostatné zvuky sú hotové.
 - **Na posúdenie na mobile:** niektoré dodané zvuky sú dlhšie alebo kratšie, než predpokladalo zadanie. Ak sa niektorý počúva dobre, netreba nič meniť:
   - dlhšie: `dial-click` a `chest-dial-click` (pri rýchlom otáčaní nasledujúce cvaknutie preruší predchádzajúce, nehrajú cez seba), `tile-slide`, `minigame-correct-step`, `chest-key-insert`, `chest-key-turn`,

@@ -2054,12 +2054,54 @@ body {
   animation: casket-fade-in 0.4s ease-out 2.1s both;
 }
 
+/*
+ * ===== Lekárnické váhy (scéna 3) =====
+ * V hre: ramienko a misky sa po položení závažia prekývnu do novej polohy
+ * (krivka s miernym prekmitom). Odhalenie: 0,2 s prázdna miska zmizne ·
+ * 0,4 s miska s číslicou sa nadvihne (0,9 s) · 1,5 s žiara okolo číslice.
+ * Koncové polohy kreslí ScalesArt aj bez animácie (revealed).
+ */
+@keyframes scales-pan-lift {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.scales .scales-arm,
+.scales .scales-pan {
+  transform-box: view-box;
+  transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.scales--animated .scales-reveal-old {
+  animation: niche-fade-out 0.35s ease-in 0.2s both;
+}
+
+.scales--animated .scales-reveal-new {
+  animation: scales-pan-lift 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.4s both;
+}
+
+.scales--animated .scales-digit-glow {
+  animation: casket-fade-in 0.6s ease-out 1.5s both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .casket *,
   .niche *,
   .cryptex *,
+  .scales *,
   .minigame-shake {
     animation: none !important;
+  }
+
+  .scales * {
+    transition: none !important;
   }
 }
 

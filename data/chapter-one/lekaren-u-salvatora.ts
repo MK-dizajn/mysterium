@@ -112,6 +112,35 @@ export const lekarenUSalvatoraScene: Scene = {
                 "Objavil si číslo, ktoré ti na konci pomôže odomknúť tajomstvo.",
               hotspotLabel: "Podčiarknutá číslica v poznámke na zadnej strane listu",
             },
+            // Mini hra (M4, rozhodnutie Miloša 8. 12. 2026): lekárnické váhy namiesto šifry.
+            // Odmena na tom istom mieste, bez údaja z terénu a bez čísel z úlohy scény.
+            // Súčty závaží na pravej miske nikdy nedajú čísla z úlohy (overuje test O18).
+            minigame: {
+              type: "scales",
+              weights: [2, 5, 7, 10],
+              rounds: [
+                { substance: "Šalvia", mass: 9, solution: [2, 7] },
+                { substance: "Harmanček", mass: 12, solution: [5, 7] },
+                { substance: "Myrha", mass: 14, solution: [2, 5, 7] },
+              ],
+              unit: { one: "drachma", few: "drachmy", many: "drachiem" },
+              intro:
+                "Pátrač si na list nakreslil staré lekárnické váhy a poznamenal si, že posledné vyváženie prezradí, čo ukryl. Na ľavej miske je liečivá látka so známou hmotnosťou. Polož na pravú misku závažia tak, aby sa ramienko vyrovnalo.",
+              balancedText: "Váhy sú v rovnováhe.",
+              solvedText: "Váhy sú v rovnováhe. Ramienko sa ustálilo.",
+              hints: [
+                "Závažia patria na prázdnu misku. Ak ramienko klesne na ich stranu, jedno závažie zober späť.",
+                "Najťažšie závažie nie je vždy správne. Niekedy látku vyváži až spojenie menších.",
+                "Šalvia: 2 a 7. Harmanček: 5 a 7. Myrha: 2, 5 a 7.",
+              ],
+              compartment: {
+                openText:
+                  "Ramienko sa ustálilo a pravá miska sa nadvihla. Na jej dne je vyrytá číslica.",
+                look: { shape: "scales", contents: "digit" },
+              },
+              // Hráč s čítačkou obrazovky kresbu nevidí: môže hru preskočiť bez pokuty.
+              accessibleFreeSkip: true,
+            },
           },
         },
       ],

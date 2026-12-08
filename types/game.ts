@@ -101,8 +101,8 @@ export type MiniGameDial = {
  * Pečať nesie vlastný znak hry, nikdy znak mesta.
  */
 export type CompartmentLook = {
-  /** Tvar schránky: truhlička (scéna 9), výklenok v múre (scéna 2) alebo kryptex (scéna 4). */
-  shape?: "casket" | "niche" | "cryptex";
+  /** Tvar schránky: truhlička (scéna 9), výklenok v múre (scéna 2), kryptex (scéna 4) alebo lekárnické váhy (scéna 3). */
+  shape?: "casket" | "niche" | "cryptex" | "scales";
   /** Vosková pečať cez škáru veka, alebo bez pečate (iba zámok). */
   seal?: "wax" | "none";
   /** Čo leží vnútri: zub Zlatého kľúča s vyrytou číslicou, alebo iba číslica. */
@@ -156,6 +156,24 @@ export type MiniGameSpec = {
       /** Text pri zlom nastavení (neprezradí, ktorý krúžok nesedí). */
       wrongText: string;
       /** Text, keď krúžky zapadnú, kým sa kryptex otvorí. */
+      solvedText: string;
+    }
+  | {
+      /**
+       * Lekárnické váhy: na ľavej miske látka so známou hmotnosťou, hráč na pravú
+       * misku kladie závažia, kým sa ramienko nevyrovná. Kolá idú za sebou, zadania
+       * sú vždy rovnaké. Údaj z terénu netreba (odmena na tom istom mieste).
+       */
+      type: "scales";
+      /** Závažia na podnose (každé raz), napríklad 2, 5, 7, 10. */
+      weights: number[];
+      /** Kolá od ľahkého po ťažšie: látka, jej hmotnosť a riešenie (pre 3. nápovedu a test). */
+      rounds: { substance: string; mass: number; solution: number[] }[];
+      /** Jednotka v troch tvaroch: 1 drachma, 2 drachmy, 5 drachiem. */
+      unit: { one: string; few: string; many: string };
+      /** Text, keď sa kolo vyrovná. */
+      balancedText: string;
+      /** Text po poslednom kole, kým sa miska nadvihne. */
       solvedText: string;
     }
 );

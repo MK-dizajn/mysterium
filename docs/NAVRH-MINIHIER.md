@@ -90,7 +90,8 @@ Rozhodnutia autora z 23. 11. 2026. Každá podmienka sa splní **v tom istom kro
   - dvojmiskové lekárnické váhy z mosadze v štýle rytiny; na jednej miske látka so známou hmotnosťou, hráč na druhú pridáva závažia, kým sa ramienko nevyrovná; 3 kolá od ľahkého po ťažšie, vždy rovnaké zadania,
   - po poslednom kole sa ramienko ustáli, miska sa nadvihne a na dne je vyrytá číslica predmetu (číslica sa nemení),
   - v hre nesmú byť údaje z úlohy (počty z úlohy ani ich súčin),
-  - nahraté hlasy #21 a #22 sa nemenia.
+  - hlasy #21, #22 a #28 majú nový text a nahrajú sa znova (do nového nahratia je tlačidlo hlasu skryté),
+  - **hotové 8. 12. 2026:** závažia 2, 5, 7 a 10 drachiem; kolá šalvia, harmanček, myrha (žiadna kombinácia závaží nedá číslo z úlohy); závažie sa kladie ťuknutím alebo ťahom prstom, ťuknutím na položené závažie alebo „Zobrať späť“ sa vráti; čítačka počuje hmotnosť na oboch miskách a „Prvé kolo / Druhé kolo / Posledné kolo“; po 3. nápovede sa závažia riešenia zvýraznia; zvuk `weight-clink` pri závaží, `minigame-correct-step` pri vyrovnaní; na konci sa pravá miska nadvihne s vyrytou číslicou (2,6 s, ťuknutím hneď koniec, pri vypnutých animáciách prelínanie) a po hre ostane ako pokojný obrázok.
 - **Scéna 4 – kryptex (krok M3, hotové 8. 12. 2026):**
   - v príbehu miesta a v artefakte je „v 15. storočí“ namiesto roku 1465 (aj v súpise hlasov #30, hlas nie je nahratý),
   - rok založenia je iba na pamätnej tabuli (a v 3. nápovede kryptexu),
@@ -274,7 +275,7 @@ Každý krok bude mať test pred a po zmene, build, lint, denník a commit iba d
 | M1 | Scéna 9: dátum na číselníkoch + schránka (používa logiku koliesok z truhlice, overený detail) | 1 krok |
 | M2 | Scéna 2: posuvné puzzle + schránka (výklenok v múre) – **hotové 7. 12. 2026**, písmená A až H namiesto čísel | 1 krok |
 | M3 | Scéna 4: kryptex (rok z tabule) – **hotové 8. 12. 2026**, ilustrácia (krok A) a mechanika (krok B) | 1 krok |
-| M4 | Scéna 3: **lekárnické váhy** (namiesto šifry, rozhodnutie Miloša 8. 12. 2026) spolu s novou úlohou scény 3 | 1 krok (náhľad ilustrácie, potom mechanika) |
+| M4 | Scéna 3: **lekárnické váhy** (namiesto šifry, rozhodnutie Miloša 8. 12. 2026) spolu s novou úlohou scény 3 – **hotové 8. 12. 2026**, kresba váh, nová úloha a mechanika so zvukom `weight-clink` | 1 krok (náhľad ilustrácie, potom mechanika) |
 | M5 | ~~Scéna 1: otočná ružica~~ – **nerobí sa**, scéna 1 ostáva bez mini hry (rozhodnutie Miloša 8. 12. 2026) | – |
 | M6 | ~~Scéna 8: poradie podľa príbehu~~ – **nerobí sa**, scéna 8 ostáva bez mini hry (rozhodnutie Miloša 8. 12. 2026) | – |
 | M7 | ~~Scéna 7: skladanie úlomkov v schránke~~ – **zatiaľ nerobí sa** (rozhodnutie Miloša 8. 12. 2026) | – |
