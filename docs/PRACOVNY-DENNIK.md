@@ -7034,3 +7034,21 @@ po obnovení samostatne: c1, d2, e5, e5:reduced : TEST: všetko OK
 - **Testy (iba typy, lint a O14):** typy a lint bez chýb; O14 v Node aj v prehliadači v oboch režimoch OK (20 súborov sa dá dekódovať, zvuk začne do 0,3 s, počuteľnosť). Server po teste zastavený, porty voľné.
 
 **Krokov od poslednej celej série:** 2 z 3 (zvukový súbor bez zmeny hry sa nepočíta).
+
+---
+
+## 8. 12. 2026 – Scéna 3: kresba lekárnických váh (krok M4, časť A)
+
+**Na pokyn používateľa** (rozhodnutia z 8. 12. 2026 sú v `docs/NAVRH-MINIHIER.md`: latinský nápis na fasáde lekárne v teréne nie je, šifra sa nerobí, scéna 3 dostane novú úlohu s anjelikmi a mini hru „Lekárnické váhy“).
+
+- **Nový súbor `components/minigames/ScalesArt.tsx`** (zatiaľ nezapojený do hry):
+  - rytina 320 × 250 v štýle kryptexu: sépiový papier, tuš, šrafovanie, matná mosadz, dvojitý rám, na drevenom podstavci vlastný znak (M a kompas),
+  - stĺpik s vidlicou (predná príložka s dvoma nitmi), ramienko na čape s podložkou a hlavičkou, stupnica na vrchu vidlice, jazýček,
+  - ramienko a jazýček sa otáčajú okolo stredu čapu; misky visia na retiazkach z koncov ramienka a ostávajú zvislé,
+  - náklon podľa rozdielu hmotnosti, najviac 14° (`getScalesTilt`); závažia 2, 5, 7 a 10 s vyrytou hodnotou, vrecúško s hmotnosťou na štítku,
+  - po vyriešení: misky prázdne, ramienko vodorovne, pravá miska nadvihnutá k hráčovi a na jej dne vyrytá číslica.
+- **Náhľady** (4 obrázky na šírke 360 px, porovnanie a 2 kontrolné obrázky pri 14° na obe strany) v `mysterium-zdroje\vahy-navrhy\`; v náhľade testovacia číslica 0, nie číslica predmetu. Používateľ kresbu schválil po doplnení kĺbu (prvá verzia: ramienko sa vznášalo nad stĺpikom).
+- **Chyba v postupe:** jednu úpravu súboru kresby (zväčšenie závaží) som urobil cez PowerShell. **Pripomienka používateľa: súbory so slovenským textom sa upravujú iba nástrojmi Write a Edit, nikdy cez PowerShell.** Diakritika overená, bez poškodenia; ďalšie úpravy už iba cez Edit.
+- **Testy:** typy bez chýb; lint našiel prepisovanie premennej počas vykresľovania (rozloženie závaží na miske), opravené výpočtom bez prepisovania, výsledná kresba je zhodná s náhľadmi (porovnané výstupy).
+
+**Krokov od poslednej celej série:** 2 z 3 (samostatná kresba bez zapojenia do hry sa nepočíta).
