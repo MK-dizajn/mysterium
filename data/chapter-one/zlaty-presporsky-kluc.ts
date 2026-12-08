@@ -52,7 +52,7 @@ export const zlatyPresporskyKlucScene: Scene = {
     shortText:
       "Historické mesto nie je iba súbor budov. Každý detail môže uchovávať spomienku na ľudí a udalosti, ktoré ho formovali.",
     fullText:
-      "Počas cesty si neobjavoval izolované pamiatky. Nultý kilometer, najužší dom, starý latinský odkaz, prvá univerzita, šľachtický erb, delová guľa, mestský strážca, arcibiskupské heslo aj mierová zmluva sú rôznymi podobami pamäti Bratislavy. Niektoré stopy vznikli zámerne, iné zostali po vojnách alebo po ľuďoch, ktorí už dávno odišli. Spoločne dokazujú, že mesto rozpráva svoj príbeh tým, ktorí sa naučia pozerať.",
+      "Počas cesty si neobjavoval izolované pamiatky. Nultý kilometer, najužší dom, pátračova rada z lekárne, prvá univerzita, šľachtický erb, delová guľa, mestský strážca, arcibiskupské heslo aj mierová zmluva sú rôznymi podobami pamäti Bratislavy. Niektoré stopy vznikli zámerne, iné zostali po vojnách alebo po ľuďoch, ktorí už dávno odišli. Spoločne dokazujú, že mesto rozpráva svoj príbeh tým, ktorí sa naučia pozerať.",
   },
 
   artifact: {

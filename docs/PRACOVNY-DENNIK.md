@@ -7148,3 +7148,20 @@ po obnovení samostatne: c1, d2, e5, e5:reduced : TEST: všetko OK
 - **Na posúdenie:** nahratý hlas #63 (úvod scény 10) spomína „latinský odkaz“ z lekárne, ktorý v scéne 3 už nie je.
 
 **Krokov od poslednej celej série:** 3 z 3 – celá séria je na rade.
+
+---
+
+## 8. 12. 2026 – Scéna 10: „pátračova rada z lekárne“ namiesto latinského odkazu; rozbor videa Strážcu
+
+**Na pokyn používateľa.**
+
+- **Hlas #63 (úvod scény 10)** sa nahrá znova so zmenou „latinský odkaz“ → „pátračova rada“. Text pri #63 sa zatiaľ **nemení**, zmení sa spolu s novým súborom.
+- **Text bez hlasu:** v príbehu miesta scény 10 („Mesto ako živá pamäť“) je namiesto „starý latinský odkaz“ teraz „**pátračova rada z lekárne**“ (zvyšok vety bez zmeny). Viaže sa na radu „Čokoľvek robíš, mysli na koniec“ zo scény 3.
+- **Kontrola slova „latinský“ v textoch hry:** ostáva iba v texte pri hlase #63 (zámerne, čaká na nové nahratie) a v scéne 8 pri hesle „Clementia et Iustitia“ (platí). V scéne 3 je iba v poznámke pre programátora (nezobrazuje sa).
+- **Rozbor videa Strážcu pri bráne (nič v kóde nezmenené):**
+  - plagát videa (`strazca-michalska-brana.poster.jpg`) je záber zo stredu videa (asi 6 až 8 s, Strážca veľký pod bránou), video však začína Strážcom malým pri ľavom rohu; plagát je teda nehybný obrázok, ktorý hráč vidí, kým sa video spustí,
+  - pred videom Strážcu sa čaká 0,5 s na zvuk `npc-message` (iba pri tomto videe), plagát je pritom viditeľný,
+  - všetky tri videá sú H.264 v profile **High 4:4:4 Predictive** (farby 4:4:4); mobily ho zväčša nevedia dekódovať hardvérom, preto môže štart trvať dlhšie (iPhone ho nemusí prehrať vôbec); súbory majú `moov` na začiatku (faststart je v poriadku),
+  - pohyb v obraze Strážcu začína hneď od začiatku (pomalý príchod, výraznejší od 2 s); úvodné video sa hýbe hneď,
+  - ffmpeg na počítači nie je, snímky a pohyb som meral v prehliadači.
+- **Testy:** typy a lint bez chýb, Node 44 zo 44 OK.
