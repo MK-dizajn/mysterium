@@ -49,9 +49,9 @@ export const SOUND_SETTING_EVENT =
  * ready: false odstrániť.
  * Zvuky starej truhlice (artifact-unlock, chest-unlock) sú vyradené
  * (23. 11. 2026) – stará truhlica sa v hre nepoužíva.
- * 1. 12. 2026: 19 hotových zvukov (ElevenLabs Sound Effects) je zapnutých;
- * tiché ostávajú photo-piece-snap (súbor chýba) a button-click (voliteľný,
- * nezapojený).
+ * 1. 12. 2026: 19 hotových zvukov (ElevenLabs Sound Effects) je zapnutých.
+ * 8. 12. 2026: dodaný aj photo-piece-snap; tichý ostáva iba button-click
+ * (voliteľný, nezapojený) a zvuk mesta (vypnutý rozhodnutím Miloša).
  */
 const sounds: Record<SoundId, SoundConfig> = {
   "puzzle-success": { src: "/sounds/puzzle-success.mp3", volume: 0.65 },
@@ -75,8 +75,8 @@ const sounds: Record<SoundId, SoundConfig> = {
   "compartment-open": { src: "/sounds/compartment-open.mp3", volume: 0.7 },
   "digit-reveal": { src: "/sounds/digit-reveal.mp3", volume: 0.6 },
   "hint-open": { src: "/sounds/hint-open.mp3", volume: 0.4 },
-  // Súbor zatiaľ chýba (1. 12. 2026).
-  "photo-piece-snap": { src: "/sounds/photo-piece-snap.mp3", volume: 0.5, ready: false },
+  // Súbor dodaný 8. 12. 2026.
+  "photo-piece-snap": { src: "/sounds/photo-piece-snap.mp3", volume: 0.5 },
   // Truhlica vo finále (3D aj 2D).
   "chest-dial-click": { src: "/sounds/chest-dial-click.mp3", volume: 0.4 },
   "chest-lock-open": { src: "/sounds/chest-lock-open.mp3", volume: 0.7 },

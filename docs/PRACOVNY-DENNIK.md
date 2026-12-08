@@ -6982,3 +6982,30 @@ po obnovení samostatne: c1, d2, e5, e5:reduced : TEST: všetko OK
 - Server pre mobil zastavený, porty 3000, 3311, 9333 a 9334 voľné.
 
 **Krokov od poslednej celej série:** 2 z 3 (malá úprava textu sa nepočíta).
+
+---
+
+## 8. 12. 2026 – Zvuk photo-piece-snap (skladanie fotografie vo finále)
+
+**Na pokyn používateľa.**
+- **Súbor:** používateľ uviedol `Projekty\mysterium-zdroje\zvuky\`, súbor však bol priamo v `Projekty\mysterium-zdroje\photo-piece-snap.mp3` (8. 12. 2026 13:47, 13 293 B). Iný súbor s týmto názvom tam nie je.
+  - Skopírovaný do `public/sounds/photo-piece-snap.mp3`, obsah overený (zhodný odtlačok).
+- **`lib/soundManager.ts`:** pri `photo-piece-snap` odstránené `ready: false`, poznámka aktualizovaná.
+- **Meranie** (dekódovanie v prehliadači, rovnako ako 7. 12.):
+
+| Zvuk | Dĺžka | Najhlasnejšie miesto | Priemer | Začiatok zvuku | V poriadku |
+|---|---|---|---|---|---|
+| photo-piece-snap | 0,49 s | −11,1 dB | −35,4 dB | 0,27 s | áno (hranica −15 dB), ale na začiatku je 0,27 s ticha |
+
+- **Na posúdenie:** zvuk má na začiatku 0,27 s ticha (pravidlo „bez ticha na začiatku“) a je dlhší ako zadanie (0,2–0,3 s). Cvaknutie môže prísť o chvíľu po zapadnutí útržku; posúdiť na mobile pri skladaní fotografie.
+- **Dokumenty:**
+  - ZOZNAM-ZVUKOV: 20 hotových zvukov, chýba iba voliteľný `button-click`, meranie a poznámka o tichu,
+  - MEDIA-LICENCIE: riadok `photo-piece-snap` (dodal Miloš 8. 12. 2026, nástroj a podmienky NEOVERENÉ, treba doplniť),
+  - KONTROLA-PRED-VYDANIM: riadok o zvukoch aktualizovaný.
+- **Testy (na pokyn používateľa iba typy, lint a O14):**
+  - typy a lint bez chýb,
+  - O14 (Node) doplnený: `photo-piece-snap` je platné mp3, zapnutý a zapojený pri skladaní fotografie; tichý ostáva iba `button-click`; licencia; všetko OK,
+  - O14 v prehliadači (20 súborov sa dá dekódovať, zvuk začne do 0,3 s, počuteľnosť) v oboch režimoch OK,
+  - server po teste zastavený.
+
+**Krokov od poslednej celej série:** 2 z 3 (zvukový súbor bez zmeny hry sa nepočíta).
