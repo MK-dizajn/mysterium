@@ -7124,3 +7124,27 @@ po obnovení samostatne: c1, d2, e5, e5:reduced : TEST: všetko OK
 - **Testy:** typy bez chýb, Node 44 zo 44 OK (zmenený iba dokument).
 
 **Krokov od poslednej celej série:** 3 z 3 – celá séria je stále na rade (zmena dokumentu sa nepočíta).
+
+---
+
+## 8. 12. 2026 – Hlasy #21, #22 a #28 s novým textom nahraté a zapnuté
+
+**Na pokyn používateľa** (zmena plánu: priečinok `hlasy-nove` neexistuje, spracované sú priamo súbory v `public/audio`).
+
+- **Overenie súborov** (nič sa nekopírovalo, súbory v Stiahnutých sa nepoužili):
+  - `hlas-021-rozpravac.mp3` 191 261 B, 15,91 s; `hlas-022-patrac.mp3` 186 559 B, 15,52 s; `hlas-028-patrac.mp3` 197 844 B, 16,46 s,
+  - všetky mono, 44,1 kHz, 96 kb/s; veľkosť aj dĺžka sedia s údajmi od Miloša na bajt a na stotinu sekundy.
+- **Dáta:** cesty k hlasom sú späť v scéne 3 (`cinematicAudioSrc`, `voiceLineAudioSrc`) a v scéne 4 (`voiceLineAudioSrc`), tlačidlá „Prečítať nahlas“ sa pri nich opäť ukážu.
+- **Text pri tlačidle hlasu presne sedí so súpisom** pri všetkých troch hlasoch (znak po znaku, aj počet znakov v súpise a v dĺžkach).
+- **Dokumenty:**
+  - `docs/hlasy/trvanie.json`: 24 hlasov, spolu 6 min 26 s,
+  - SUPIS-HLASOV: stav „áno – nahraté“, opis nových súborov; stará poznámka k riadku 22 označená ako stará,
+  - KONTROLA: položka zmenená na „vypočuť na mobile“ (nahratie a zapojenie hotové).
+- **Testy:**
+  - typy a lint zmenených súborov bez chýb,
+  - Node 44 zo 44 OK; H1 prepnutý späť na 24 hlasov (veľkosti spracovaných súborov, dĺžky zo súborov, zhoda textu so súpisom, stav „nahraté“); upravené O1 a O18 (Node aj prehliadač) na zapojené hlasy,
+  - chyba vlastného testu počas práce: H1 rátal do dĺžky aj prvý technický rámec mp3 („Info“, 0,03 s), opravené,
+  - H2 v prehliadači v oboch režimoch OK; O18 v prehliadači som po úprave nespúšťal (nebol v zadaní), pobeží v celej sérii.
+- **Na posúdenie:** nahratý hlas #63 (úvod scény 10) spomína „latinský odkaz“ z lekárne, ktorý v scéne 3 už nie je.
+
+**Krokov od poslednej celej série:** 3 z 3 – celá séria je na rade.

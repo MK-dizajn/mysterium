@@ -7,14 +7,15 @@ export const lekarenUSalvatoraScene: Scene = {
   mapPoint: { lat: 48.141446, lng: 17.105571 },
   title: "3. Mysli na koniec",
 
-  // Hlasy #21 a #22 majú od 8. 12. 2026 nový text a nahrajú sa znova. Kým nová
-  // nahrávka nie je, cesta k súboru chýba: tlačidlo „Prečítať nahlas“ sa neukáže
-  // a starý hlas nezaznie k novému textu (docs/SUPIS-HLASOV.md).
+  // Hlasy #21 a #22: nový text z 8. 12. 2026, nahraté znova v ten istý deň
+  // (docs/SUPIS-HLASOV.md). Text sa musí zhodovať s nahrávkou.
   cinematicText:
     "Po Michalskej a Ventúrskej ulici prichádzaš na Panskú ulicu k historickej Lekárni U Salvátora. Si na správnom mieste. Jej priečelie však ukrýva viac než názov. Pátrač tu nehľadal slová, ale tých, ktorí ich nesú.",
+  cinematicAudioSrc: "/audio/hlas-021-rozpravac.mp3",
 
   voiceLine:
     "Liečiteľ musí poznať nielen začiatok svojho rozhodnutia, ale aj jeho následky. Preto počítam. Spočítaj tých, ktorí nesú názov, a vynásob ich tým, čo nesú. Výsledok je koniec rady.",
+  voiceLineAudioSrc: "/audio/hlas-022-patrac.mp3",
 
   // Latinský nápis „Quidquid agis…“ na fasáde v teréne nie je (overenie Miloša
   // 8. 12. 2026). Úloha stojí na anjelikoch pri tabuliach s názvom lekárne nad

@@ -12,10 +12,10 @@ export const venturskaBranaSpomienokScene: Scene = {
   "Z Panskej ulice sa vraciaš na Ventúrsku a po krátkej chôdzi prichádzaš k domu, v ktorom sa pred stáročiami učilo. Si na správnom mieste. Za nenápadnou fasádou sa kedysi stretávali učenci, astronómovia a ľudia, ktorí sa snažili porozumieť svetu.",
   cinematicAudioSrc: "/audio/hlas-027-rozpravac.mp3",
 
-  // Hlas #28 má od 8. 12. 2026 nový text a nahrá sa znova. Kým nová nahrávka
-  // nie je, cesta k súboru chýba a tlačidlo „Prečítať nahlas“ sa neukáže.
+  // Hlas #28: nový text z 8. 12. 2026, nahratý znova v ten istý deň.
   voiceLine:
     "Prvý údaj si našiel na dome. Druhý si vypočítal na priečelí lekárne. Teraz hľadaj miesto, kde sa otázky nepovažovali za slabosť, ale za začiatok poznania. Meno muža, ktorý ho založil, otvorí ďalšiu časť denníka.",
+  voiceLineAudioSrc: "/audio/hlas-028-patrac.mp3",
 
   investigation: {
     objective:
