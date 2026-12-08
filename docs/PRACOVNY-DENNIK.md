@@ -6875,3 +6875,22 @@ po obnovení samostatne: c1, d2, e5, e5:reduced : TEST: všetko OK
 - **Upratanie:** po sérii server zastavený, profily testovacieho prehliadača zmazané.
 
 **Krokov od poslednej celej série:** 0 z 3.
+
+---
+
+## 8. 12. 2026 – Scéna 4, krok A: ilustrácia kryptexu
+
+**Na pokyn používateľa** (návrh mini hry scény 4 schválený), iba kresba, bez stránky v hre a bez mechaniky.
+
+- **Nový súbor** `components/minigames/CryptexArt.tsx` (hra ho zatiaľ nepoužíva):
+  - rytina ako pri výklenku scény 2: sépiový papier, tuš, šrafovanie, dvojitý rám, vinetácia,
+  - ležiaci valec so 4 krúžkami číslic 0 až 9 (viditeľná aktuálna číslica a stlačená susedná nad ňou), čítacie rysky a šípky,
+  - koncovky z matnej starej mosadze s vrúbkovaním a medailónom otvorenej knihy s korunou (vlastná kresba, nie znak mesta ani erb), tieň pod valcom,
+  - tri stavy: **zatvorený** (krúžky 0 · 0 · 0 · 0), **otvára sa** (koncovky sa rozostupujú, zo štrbiny šikmo vychádza zvinutý pergamen, teplé svetlo), **otvorený** (rozvinutý pergamen s jedinou číslicou tušom zakrýva krúžky, krúžky pootočené o pol číslice, takže rok nie je čitateľný).
+  - V kresbe nie je rok, meno ani iný nápis; číslica na pergamene prichádza z dát hry.
+- **Obrázky** na šírke 360 px (tri stavy a porovnanie) vytvorené v pracovnom priečinku a skopírované do `mysterium-zdroje\kryptex-navrhy\`. Číslicu si pomocný skript čítal z uloženej hry, nikde nie je napísaná.
+- **Chyby počas práce:** v prvej verzii pravá koncovka pri otváraní vyčnievala z rámu a zvinutý pergamen visel vo vzduchu mimo valca. Valec som zmenšil, posun koncoviek skrátil a pergamen teraz vychádza zo štrbiny; tieň zúžený podľa valca.
+- **Testy:** podľa pokynu nespúšťané (kresba ešte nie je v hre). Server nespustený, porty 3000, 3311, 9333 a 9334 voľné.
+- **Ďalej:** krok B (mechanika) čaká na overenie tabule v teréne a potvrdenie používateľa.
+
+**Krokov od poslednej celej série:** 1 z 3.
