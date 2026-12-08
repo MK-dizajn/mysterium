@@ -7208,3 +7208,20 @@ po obnovení samostatne: c1, d2, e5, e5:reduced : TEST: všetko OK
   - H2 v prehliadači v oboch režimoch všetko OK.
 - **Server pre mobil** beží s novou verziou.
 - Krokov od poslednej celej série: 3 z 3 (celá séria je na rade, nespustená).
+
+## 8. 12. 2026 – Celá séria testov v prehliadači
+
+**Na pokyn používateľa.** Pred štartom zastavený server pre mobil, test si pustil vlastný. Počas behu sa v kóde ani v dátach nič nemenilo. Testovaná verzia je commit `7f5f2f3`.
+
+- **Rozsah:** 58 behov, teda doterajších 54 a O16 a O18 v oboch režimoch.
+  - V zadaní aj v mojom skoršom hlásení bolo uvedených 60 behov. To bola moja chyba v počítaní, zoznam testov má 58 behov.
+- **Výsledok: všetkých 58 behov OK, žiadne zlyhanie.**
+  - B3b, B4b, B4c1, B4c2, B4c3 (+ vypnuté animácie), C1, D2, D3a, D4, D5, C6: OK,
+  - G1, E5, F3, H2, H3, I1, K2, K3, L1 v oboch režimoch: OK,
+  - N1, O1, O3, O4, O5, O6, O7, O9, O12, O13, O14, O15, O16, O18 v oboch režimoch: OK.
+  - N1 prešiel na prvý raz v oboch režimoch, opakovanie nebolo treba.
+- **Trvanie:** 61 minút (21:03 až 22:04).
+- **Pamäť:** server najviac 102 MB a 1 proces (strážca s limitom 6144 MB nezasiahol).
+- **Upratanie:** po sérii server zastavený, profily testovacieho prehliadača zmazané.
+
+**Krokov od poslednej celej série:** 0 z 3.
