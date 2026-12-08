@@ -137,7 +137,7 @@ Rozhodnutia autora z 23. 11. 2026. Každá podmienka sa splní **v tom istom kro
 |---|---|---|---|
 | 1 Michalská brána | otočiť žetón, nájsť číslicu | **bez mini hry** (rozhodnutie Miloša 8. 12. 2026), nultý žetón ostáva ako dnes | ponechať |
 | 2 Najužší dom | ťukať 8 veží | **posuvné puzzle + tajná schránka** | zmeniť (nové) |
-| 3 Lekáreň | otočiť list | **šifra** na zadnej strane listu | zmeniť (nové) |
+| 3 Lekáreň | otočiť list | **šifra** na zadnej strane listu – **čaká na overenie umiestnenia a znenia nápisu v teréne** (8. 12. 2026) | zmeniť (nové) |
 | 4 Academia | ťukať 6 lúčov | **kryptex** s rokom z tabule | zmeniť (nové) |
 | 5 Mirbachov palác | otočiť mapu | ~~hľadanie rozdielov~~ – **nie v kapitole I** (rozhodnutie Miloša 8. 12. 2026), nápad pre ďalšiu kapitolu | ponechať |
 | 6 Stará radnica | ťuknúť na zvýraznené slovo | ~~slovo v prepise bez zvýraznenia~~ – **bez mini hry** (rozhodnutie Miloša 8. 12. 2026), prepis so zvýrazneným slovom ostáva ako dnes | ponechať |
@@ -157,6 +157,7 @@ Výsledok: 9 rôznych zážitkov namiesto 5× počítania. **Tajná schránka** 
 - **Scéna 7 (Maximiliánova fontána, skladanie úlomkov) sa zatiaľ nerobí.** Dôvody: bola by to už tretia skladačka v kapitole (posuvné puzzle v scéne 2, fotografia vo finále, zub v scéne 7) a hra nemá väzbu na skutočný detail fontány (hráč v nej nezadáva nič, čo by videl na mieste). Pri prípadnom návrate platí: úlomky nesmú mať tvar brnenia (odpoveď úlohy by bola v kresbe) a v textoch mini hry nesmú byť slová brnenie, zbroj, pancier ani prilba. Scéna ostáva ako dnes (hľadanie zárezov na prvom zube).
 - **Scéna 6 (Stará radnica) ostáva ako je, bez mini hry.** Prepis Strážcu so zvýrazneným slovom sa nemení. Dôvody: bez zvýraznenia by hráč aj tak ťukol na jediné číselné slovo v texte a hra nemá väzbu na skutočný detail veže.
 - **Výber mini hier kapitoly I (8. 12. 2026):** mini hry budú v scénach **2, 3, 4 a 9**. Cieľ 5 až 6 mini hier sa uvoľňuje. Hotové sú scény 2, 4 a 9, scéna 3 (šifra) ide ďalej. Bez mini hry ostávajú scény 1, 5, 6, 7 a 8.
+- **Scéna 3 (šifra) je zastavená a čaká na overenie v teréne (rozhodnutie Miloša 8. 12. 2026).** Fotka fasády Lekárne U Salvátora neukazuje latinský nápis „Quidquid agis…“ ani rok 1658 a nie je isté, kde presne sa nápis nachádza. Miloš overí umiestnenie a znenie nápisu (slová, delenie, rok, čitateľnosť z chodníka) a pošle fotku. Dovtedy sa nerobí ani krok A (ilustrácia), ani žiadna zmena textov. Návrh šifry z 8. 12. 2026 (kľúč = počet latinských slov, šifrovací kruh, poistka proti skúšaniu naslepo, skrátenie vety v nápovede 1, v príbehu a na kresbe listu) sa po overení prispôsobí skutočnému nápisu. Položka je aj v `docs/KONTROLA-PRED-VYDANIM.md`.
 
 ## Wow efekty
 
@@ -268,7 +269,7 @@ Každý krok bude mať test pred a po zmene, build, lint, denník a commit iba d
 | M1 | Scéna 9: dátum na číselníkoch + schránka (používa logiku koliesok z truhlice, overený detail) | 1 krok |
 | M2 | Scéna 2: posuvné puzzle + schránka (výklenok v múre) – **hotové 7. 12. 2026**, písmená A až H namiesto čísel | 1 krok |
 | M3 | Scéna 4: kryptex (rok z tabule) – **hotové 8. 12. 2026**, ilustrácia (krok A) a mechanika (krok B) | 1 krok |
-| M4 | Scéna 3: šifra | 1 krok |
+| M4 | Scéna 3: šifra – **zastavené, čaká na overenie nápisu v teréne** (Miloš pošle fotku, 8. 12. 2026) | 1 krok |
 | M5 | ~~Scéna 1: otočná ružica~~ – **nerobí sa**, scéna 1 ostáva bez mini hry (rozhodnutie Miloša 8. 12. 2026) | – |
 | M6 | ~~Scéna 8: poradie podľa príbehu~~ – **nerobí sa**, scéna 8 ostáva bez mini hry (rozhodnutie Miloša 8. 12. 2026) | – |
 | M7 | ~~Scéna 7: skladanie úlomkov v schránke~~ – **zatiaľ nerobí sa** (rozhodnutie Miloša 8. 12. 2026) | – |
