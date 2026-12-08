@@ -7111,3 +7111,16 @@ po obnovení samostatne: c1, d2, e5, e5:reduced : TEST: všetko OK
   - N1, O14, O15, O16 a L1 v prehliadači OK.
 
 **Krokov od poslednej celej série:** 3 z 3 – **celá séria testov je na rade** (veľký celok scény 3 hotový).
+
+---
+
+## 8. 12. 2026 – MECHANIKY-SUPIS bez čitateľných číslic predmetov
+
+**Na pokyn používateľa** (pravidlo: číslice predmetov a kódy zámkov nesmú byť v dokumentoch čitateľné).
+
+- `docs/MECHANIKY-SUPIS.md`: pri všetkých deviatich scénach je namiesto číslice „číslica (v kóde)“, poradie zámku a miesta ostáva. Odstránené aj dve nepriame prezradenia: počet veží pri scéne 2 a číslovka zvýrazneného slova pri scéne 6.
+- **Prehľad ostatných dokumentov v `docs/`** (iba nahlásené, neopravené): čitateľné číslice alebo kódy zámkov sú v `KARTY-USLOH.md` (jeden riadok s kódmi všetkých zámkov) a na viacerých miestach v starších zápisoch tohto denníka. Prehľad robil skript, ktorý číslice čítal z dát hry a vo výpise ich zamaskoval.
+- **Hlasy #21, #22, #28:** priečinok `mysterium-zdroje\hlasy-nove\`, z ktorého sa mali vziať spracované nahrávky, neexistuje. Súbory v `public/audio` som nemenil a čakám na Milošovu odpoveď.
+- **Testy:** typy bez chýb, Node 44 zo 44 OK (zmenený iba dokument).
+
+**Krokov od poslednej celej série:** 3 z 3 – celá séria je stále na rade (zmena dokumentu sa nepočíta).

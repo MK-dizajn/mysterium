@@ -23,7 +23,7 @@ Stav k 20. 11. 2026. Dokument opisuje, čo hra **robí dnes**. Návrh zmien je v
 | Úloha a odpoveď | „Zapíš názov mesta, ku ktorému vedie najkratšia cesta.“ → **Viedeň** (aj „Vienna“, „Wien“) |
 | Predmet | Žetón nultého kilometra |
 | Mechanika číslice | **Otáčanie a hľadanie (hotspot):** žetón treba otočiť a nájsť vyrytú číslicu na hrane. |
-| Číslica | **3** (zámok I, 1. miesto) |
+| Číslica | číslica (v kóde) (zámok I, 1. miesto) |
 | Kde sa ukáže | na hrane žetónu (v 3D po otočení, v 2D po prepnutí strany) |
 | Nápovedy v okne „Prezrieť“ | po 20 s nečinnosti nápoveda „Skús predmet otočiť a pozrieť si ho zblízka.“ a miesto sa rozžiari, po 40 s tlačidlo „Ukáž číslicu“ |
 | Nápovedy k úlohe | 3 (posledná prezradí odpoveď) |
@@ -37,8 +37,8 @@ Stav k 20. 11. 2026. Dokument opisuje, čo hra **robí dnes**. Návrh zmien je v
 | Úloha a odpoveď | „Zapíš orientačné číslo najužšieho domu.“ → **15** |
 | Predmet | Kus mapy: staré mesto |
 | Mechanika číslice | **Počítanie ťukaním (count):** ťukať na každú vežu na mape; počet veží = číslica. |
-| Číslica | **8** (zámok I, 2. miesto) |
-| Kde sa ukáže | po označení všetkých 8 veží |
+| Číslica | číslica (v kóde) (zámok I, 2. miesto) |
+| Kde sa ukáže | po označení všetkých veží |
 | Nápovedy v okne „Prezrieť“ | 20 s: „Skús ťuknúť na to, čo ťa v meste zaujme.“; 40 s: „Označ každý detail, ktorý vidíš…“; 60 s: „Ukáž číslicu“ |
 | Nápovedy k úlohe | 3 |
 | Body | 100 / −20 za nápovedu |
@@ -51,7 +51,7 @@ Stav k 20. 11. 2026. Dokument opisuje, čo hra **robí dnes**. Návrh zmien je v
 | Úloha a odpoveď | „Spočítaj všetkých anjelikov, ktorí držia tabule s názvom lekárne, a vynásob ich počet počtom týchto tabúľ. Aký je výsledok?“ → **18** (počty anjelikov a tabúľ nesmú byť v žiadnom texte hry) |
 | Predmet | Pátračova strana z denníka |
 | Mechanika číslice | **Mini hra „Lekárnické váhy“ (od 8. 12. 2026, krok M4):** na ľavej miske je liečivá látka so známou hmotnosťou, hráč kladie závažia 2, 5, 7 a 10 drachiem na pravú misku (ťuknutím, ťahom prstom, „Zobrať späť“), kým sa ramienko nevyrovná. Tri kolá: šalvia, harmanček, myrha. Po poslednom kole sa pravá miska nadvihne a na jej dne je vyrytá číslica; po hre ostane ako pokojný obrázok. Zvuky `weight-clink` (závažie), `minigame-correct-step` (vyrovnanie), `digit-reveal`. Na rube listu je namiesto číslice veta „Zvyšok prezradia váhy.“ |
-| Číslica | **1** (zámok I, 3. miesto) |
+| Číslica | číslica (v kóde) (zámok I, 3. miesto) |
 | Nápovedy v okne „Prezrieť“ | 3 nápovedy mini hry zadarmo (tretia prezradí závažia každého kola), „Preskočiť (−10 bodov)“ po 3 nápovedách alebo 2 minútach, skryté preskočenie bez pokuty pre čítačku |
 | Nápovedy k úlohe | 2 |
 | Body | 100 / −20 |
@@ -64,7 +64,7 @@ Stav k 20. 11. 2026. Dokument opisuje, čo hra **robí dnes**. Návrh zmien je v
 | Úloha a odpoveď | „Zadaj meno panovníka, ktorý školu založil.“ → **Matej Korvín** |
 | Predmet | Pečať vzdelanosti |
 | Mechanika číslice | **Počítanie ťukaním:** lúče okolo koruny na pečati. |
-| Číslica | **6** (zámok II, 1. miesto) |
+| Číslica | číslica (v kóde) (zámok II, 1. miesto) |
 | Nápovedy v okne „Prezrieť“ | 20 s / 40 s / 60 s ako pri scéne 2 |
 | Nápovedy k úlohe | 2 |
 | Body | 100 / −20 |
@@ -77,7 +77,7 @@ Stav k 20. 11. 2026. Dokument opisuje, čo hra **robí dnes**. Návrh zmien je v
 | Úloha a odpoveď | „Zadaj, čo sa nachádza pod korunou.“ → **erb** (aj „znak“) |
 | Predmet | Kus mapy: námestie |
 | Mechanika číslice | **Otočenie (hotspot):** zadná strana mapy, číslica pri kompase. |
-| Číslica | **0** (zámok II, 2. miesto) |
+| Číslica | číslica (v kóde) (zámok II, 2. miesto) |
 | Nápovedy v okne „Prezrieť“ | 20 s nápoveda, 40 s „Ukáž číslicu“ |
 | Nápovedy k úlohe | 2 |
 | Body | 100 / −20 |
@@ -89,8 +89,8 @@ Stav k 20. 11. 2026. Dokument opisuje, čo hra **robí dnes**. Návrh zmien je v
 | Čo hráč robí na mieste | Hľadá delovú guľu zamurovanú vo veži radnice. |
 | Úloha a odpoveď | „Zadaj, aký predmet zostal v stene veže.“ → **delová guľa** |
 | Predmet | Nahrávka Strážcu (prepis jeho slov) |
-| Mechanika číslice | **Slovo v prepise (transcript):** v texte je zvýraznené slovo „štyri“; ťuknutím naň hráč objaví číslicu. |
-| Číslica | **4** (zámok II, 3. miesto) |
+| Mechanika číslice | **Slovo v prepise (transcript):** v texte je zvýraznené slovo (číslovka); ťuknutím naň hráč objaví číslicu. |
+| Číslica | číslica (v kóde) (zámok II, 3. miesto) |
 | Nápovedy v okne „Prezrieť“ | 20 s: „Prečítaj si slová Strážcu ešte raz. Jedno z nich vyslovil dôraznejšie…“; 40 s: „Ukáž číslicu“ |
 | Nápovedy k úlohe | 2 |
 | Body | 100 / −20 |
@@ -103,7 +103,7 @@ Stav k 20. 11. 2026. Dokument opisuje, čo hra **robí dnes**. Návrh zmien je v
 | Úloha a odpoveď | „Zadaj, čo má postava oblečené na ochranu v boji.“ → **brnenie** (aj „zbroj“) |
 | Predmet | Prvý zub Zlatého kľúča |
 | Mechanika číslice | **Počítanie ťukaním:** zárezy na hranách zubu. |
-| Číslica | **9** (zámok III, 1. miesto) |
+| Číslica | číslica (v kóde) (zámok III, 1. miesto) |
 | Nápovedy v okne „Prezrieť“ | 20 s / 40 s / 60 s |
 | Nápovedy k úlohe | 2 |
 | Body | 100 / −20 |
@@ -116,7 +116,7 @@ Stav k 20. 11. 2026. Dokument opisuje, čo hra **robí dnes**. Návrh zmien je v
 | Úloha a odpoveď | „Zadaj obe písmená v poradí zľava doprava.“ → **C I** |
 | Predmet | Druhý zub Zlatého kľúča |
 | Mechanika číslice | **Počítanie ťukaním:** zárezy na zube. |
-| Číslica | **2** (zámok III, 2. miesto) |
+| Číslica | číslica (v kóde) (zámok III, 2. miesto) |
 | Nápovedy v okne „Prezrieť“ | 20 s / 40 s / 60 s |
 | Nápovedy k úlohe | 2 |
 | Body | 100 / −20 |
@@ -129,7 +129,7 @@ Stav k 20. 11. 2026. Dokument opisuje, čo hra **robí dnes**. Návrh zmien je v
 | Úloha a odpoveď | „Zapíš, aký mier sa v tomto paláci podpísal.“ → **Bratislavský mier** (pri „Slavkovský mier“ vlastná hláška) |
 | Predmet | Tretí zub Zlatého kľúča |
 | Mechanika číslice | **Počítanie ťukaním:** zárezy na zube. |
-| Číslica | **7** (zámok III, 3. miesto) |
+| Číslica | číslica (v kóde) (zámok III, 3. miesto) |
 | Nápovedy v okne „Prezrieť“ | 20 s / 40 s / 60 s |
 | Nápovedy k úlohe | 2 |
 | Body | 100 / −20 |
