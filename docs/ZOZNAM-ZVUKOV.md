@@ -42,13 +42,13 @@ Stĺpec „Dĺžka“ je cieľová dĺžka zo zadania; pri hotových zvukoch je 
 
 | Súbor | Kedy zaznie | Ako má znieť | Dĺžka | Hlasitosť | Stav súboru | Zapojenie |
 |---|---|---|---|---|---|---|
-| `dial-click.mp3` | otočenie číselníka v mini hre o jeden krok (scéna 9, neskôr ružica, kryptex, šifrovacie koliesko) | suché mechanické cvaknutie kovu, ako zámok s kolieskami, tiché | 0,1–0,2 s | 0,5 | hotový (0,42 s) | zapojený (scéna 9) |
-| `minigame-wrong.mp3` | nesprávny pokus v mini hre (zlý dátum, zlé poradie); od 7. 12. 2026 aj zlá odpoveď v úlohe (aj blízka odpoveď, napríklad „Slavkovský mier“) | tlmený tupý úder, nie nepríjemný bzučiak | 0,3–0,4 s | 0,5 | hotový (0,18 s) | zapojený (scéna 9, úlohy) |
+| `dial-click.mp3` | otočenie číselníka v mini hre o jeden krok (scéna 9); od 8. 12. 2026 aj otočenie krúžku kryptexu v scéne 4 (tlačidlo, ťah prstom, šípka); neskôr šifrovacie koliesko | suché mechanické cvaknutie kovu, ako zámok s kolieskami, tiché | 0,1–0,2 s | 0,5 | hotový (0,42 s) | zapojený (scény 4 a 9) |
+| `minigame-wrong.mp3` | nesprávny pokus v mini hre (zlý dátum, zlé poradie, zlý rok na kryptexe); od 7. 12. 2026 aj zlá odpoveď v úlohe (aj blízka odpoveď, napríklad „Slavkovský mier“) | tlmený tupý úder, nie nepríjemný bzučiak | 0,3–0,4 s | 0,5 | hotový (0,18 s) | zapojený (scény 4 a 9, úlohy) |
 | `hint-open.mp3` | otvorenie nápovedy v mini hre; od 7. 12. 2026 aj prečítanie nápovedy v úlohe („Prečítať ďalšiu poznámku“, „Ukázať odpoveď“) | šuchot papiera (otočenie strany zápisníka) | 0,3–0,5 s | 0,4 | hotový (0,43 s) | zapojený (mini hra, úlohy) |
-| `compartment-open.mp3` | otvorenie tajnej schránky (pečať praskne, veko sa odklopí) | cvaknutie, škrípnutie pántu a krátke zvonenie, tajomné | 1,2–1,8 s | 0,7 | hotový (1,49 s) | zapojený (scéna 9) |
-| `digit-reveal.mp3` | číslica sa vynorí zo schránky a vpíše do zápisníka; od 7. 12. 2026 aj objavený artefakt po vyriešení úlohy (okno „Tajomstvo odhalené“), keď sa rozbehne svetlo a čiastočky (0,45 s po otvorení okna, asi 1,15 s po správnej odpovedi; pri vypnutých animáciách hneď) | magický svetelný zvuk, trblietanie, končí čistým tónom | 1,0–1,5 s | 0,6 | hotový (1,03 s) | zapojený (scéna 9, artefakty) |
+| `compartment-open.mp3` | otvorenie tajnej schránky (pečať praskne, veko sa odklopí; v scéne 2 sa odsunie kameň, v scéne 4 sa rozostúpia koncovky kryptexu) | cvaknutie, škrípnutie pántu a krátke zvonenie, tajomné | 1,2–1,8 s | 0,7 | hotový (1,49 s) | zapojený (scény 2, 4 a 9) |
+| `digit-reveal.mp3` | číslica sa vynorí zo schránky a vpíše do zápisníka; od 7. 12. 2026 aj objavený artefakt po vyriešení úlohy (okno „Tajomstvo odhalené“), keď sa rozbehne svetlo a čiastočky (0,45 s po otvorení okna, asi 1,15 s po správnej odpovedi; pri vypnutých animáciách hneď) | magický svetelný zvuk, trblietanie, končí čistým tónom | 1,0–1,5 s | 0,6 | hotový (1,03 s) | zapojený (scény 2, 4 a 9, artefakty) |
 | `tile-slide.mp3` | posun dielika v posuvnom puzzle scény 2 (od 7. 12. 2026); neskôr aj položenie úlomku v scéne 7 | krátke šúchnutie dreva alebo kameňa | 0,2–0,3 s | 0,5 | hotový (0,42 s) | zapojený (scéna 2) |
-| `minigame-correct-step.mp3` | správny čiastkový krok: v scéne 2 dielik dosadne na svoje miesto (namiesto `tile-slide`, od 7. 12. 2026); neskôr správny symbol v poradí, nájdený rozdiel | jemný jasný tón, „ťing“ | 0,3 s | 0,5 | hotový (0,42 s) | zapojený (scéna 2) |
+| `minigame-correct-step.mp3` | správny čiastkový krok: v scéne 2 dielik dosadne na svoje miesto (namiesto `tile-slide`, od 7. 12. 2026); v scéne 4 krúžky kryptexu zapadnú pri správnom roku (od 8. 12. 2026); neskôr správny symbol v poradí, nájdený rozdiel | jemný jasný tón, „ťing“ | 0,3 s | 0,5 | hotový (0,42 s) | zapojený (scény 2 a 4) |
 
 ## Finále: fotografia
 
@@ -78,6 +78,7 @@ Stĺpec „Dĺžka“ je cieľová dĺžka zo zadania; pri hotových zvukoch je 
   - Od 7. 12. 2026 znejú aj pri artefakte (`digit-reveal`), na konci aktu (`chest-shine`), pri odomknutí kódom a ďalšom mieste vo finále (`puzzle-success`), pri nápovede (`hint-open`) a zlej odpovedi v úlohe (`minigame-wrong`).
   - Bez zvuku zámerne ostáva záver kapitoly (sám sa spustí hlas #77), zápis č. 1 (hlas #8) a video Strážcu (má vlastný zvuk pred sebou).
   - `tile-slide` a `minigame-correct-step` sú od 7. 12. 2026 zapojené v posuvnom puzzle scény 2; po poskladaní obrazu zaznie `puzzle-success`.
+  - Kryptex scény 4 (od 8. 12. 2026): `dial-click` pri otočení krúžku, `minigame-wrong` pri zlom roku, `minigame-correct-step` keď krúžky zapadnú, potom `compartment-open` a `digit-reveal`. `puzzle-success` tu zámerne neznie, aby sa za jednu sekundu neprekrývali tri zvuky.
 - **Chýba:** `photo-piece-snap` (tiché miesto), `button-click` (voliteľný, nezapojený).
 - **Na posúdenie na mobile:** niektoré dodané zvuky sú dlhšie alebo kratšie, než predpokladalo zadanie. Ak sa niektorý počúva dobre, netreba nič meniť:
   - dlhšie: `dial-click` a `chest-dial-click` (pri rýchlom otáčaní nasledujúce cvaknutie preruší predchádzajúce, nehrajú cez seba), `tile-slide`, `minigame-correct-step`, `chest-key-insert`, `chest-key-turn`,

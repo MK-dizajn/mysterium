@@ -52,7 +52,8 @@ export const venturskaBranaSpomienokScene: Scene = {
     shortText:
       "Za nenápadnou fasádou na Ventúrskej ulici sídlila Academia Istropolitana.",
     fullText:
-      "Academia Istropolitana bola založená v roku 1465 z podnetu uhorského kráľa Mateja Korvína. Považuje sa za prvú univerzitu na území dnešného Slovenska. Pôsobili na nej učenci z viacerých častí Európy a vyučovala sa tu okrem iného matematika, astronómia, medicína a slobodné umenia. Názov Istropolitana vychádza zo slova Istropolis, teda z pomenovania Bratislavy ako mesta na Dunaji.",
+      // Bez roku založenia: rok je riešením kryptexu a hráč ho hľadá na tabuli (docs/NAVRH-MINIHIER.md).
+      "Academia Istropolitana bola založená v 15. storočí z podnetu uhorského kráľa Mateja Korvína. Považuje sa za prvú univerzitu na území dnešného Slovenska. Pôsobili na nej učenci z viacerých častí Európy a vyučovala sa tu okrem iného matematika, astronómia, medicína a slobodné umenia. Názov Istropolitana vychádza zo slova Istropolis, teda z pomenovania Bratislavy ako mesta na Dunaji.",
   },
 
   artifact: {
@@ -60,7 +61,7 @@ export const venturskaBranaSpomienokScene: Scene = {
     title: "Academia Istropolitana",
     icon: "🎓",
     shortFact:
-      "Prvá univerzita na území dnešného Slovenska bola založená v roku 1465.",
+      "Prvá univerzita na území dnešného Slovenska bola založená v 15. storočí.",
     fullText:
       "Budova Academie Istropolitany na Ventúrskej ulici je pripomienkou obdobia, keď sa Bratislava stala miestom európskeho vzdelania. Medzi jej učiteľmi boli matematici, astronómovia, lekári a humanisti. Mnoho ľudí prejde popri budove bez toho, aby tušili, že kráčajú okolo jednej z najvýznamnejších kapitol dejín vzdelávania na Slovensku.",
   },
@@ -112,6 +113,29 @@ export const venturskaBranaSpomienokScene: Scene = {
               hotspotLabel: "Lúče okolo koruny na pečati",
               countPoints: EDUCATION_SEAL_RAYS,
               countLabel: "Lúč",
+            },
+            // Mini hra (M3): kryptex so 4 krúžkami, otvorí ho rok založenia z pamätnej tabule.
+            // Rok je iba na tabuli a v 3. nápovede (pravidlo „hráč sa nezasekne“).
+            minigame: {
+              type: "cryptex",
+              answer: "1465",
+              intro:
+                "Pátrač ukryl ďalšiu stopu do kryptexu. Otvorí ho iba rok, keď sa v tomto dome začalo s vyučovaním. Nastav ho na krúžkoch a potiahni za konce.",
+              submitLabel: "Potiahnuť za konce",
+              wrongText: "Kryptex nepovolil. Niektorý krúžok ešte nesedí s tabuľou.",
+              solvedText: "Ozvalo sa tiché cvaknutie. Kryptex povoľuje.",
+              hints: [
+                "Rok je na tmavej kovovej tabuli pri vchode. Hľadaj ho pri slove o založení, nie pri opise stavby.",
+                "Na doske sú dva časové údaje. Storočie ti nestačí: kryptex chce celý rok so štyrmi číslicami.",
+                "Nastav 1 · 4 · 6 · 5 a potiahni za konce.",
+              ],
+              compartment: {
+                openText:
+                  "Krúžky zapadli a koncovky povolili. Z valca vykĺzol pergamen s jedinou napísanou číslicou.",
+                look: { shape: "cryptex", contents: "digit" },
+              },
+              // Hráč s čítačkou obrazovky kresbu nevidí: môže hru preskočiť bez pokuty.
+              accessibleFreeSkip: true,
             },
             evidenceOrder: 4,
             actId: "act-2",

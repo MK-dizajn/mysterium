@@ -7,7 +7,8 @@
  *
  * Stavy: closed (zatvorený), opening (otvára sa – koncovky sa rozostupujú,
  * vysúva sa zvinutý pergamen), open (pergamen rozvinutý pred krúžkami, takže
- * nastavený rok nie je čitateľný). Pohyb pre „animated“ pribudne s mechanikou.
+ * nastavený rok nie je čitateľný), animated (celé otvorenie, pohyb v
+ * app/globals.css: iba posuny, zmena mierky a priehľadnosť).
  */
 
 const INK = "#3a2816";
@@ -25,6 +26,27 @@ const RING_X = 88;
 const RING_W = 33;
 const RING_GAP = 4;
 const RING_COUNT = 4;
+/** Valec je zmenšený okolo stredu, aby sa rozostúpené koncovky zmestili do rámu. */
+const BODY_SCALE = 0.86;
+/** Posun koncoviek pri otvorení (v súradniciach valca). */
+const OPEN_LEFT_SHIFT = -10;
+const OPEN_RIGHT_SHIFT = 26;
+
+/** Rozmery kresby (viewBox). */
+export const CRYPTEX_VIEW = { width: 320, height: 240 } as const;
+
+/** Poloha krúžku v kresbe (súradnice viewBoxu) – pre ťah prstom v hre. */
+export function getCryptexRingBox(index: number) {
+  const scale = (value: number, center: number) => center + (value - center) * BODY_SCALE;
+  const x = RING_X + index * (RING_W + RING_GAP);
+
+  return {
+    x: scale(x, 160),
+    y: scale(TOP, CY),
+    width: RING_W * BODY_SCALE,
+    height: R * 2 * BODY_SCALE,
+  };
+}
 
 export type CryptexFrame = "animated" | "closed" | "opening" | "open";
 
@@ -110,12 +132,13 @@ function Cap({ side, url }: { side: "left" | "right"; url: (name: string) => str
 function Ring({
   index,
   value,
-  isHalfTurned,
+  turn,
   url,
 }: {
   index: number;
   value: number;
-  isHalfTurned: boolean;
+  /** none = číslica v okienku, half = pootočený o pol číslice, animated = pootočí sa pri otvorení. */
+  turn: "none" | "half" | "animated";
   url: (name: string) => string;
 }) {
   const x = RING_X + index * (RING_W + RING_GAP);
@@ -123,13 +146,16 @@ function Ring({
   const previous = (value + 9) % 10;
   const next = (value + 1) % 10;
   // Po otvorení sú krúžky pootočené o pol číslice – rok nie je čitateľný.
-  const shift = isHalfTurned ? -13 : 0;
+  const shift = turn === "half" ? -13 : 0;
 
   return (
-    <g data-cryptex-ring={index} data-cryptex-value={isHalfTurned ? undefined : value}>
+    <g data-cryptex-ring={index} data-cryptex-value={turn === "half" ? undefined : value}>
       <rect x={x} y={TOP} width={RING_W} height={R * 2} rx="2" fill={STONE} stroke={INK} strokeWidth="1.1" />
       <g clipPath={url(`ring-${index}`)}>
-        <g transform={`translate(0,${shift})`}>
+        <g
+          className={turn === "animated" ? "cryptex-ring-turn" : undefined}
+          transform={turn === "animated" ? undefined : `translate(0,${shift})`}
+        >
           <text x={cx} y={CY - 18} textAnchor="middle" fontSize="20" fontWeight="700" fontFamily="Georgia, serif" fill={INK} opacity="0.4" transform={`translate(0,${CY - 18}) scale(1,0.55) translate(0,${-(CY - 18)})`}>
             {previous}
           </text>
@@ -139,8 +165,8 @@ function Ring({
           <text x={cx} y={CY + 36} textAnchor="middle" fontSize="20" fontWeight="700" fontFamily="Georgia, serif" fill={INK} opacity="0.4" transform={`translate(0,${CY + 36}) scale(1,0.55) translate(0,${-(CY + 36)})`}>
             {next}
           </text>
-          {isHalfTurned && (
-            <text x={cx} y={CY + 34} textAnchor="middle" fontSize="22" fontWeight="700" fontFamily="Georgia, serif" fill={INK}>
+          {turn !== "none" && (
+            <text className={turn === "animated" ? "cryptex-ring-next" : undefined} x={cx} y={CY + 34} textAnchor="middle" fontSize="22" fontWeight="700" fontFamily="Georgia, serif" fill={INK}>
               {next}
             </text>
           )}
@@ -159,10 +185,15 @@ export function CryptexArt({ idPrefix, digit, frame, values = [0, 0, 0, 0] }: Cr
   const id = (name: string) => `${idPrefix}-${name}`;
   const url = (name: string) => `url(#${id(name)})`;
   const isOpening = frame === "opening";
-  const isOpen = frame === "open";
-  const leftShift = isOpen ? -10 : isOpening ? -6 : 0;
-  const rightShift = isOpen ? 26 : isOpening ? 22 : 0;
+  const isAnimated = frame === "animated";
+  // „animated“ kreslí koncový (otvorený) stav; pohyb k nemu riadi CSS.
+  const isOpen = frame === "open" || isAnimated;
+  const hasOpenParts = isOpening || isOpen;
+  const leftShift = isOpen ? OPEN_LEFT_SHIFT : isOpening ? -6 : 0;
+  const rightShift = isOpen ? OPEN_RIGHT_SHIFT : isOpening ? 22 : 0;
   const ringsEnd = RING_X + RING_COUNT * (RING_W + RING_GAP) - RING_GAP;
+  const ringTurn = isAnimated ? "animated" : frame === "open" ? "half" : "none";
+  const capTransform = (shift: number) => (isAnimated ? undefined : `translate(${shift},0)`);
 
   return (
     <svg
@@ -202,6 +233,10 @@ export function CryptexArt({ idPrefix, digit, frame, values = [0, 0, 0, 0] }: Cr
             <rect x={RING_X + index * (RING_W + RING_GAP)} y={TOP} width={RING_W} height={R * 2} rx="2" />
           </clipPath>
         ))}
+        {/* Zvinutý pergamen je vidieť až za krúžkami (vychádza zo štrbiny). */}
+        <clipPath id={id("roll-clip")}>
+          <rect x={ringsEnd} y="0" width="200" height="240" />
+        </clipPath>
       </defs>
 
       {/* Papier a tieň pod valcom. */}
@@ -210,15 +245,15 @@ export function CryptexArt({ idPrefix, digit, frame, values = [0, 0, 0, 0] }: Cr
       <path d="M36,160 H284" stroke={INK} strokeWidth="0.5" strokeOpacity="0.35" strokeDasharray="2 3" />
 
       {/* Svetlo z otvoreného valca. */}
-      {(isOpening || isOpen) && (
+      {hasOpenParts && (
         <ellipse data-compartment-glow className="cryptex-glow" cx={isOpen ? 168 : 250} cy={isOpen ? 112 : 100} rx={isOpen ? 120 : 70} ry={isOpen ? 92 : 56} fill={url("glow")} />
       )}
 
       {/* Celý valec je o niečo menší, aby sa rozostúpené koncovky zmestili do rámu. */}
-      <g transform={`translate(160,${CY}) scale(0.86) translate(-160,${-CY})`}>
+      <g transform={`translate(160,${CY}) scale(${BODY_SCALE}) translate(-160,${-CY})`}>
       {/* Vnútorná rúrka, ktorá sa ukáže, keď sa pravá koncovka odsunie. */}
-      {(isOpening || isOpen) && (
-        <g>
+      {hasOpenParts && (
+        <g className="cryptex-tube">
           <rect x={ringsEnd} y={CY - 20} width={rightShift + 8} height="40" fill="#4a3620" />
           <rect x={ringsEnd} y={CY - 20} width={rightShift + 8} height="40" fill={url("dark")} />
           <path d={`M${ringsEnd},${CY - 20} h${rightShift + 8} M${ringsEnd},${CY + 20} h${rightShift + 8}`} stroke={INK} strokeWidth="0.9" />
@@ -230,7 +265,7 @@ export function CryptexArt({ idPrefix, digit, frame, values = [0, 0, 0, 0] }: Cr
         {/* Kovová os medzi krúžkami. */}
         <rect x={RING_X - 6} y={CY - 26} width={ringsEnd - RING_X + 12} height="52" fill="#8a7546" stroke={INK} strokeWidth="0.8" />
         {Array.from({ length: RING_COUNT }, (_, index) => (
-          <Ring key={index} index={index} value={values[index] ?? 0} isHalfTurned={isOpen} url={url} />
+          <Ring key={index} index={index} value={values[index] ?? 0} turn={ringTurn} url={url} />
         ))}
         {/* Čítacie okienko: tenké rysky a šípky po stranách. */}
         <path d={`M${RING_X - 4},${CY - 12} H${ringsEnd + 4} M${RING_X - 4},${CY + 14} H${ringsEnd + 4}`} stroke={INK} strokeWidth="0.55" strokeOpacity="0.7" />
@@ -238,21 +273,25 @@ export function CryptexArt({ idPrefix, digit, frame, values = [0, 0, 0, 0] }: Cr
       </g>
 
       {/* Zvinutý pergamen vysúvajúci sa šikmo zo štrbiny medzi krúžkami a koncovkou. */}
-      {isOpening && (
-        <g className="cryptex-roll" transform={`translate(${ringsEnd + 4},${CY + 6}) rotate(-38)`}>
-          <rect x="0" y="-9" width="84" height="18" rx="9" fill={url("roll")} stroke={INK} strokeWidth="1" />
-          <ellipse cx="84" cy="0" rx="4" ry="9" fill={PARCHMENT} stroke={INK} strokeWidth="0.9" />
-          <path d="M81,0 a3,5.4 0 1 0 6,0" fill="none" stroke={INK} strokeWidth="0.6" />
-          <path d="M8,4.5 H74" stroke={INK} strokeWidth="0.45" strokeOpacity="0.5" />
-          <path d="M12,-5 H66" stroke="#fff6dc" strokeOpacity="0.7" strokeWidth="1.1" />
+      {(isOpening || isAnimated) && (
+        <g clipPath={url("roll-clip")}>
+          <g transform={`translate(${ringsEnd + 4},${CY + 6}) rotate(-38)`}>
+            <g className="cryptex-roll">
+              <rect x="0" y="-9" width="84" height="18" rx="9" fill={url("roll")} stroke={INK} strokeWidth="1" />
+              <ellipse cx="84" cy="0" rx="4" ry="9" fill={PARCHMENT} stroke={INK} strokeWidth="0.9" />
+              <path d="M81,0 a3,5.4 0 1 0 6,0" fill="none" stroke={INK} strokeWidth="0.6" />
+              <path d="M8,4.5 H74" stroke={INK} strokeWidth="0.45" strokeOpacity="0.5" />
+              <path d="M12,-5 H66" stroke="#fff6dc" strokeOpacity="0.7" strokeWidth="1.1" />
+            </g>
+          </g>
         </g>
       )}
 
       {/* Koncovky (pri otvorení sa rozostúpia). */}
-      <g data-compartment-lid className="cryptex-cap cryptex-cap-left" transform={`translate(${leftShift},0)`}>
+      <g data-compartment-lid className="cryptex-cap cryptex-cap-left" transform={capTransform(leftShift)}>
         <Cap side="left" url={url} />
       </g>
-      <g data-compartment-lid className="cryptex-cap cryptex-cap-right" transform={`translate(${rightShift},0)`}>
+      <g data-compartment-lid className="cryptex-cap cryptex-cap-right" transform={capTransform(rightShift)}>
         <Cap side="right" url={url} />
       </g>
 
@@ -273,7 +312,7 @@ export function CryptexArt({ idPrefix, digit, frame, values = [0, 0, 0, 0] }: Cr
           <rect x="94" y="163" width="146" height="13" rx="6.5" fill={url("roll")} stroke={INK} strokeWidth="1" />
           {/* Ozdobné ťahy pera (bez písmen) a číslica. */}
           <path d="M124,90 c10,-6 22,6 34,0 c10,-5 20,4 30,0 M126,146 c14,6 28,-6 42,0 c12,5 22,-4 32,0" fill="none" stroke={INK} strokeWidth="0.8" strokeOpacity="0.6" />
-          <circle cx="166" cy="120" r="26" fill={url("glow")} />
+          <circle className="cryptex-digit-glow" cx="166" cy="120" r="26" fill={url("glow")} />
           <text data-engraved-digit className="cryptex-digit" x="166" y="136" textAnchor="middle" fontSize="46" fontWeight="700" fontStyle="italic" fontFamily="Georgia, serif" fill="#2a1d0c">
             {digit}
           </text>

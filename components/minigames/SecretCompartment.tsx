@@ -6,6 +6,7 @@ import { vibrate, HAPTIC } from "../../lib/haptics";
 import { soundManager } from "../../lib/soundManager";
 import { getKeyToothParts } from "../items/art/keyToothArt";
 import { useReducedMotion } from "../items/useReducedMotion";
+import { CryptexArt } from "./CryptexArt";
 import { NicheArt } from "./NicheArt";
 
 /** Zub kľúča, ktorý leží v schránke (zárezy a poradie časti z predmetu). */
@@ -19,6 +20,8 @@ type SecretCompartmentProps = {
   text: string;
   look?: CompartmentLook;
   tooth?: CompartmentToothArt;
+  /** Kryptex: číslice nastavené na krúžkoch (pri otváraní). */
+  values?: number[];
   onDone: () => void;
 };
 
@@ -437,20 +440,27 @@ export function isCompartmentKeptAfterGame(look?: CompartmentLook) {
   return look?.contents === "digit";
 }
 
-/** Schránka alebo výklenok podľa tvaru v dátach. */
+/** Schránka, výklenok alebo kryptex podľa tvaru v dátach. */
 function CompartmentArt({
   idPrefix,
   digit,
   look,
   tooth,
+  values,
   frame,
 }: {
   idPrefix: string;
   digit: string;
   look: CompartmentLook;
   tooth?: CompartmentToothArt;
+  values?: number[];
   frame: CasketArtProps["frame"];
 }) {
+  // Kryptex: pokojný obrázok (open) má krúžky pootočené a zakryté pergamenom – rok nie je čitateľný.
+  if (look.shape === "cryptex") {
+    return <CryptexArt idPrefix={idPrefix} digit={digit} frame={frame} values={values} />;
+  }
+
   return look.shape === "niche" ? (
     <NicheArt idPrefix={idPrefix} digit={digit} frame={frame} />
   ) : (
@@ -478,7 +488,7 @@ export function CompartmentStill({ digit, look = {} }: { digit: string; look?: C
  * Ťuknutie dokončí animáciu hneď. Pri vypnutých animáciách sa zatvorená
  * schránka iba prelínaním zmení na otvorenú. Potom onDone (zápis číslice).
  */
-export function SecretCompartment({ digit, text, look = {}, tooth, onDone }: SecretCompartmentProps) {
+export function SecretCompartment({ digit, text, look = {}, tooth, values, onDone }: SecretCompartmentProps) {
   const reducedMotion = useReducedMotion();
   const idPrefix = `casket-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   const rootRef = useRef<HTMLButtonElement>(null);
@@ -551,7 +561,7 @@ export function SecretCompartment({ digit, text, look = {}, tooth, onDone }: Sec
   }
 
   const art = (frame: CasketArtProps["frame"], prefix: string) => (
-    <CompartmentArt idPrefix={prefix} digit={digit} look={look} tooth={tooth} frame={frame} />
+    <CompartmentArt idPrefix={prefix} digit={digit} look={look} tooth={tooth} values={values} frame={frame} />
   );
 
   return (

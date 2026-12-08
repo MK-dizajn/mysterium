@@ -6894,3 +6894,78 @@ po obnovení samostatne: c1, d2, e5, e5:reduced : TEST: všetko OK
 - **Ďalej:** krok B (mechanika) čaká na overenie tabule v teréne a potvrdenie používateľa.
 
 **Krokov od poslednej celej série:** 1 z 3.
+
+---
+
+## 8. 12. 2026 – Scéna 4, krok B (M3): mechanika kryptexu
+
+**Na pokyn používateľa** po overení tabule podľa fotky: na tabuli je „ZALOŽENÁ V R. …“ aj „Z 1. POLOVICE 15. STOROČIA“, takže 2. nápoveda (dva časové údaje) sedí. Tabuľa je kovová s vystúpeným písmom.
+
+**Čo pribudlo:**
+- **Logika** `engine/minigames/cryptex.ts`:
+  - začiatok 0 · 0 · 0 · 0,
+  - krúžok sa točí dokola (aj o viac číslic),
+  - kontrola roku,
+  - kontrola uloženého stavu (poškodený stav = začiatok).
+- **Typ** `cryptex` v `types/game.ts` (riešenie, tlačidlo, texty) a tvar schránky `cryptex`.
+- **Hra** `components/minigames/CryptexGame.tsx`:
+  - 4 krúžky v kresbe z kroku A, nad nimi tlačidlá ▲ a pod nimi ▼ (44 × 44 px a viac),
+  - ťah prstom hore a dole (18 px na číslicu),
+  - krúžok je pre čítačku „otočný ovládač“ („Krúžok 2 zo 4“, šípky, Tab), ohlásenie zmeny.
+  - **„Potiahnuť za konce“:**
+    - zlý rok: kryptex sa zatrasie a text neprezradí, ktorý krúžok nesedí; body sa nestrhnú,
+    - správny rok: „Ozvalo sa tiché cvaknutie. Kryptex povoľuje.“, krúžky ostanú 0,9 s (pri vypnutých animáciách 0,3 s).
+- **Rámec** `MiniGame.tsx` a schránka `SecretCompartment.tsx`:
+  - nastavené krúžky idú do otvárania,
+  - pri tvare `cryptex` sa kreslí kryptex.
+- **Kresba** `CryptexArt.tsx` dostala pohyb pri otváraní (`app/globals.css`, spolu 2,6 s, ťuknutím hneď koniec):
+  - krúžky zapadnú,
+  - koncovky sa rozostúpia,
+  - svetlo,
+  - zo štrbiny sa vysunie zvinutý pergamen,
+  - krúžky sa pootočia o pol číslice,
+  - pergamen sa rozvinie pred krúžkami a okolo číslice sa rozžiari.
+  - Pri vypnutých animáciách sa obrázok iba prelínaním zmení na otvorený.
+- **Po hre** (aj pri ďalšom „Prezrieť“) ostane pokojný otvorený kryptex s pergamenom a číslicou:
+  - rok nie je čitateľný, krúžky sú pootočené a celé pod pergamenom,
+  - pečať s lúčmi sa už neukáže,
+  - bez zvuku a vibrácie.
+- **Zvuky:** `dial-click`, `minigame-wrong`, `minigame-correct-step`, `compartment-open`, `digit-reveal`, bez `puzzle-success`.
+- **Vibrácia** (Android): krátka pri cvaknutí, dvojitá pri zlom roku, pri zapadnutí a otvorení.
+- **Dáta scény 4:**
+  - mini hra s úvodom, tromi nápovedami a textom o pergamene,
+  - nápoveda 1 podľa pokynu: „Rok je na tmavej kovovej tabuli pri vchode…“,
+  - nápovedy zadarmo, „Preskočiť (−10 bodov)“ a skryté preskočenie bez pokuty pre čítačku,
+  - **príbeh miesta a artefakt: „v 15. storočí“ namiesto roku** (aj v súpise hlasov #30, hlas nie je nahratý). Rok je v hre už iba v 3. nápovede kryptexu.
+- **Dokumenty:**
+  - NAVRH-MINIHIER: M3 hotová, overenie tabule podľa fotky,
+  - ZOZNAM-ZVUKOV: zvuky aj v scéne 4,
+  - SUPIS-HLASOV: #30,
+  - KONTROLA-PRED-VYDANIM: nový riadok „Tabuľa Academie Istropolitany je naživo čitateľná“ (svetlo, odlesky, výška; kryptex prstom a s čítačkou).
+
+**Testy:**
+- Typy a lint bez chýb.
+- **Node 43 OK**, vrátane:
+  - **nový O16** (44 kontrol):
+    - logika krúžkov a uloženia,
+    - dáta a nápovedy,
+    - rok je v celej hre iba v riešení a 3. nápovede (aj s rozdelenými číslicami),
+    - „v 15. storočí“,
+    - meno zakladateľa ani rok nie sú v kresbe ani v textoch mini hry,
+    - v kresbe nie je pevný nápis,
+    - bez 4 rovnakých slov za sebou,
+    - zvuky, matná mosadz, pravidlo schránky, dokumenty.
+  - Rok aj meno test číta z dát.
+  - **O1 doplnený** o pravidlo pre kryptex (3. nápoveda obsahuje všetky číslice riešenia v poradí).
+  - **N1 doplnený** (scéna 4 má kryptex, ostatné scény bez mini hry).
+- **Prehliadač O16 v oboch režimoch OK:**
+  - 320 a 360 px, tlačidlá ▲ ▼, dokola, šípky, ťah prstom,
+  - zlý rok, nápoveda, F5, správny rok a otvorenie,
+  - pokojný kryptex po hre a pri ďalšom „Prezrieť“ (rok nečitateľný, bez pečate, bez zvuku),
+  - 3 nápovedy a „Preskočiť (−10)“, preskočenie bez pokuty pre čítačku, poškodený uložený stav,
+  - plynulosť otvárania na 4× spomalenom procesore.
+- **Na konci:** N1, O14, O15 a L1 v oboch režimoch OK.
+- **Chyba počas testov:** prvý beh N1 s vypnutými animáciami skončil chybovým riadkom namiesto výsledku (výstup sa nezachytil). Samostatné opakovanie prešlo celé (všetko OK), chyba sa nezopakovala. Všetky ostatné behy prešli na prvý raz.
+- Celá séria bude mať odteraz 56 behov (pribudol O16 v oboch režimoch).
+
+**Krokov od poslednej celej série:** 2 z 3.

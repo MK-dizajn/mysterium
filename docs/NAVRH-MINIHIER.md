@@ -77,7 +77,7 @@ Rozhodnutie z 21. 11. 2026.
 | Scéna | Mini hra a údaj | Kde je údaj dnes v texte hry | Návrh |
 |---|---|---|---|
 | 3 Lekáreň | **šifra**, posun = počet slov latinského nápisu | Celý latinský nápis je v príbehu miesta („Quidquid agis, prudenter agas et respice finem, 1658“) a od 21. 11. 2026 aj v nápovede 1 úlohy. Hráč spočíta slová z obrazovky. Slovenský preklad je aj v nahratom Hlase pátrača (#22), ten sa nemení, ale má iný počet slov. | Pred M4 skrátiť nápis v nápovede 1 a v príbehu iba na začiatok („Quidquid agis…“), alebo zvoliť iný kľúč šifry, ktorý je iba na fasáde. |
-| 4 Academia | **kryptex**, rok založenia 1465 | Príbeh miesta („bola založená v roku 1465“) a krátky text artefaktu („bola založená v roku 1465“). Z nápovede 1 bol rok odstránený 21. 11. 2026. Nahraté texty scény rok nemajú. | Pred M3 vynechať rok z príbehu a artefaktu (napríklad „v 15. storočí“). |
+| 4 Academia | **kryptex**, rok založenia 1465 | Príbeh miesta („bola založená v roku 1465“) a krátky text artefaktu („bola založená v roku 1465“). Z nápovede 1 bol rok odstránený 21. 11. 2026. Nahraté texty scény rok nemajú. | Pred M3 vynechať rok z príbehu a artefaktu (napríklad „v 15. storočí“). **Vyriešené 8. 12. 2026.** |
 | 5 Mirbachov palác | **hľadanie rozdielov** rytina a priečelie | Zadanie opisuje „výzdobu zakončenú korunou“, príbeh „erb pod grófskou korunou“, nápoveda 1 „ornament s dvoma farebnými medailónmi“. | Rozdiely voliť mimo erbu, koruny a medailónov (okná, nadokenice s mušľou, zábradlie balkóna, pilastre, mreže, portály). Inak text prezradí, kde rozdiel hľadať. |
 
 ### Podmienky pred stavbou mini hier
@@ -88,9 +88,15 @@ Rozhodnutia autora z 23. 11. 2026. Každá podmienka sa splní **v tom istom kro
   - v príbehu miesta a v nápovede 1 úlohy sa latinský nápis skráti na „Quidquid agis…“ so slovenským prekladom,
   - celú vetu a jej slová (kľúč šifry) musí hráč nájsť na fasáde lekárne,
   - nahratý Hlas pátrača (#22) sa nemení.
-- **Scéna 4 – kryptex (krok M3):**
-  - v príbehu miesta a v artefakte bude „v 15. storočí“ namiesto roku 1465,
-  - rok založenia je iba na pamätnej tabuli (a v 3. nápovede kryptexu).
+- **Scéna 4 – kryptex (krok M3, hotové 8. 12. 2026):**
+  - v príbehu miesta a v artefakte je „v 15. storočí“ namiesto roku 1465 (aj v súpise hlasov #30, hlas nie je nahratý),
+  - rok založenia je iba na pamätnej tabuli (a v 3. nápovede kryptexu),
+  - kryptex: 4 krúžky s číslicami 0–9, začiatok 0 · 0 · 0 · 0; ovládanie tlačidlami ▲ ▼, ťahom prstom hore a dole a šípkami (krúžok je pre čítačku „otočný ovládač“),
+  - otvára sa tlačidlom „Potiahnuť za konce“; zlý rok: kryptex sa zatrasie a neprezradí, ktorý krúžok nesedí, body sa nestrhnú,
+  - nápovedy zadarmo, „Preskočiť (−10 bodov)“ po 3 nápovedách alebo 2 minútach, skryté preskočenie bez pokuty pre čítačku,
+  - otvorenie: krúžky zapadnú, koncovky sa rozostúpia, zo štrbiny sa vysunie zvinutý pergamen a rozvinie sa s číslicou (2,6 s, ťuknutím hneď koniec; pri vypnutých animáciách prelínanie),
+  - po hre ostane otvorený kryptex ako pokojný obrázok; krúžky sú pootočené o pol číslice a zakryté pergamenom, rok nie je čitateľný; pečať s lúčmi sa už neukáže,
+  - zvuky: `dial-click`, `minigame-wrong`, `minigame-correct-step`, `compartment-open`, `digit-reveal` (bez `puzzle-success`).
 - **Scéna 5 – hľadanie rozdielov (krok M8):**
   - rozdiely budú v oknách, balkóne, pilastroch, mrežiach a portáloch, nie na erbe (ani na korune a medailónoch),
   - stále platí: rozdiely na tvaroch a počte, nie na farbách.
@@ -226,7 +232,8 @@ minigame: {
 - **Text podľa fotky:** „Národná kultúrna pamiatka. Academia Istropolitana. Prvá vysoká škola na Slovensku založená v r. 1465 Matejom Korvínom. Gotická stavba zo polovice 15. storočia.“
 - **Kľúčový údaj pre kryptex: rok 1465.**
 - „15. storočie“ na tabuli je **zavádzač**: hráč, ktorý nastaví 15xx podľa storočia, ešte nemá celý rok.
-- Miloš text pri obhliadke overí zblízka.
+- **Overené podľa fotky (Miloš, 8. 12. 2026):** na tabuli je „ZALOŽENÁ V R. …“ aj „Z 1. POLOVICE 15. STOROČIA“, takže 2. nápoveda kryptexu (dva časové údaje) sedí. Tabuľa je **kovová s vystúpeným písmom** (preto v 1. nápovede „na tmavej kovovej tabuli“).
+- Čitateľnosť tabule naživo (svetlo, odlesky, výška) ešte treba overiť v teréne – zapísané v `docs/KONTROLA-PRED-VYDANIM.md`.
 
 ### Scéna 5 – Mirbachov palác
 
@@ -255,7 +262,7 @@ Každý krok bude mať test pred a po zmene, build, lint, denník a commit iba d
 | M0 | Rámec: `MiniGameShell`, nápovedy, „Preskočiť“ s pokutou, uloženie stavu, tajná schránka 2D, vibrácia, dáta `minigame` | 1 väčší krok |
 | M1 | Scéna 9: dátum na číselníkoch + schránka (používa logiku koliesok z truhlice, overený detail) | 1 krok |
 | M2 | Scéna 2: posuvné puzzle + schránka (výklenok v múre) – **hotové 7. 12. 2026**, písmená A až H namiesto čísel | 1 krok |
-| M3 | Scéna 4: kryptex (rok z tabule, treba overiť) | 1 krok |
+| M3 | Scéna 4: kryptex (rok z tabule) – **hotové 8. 12. 2026**, ilustrácia (krok A) a mechanika (krok B) | 1 krok |
 | M4 | Scéna 3: šifra | 1 krok |
 | M5 | ~~Scéna 1: otočná ružica~~ – **nerobí sa**, scéna 1 ostáva bez mini hry (rozhodnutie Miloša 8. 12. 2026) | – |
 | M6 | Scéna 8: poradie podľa príbehu | 1 krok |

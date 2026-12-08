@@ -4,12 +4,15 @@ import { useEffect, useState } from "react";
 import type { MiniGameSavedState, MiniGameSpec } from "../../types/game";
 import {
   SKIP_PENALTY,
+  createCryptexState,
   createDateDialsState,
   createSlidingPuzzleState,
+  isValidCryptexState,
   isValidSlidingState,
 } from "../../engine";
 import { soundManager } from "../../lib/soundManager";
 import { ActionButton } from "../ui/ActionButton";
+import { CryptexGame } from "./CryptexGame";
 import { DateDialsGame } from "./DateDialsGame";
 import { SlidingPuzzleGame } from "./SlidingPuzzleGame";
 import { SecretCompartment, type CompartmentToothArt } from "./SecretCompartment";
@@ -35,6 +38,11 @@ const SKIP_AVAILABLE_MS = 120_000;
 function getInitialValues(spec: MiniGameSpec, saved?: number[]) {
   if (spec.type === "slidingPuzzle") {
     return isValidSlidingState(saved, spec.size) ? saved : createSlidingPuzzleState(spec);
+  }
+
+  if (spec.type === "cryptex") {
+    // Poškodený uložený stav: začiatok 0 · 0 · 0 · 0.
+    return isValidCryptexState(saved, spec.answer.length) ? saved : createCryptexState(spec);
   }
 
   return saved ?? createDateDialsState(spec);
@@ -108,6 +116,7 @@ export function MiniGame({
         text={spec.compartment?.openText ?? "Objavil si číslicu."}
         look={spec.compartment?.look}
         tooth={tooth}
+        values={spec.type === "cryptex" ? values : undefined}
         onDone={() => onComplete(result)}
       />
     );
@@ -138,6 +147,18 @@ export function MiniGame({
           spec={spec}
           values={values}
           showLetters={hintsRead >= 3}
+          onChange={(next) => {
+            setValues(next);
+            save({ values: next });
+          }}
+          onSolved={() => finish({ skipped: false })}
+        />
+      )}
+
+      {phase === "play" && spec.type === "cryptex" && (
+        <CryptexGame
+          spec={spec}
+          values={values}
           onChange={(next) => {
             setValues(next);
             save({ values: next });

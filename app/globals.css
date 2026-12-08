@@ -1932,9 +1932,132 @@ body {
   opacity: 0;
 }
 
+/*
+ * ===== Kryptex (scéna 4) =====
+ * 0,05 s krúžky zapadnú · 0,35 s koncovky sa rozostúpia (0,8 s) ·
+ * 0,8 s svetlo · 0,9 s zo štrbiny sa vysunie zvinutý pergamen ·
+ * 1,4 s krúžky sa pootočia o pol číslice · 1,55 s pergamen sa rozvinie
+ * pred krúžkami · 2,1 s žiara okolo číslice. Spolu 2,6 s.
+ * Koncové polohy sú aj bez animácie (kreslí ich CryptexArt pre „open“).
+ */
+@keyframes cryptex-lock {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  40% {
+    transform: translateY(1.5px);
+  }
+}
+
+@keyframes cryptex-cap-left {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-10px);
+  }
+}
+
+@keyframes cryptex-cap-right {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(26px);
+  }
+}
+
+@keyframes cryptex-roll-out {
+  from {
+    transform: translateX(-70px);
+  }
+
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes cryptex-ring-turn {
+  from {
+    transform: translateY(0);
+  }
+
+  to {
+    transform: translateY(-13px);
+  }
+}
+
+@keyframes cryptex-unroll {
+  0% {
+    opacity: 0;
+    transform: scaleY(0.04);
+  }
+
+  15% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+
+.cryptex-parchment {
+  transform-box: view-box;
+  transform-origin: 166px 112px;
+}
+
+.cryptex--animated .cryptex-rings {
+  animation: cryptex-lock 0.25s ease-out 0.05s both;
+}
+
+.cryptex--animated .cryptex-cap-left {
+  animation: cryptex-cap-left 0.8s cubic-bezier(0.4, 0, 0.2, 1) 0.35s both;
+}
+
+.cryptex--animated .cryptex-cap-right {
+  animation: cryptex-cap-right 0.8s cubic-bezier(0.4, 0, 0.2, 1) 0.35s both;
+}
+
+.cryptex--animated .cryptex-tube {
+  animation: casket-fade-in 0.35s ease-out 0.35s both;
+}
+
+.cryptex--animated .cryptex-glow {
+  animation: casket-fade-in 0.9s ease-out 0.8s both;
+}
+
+.cryptex--animated .cryptex-roll {
+  animation:
+    cryptex-roll-out 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) 0.9s both,
+    niche-fade-out 0.25s ease-in 1.65s both;
+}
+
+.cryptex--animated .cryptex-ring-turn {
+  animation: cryptex-ring-turn 0.3s ease-in-out 1.4s both;
+}
+
+.cryptex--animated .cryptex-ring-next {
+  animation: casket-fade-in 0.3s ease-in-out 1.4s both;
+}
+
+.cryptex--animated .cryptex-parchment {
+  animation: cryptex-unroll 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) 1.55s both;
+}
+
+.cryptex--animated .cryptex-digit-glow {
+  animation: casket-fade-in 0.4s ease-out 2.1s both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .casket *,
   .niche *,
+  .cryptex *,
   .minigame-shake {
     animation: none !important;
   }

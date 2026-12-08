@@ -101,8 +101,8 @@ export type MiniGameDial = {
  * Pečať nesie vlastný znak hry, nikdy znak mesta.
  */
 export type CompartmentLook = {
-  /** Tvar schránky: truhlička (scéna 9) alebo výklenok v múre (scéna 2). */
-  shape?: "casket" | "niche";
+  /** Tvar schránky: truhlička (scéna 9), výklenok v múre (scéna 2) alebo kryptex (scéna 4). */
+  shape?: "casket" | "niche" | "cryptex";
   /** Vosková pečať cez škáru veka, alebo bez pečate (iba zámok). */
   seal?: "wax" | "none";
   /** Čo leží vnútri: zub Zlatého kľúča s vyrytou číslicou, alebo iba číslica. */
@@ -144,6 +144,18 @@ export type MiniGameSpec = {
       /** Popis obrázka pre čítačku obrazovky. */
       artLabel: string;
       /** Text po poskladaní, kým sa otvorí výklenok. */
+      solvedText: string;
+    }
+  | {
+      /** Kryptex: valec s krúžkami číslic 0–9, otvorí ho údaj z miesta (rok). */
+      type: "cryptex";
+      /** Správne číslice zľava doprava (skutočný údaj z miesta), jedna na krúžok. */
+      answer: string;
+      /** Tlačidlo na otvorenie („Potiahnuť za konce“). */
+      submitLabel: string;
+      /** Text pri zlom nastavení (neprezradí, ktorý krúžok nesedí). */
+      wrongText: string;
+      /** Text, keď krúžky zapadnú, kým sa kryptex otvorí. */
       solvedText: string;
     }
 );
