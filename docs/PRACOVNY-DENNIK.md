@@ -6858,3 +6858,20 @@ po obnovení samostatne: c1, d2, e5, e5:reduced : TEST: všetko OK
 - **D4** (okno „Prezrieť“ z batohu) OK, **O14** v oboch režimoch OK.
 
 **Krokov od poslednej celej série:** 4 (počítadlo bolo už 3 z 3) – **celá séria je na rade** (spustí sa s používateľom pri nabíjačke).
+
+---
+
+## 8. 12. 2026 – Celá séria testov v prehliadači
+
+**Na pokyn používateľa**, notebook na nabíjačke, počas behu sa nič nemenilo. Testovaná verzia je commit `2752d5e`.
+
+- **Rozsah:** 54 behov, teda doterajších 52 a nový O15 v oboch režimoch (posuvné puzzle scény 2, výklenok, okno po hre).
+- **Výsledok: všetkých 54 behov OK, žiadne zlyhanie.**
+  - B3b, B4b, B4c1, B4c2, B4c3 (+ vypnuté animácie), C1, D2, D3a, D4, D5, C6: OK,
+  - G1, E5, F3, H2, H3, I1, K2, K3, L1 v oboch režimoch: OK,
+  - N1, O1, O3, O4, O5, O6, O7, O9, O12, O13, O14, O15 v oboch režimoch: OK.
+- **Trvanie:** 55 minút (8:45 až 9:40).
+- **Pamäť:** server najviac 101 MB a 1 proces (strážca s limitom 6144 MB nezasiahol).
+- **Upratanie:** po sérii server zastavený, profily testovacieho prehliadača zmazané.
+
+**Krokov od poslednej celej série:** 0 z 3.
