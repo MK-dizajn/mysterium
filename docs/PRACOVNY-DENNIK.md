@@ -7009,3 +7009,28 @@ po obnovení samostatne: c1, d2, e5, e5:reduced : TEST: všetko OK
   - server po teste zastavený.
 
 **Krokov od poslednej celej série:** 2 z 3 (zvukový súbor bez zmeny hry sa nepočíta).
+
+---
+
+## 8. 12. 2026 – Zvuk photo-piece-snap: spracovaná verzia
+
+**Na pokyn používateľa.**
+- **Chyba v predchádzajúcom kroku:** do hry som dal nespracovaný súbor z koreňa `mysterium-zdroje\` (0,49 s, 0,27 s ticha na začiatku). Spracovanú verziu používateľ medzitým uložil do koreňa `mysterium-zdroje\photo-piece-snap.mp3` (14:46, 11 279 B, zhodná aj so súborom v Stiahnutých), nie do `zvuky\`. Tá je teraz v `public/sounds/photo-piece-snap.mp3`; používateľ ju tam skopíroval aj sám, obsah je zhodný (overený odtlačok).
+- **Meranie** (dekódovanie v prehliadači):
+
+| Zvuk | Dĺžka | Najhlasnejšie miesto | Priemer | Začiatok zvuku | Kanály |
+|---|---|---|---|---|---|
+| photo-piece-snap | 0,26 s (súbor podľa používateľa 0,31 s vrátane technickej výplne mp3) | −6,6 dB | −26,2 dB | 0,03 s | mono |
+
+- **Rozloženie zvuku** (najhlasnejšie miesto v úsekoch po 50 ms):
+
+| Úsek | 0–50 ms | 50–100 ms | 100–150 ms | 150–200 ms | 200–250 ms | 250–260 ms |
+|---|---|---|---|---|---|---|
+| dB | −24,6 | −28,3 | −22,4 | −10,5 | **−6,6** | −35,0 |
+
+  - zvuk začína hneď tichým nábehom, hlavné cvaknutie je v čase 0,15–0,25 s (vrchol 0,21 s), potom rýchlo doznie,
+  - hranica −15 dB splnená; na mobile posúdiť, či cvaknutie sedí so zapadnutím útržku.
+- **Dokumenty:** ZOZNAM-ZVUKOV (meranie a rozloženie, prvá verzia nahradená), KONTROLA-PRED-VYDANIM (poznámka o načasovaní).
+- **Testy (iba typy, lint a O14):** typy a lint bez chýb; O14 v Node aj v prehliadači v oboch režimoch OK (20 súborov sa dá dekódovať, zvuk začne do 0,3 s, počuteľnosť). Server po teste zastavený, porty voľné.
+
+**Krokov od poslednej celej série:** 2 z 3 (zvukový súbor bez zmeny hry sa nepočíta).

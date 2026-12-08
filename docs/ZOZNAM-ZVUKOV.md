@@ -53,7 +53,7 @@ Stĺpec „Dĺžka“ je cieľová dĺžka zo zadania; pri hotových zvukoch je 
 
 | Súbor | Kedy zaznie | Ako má znieť | Dĺžka | Hlasitosť | Stav súboru | Zapojenie |
 |---|---|---|---|---|---|---|
-| `photo-piece-snap.mp3` | útržok fotografie zapadne na svoje miesto pri skladaní (4×) | suché cvaknutie kartónu, ako keď sa fotka zasunie do rámika | 0,2–0,3 s | 0,5 | hotový (0,49 s, dodaný 8. 12. 2026) | zapojený |
+| `photo-piece-snap.mp3` | útržok fotografie zapadne na svoje miesto pri skladaní (4×) | suché cvaknutie kartónu, ako keď sa fotka zasunie do rámika | 0,2–0,3 s | 0,5 | hotový (0,26 s, spracovaná verzia 8. 12. 2026) | zapojený |
 
 ## Finále: truhlica (3D aj 2D)
 
@@ -78,13 +78,14 @@ Stĺpec „Dĺžka“ je cieľová dĺžka zo zadania; pri hotových zvukoch je 
   - Bez zvuku zámerne ostáva záver kapitoly (sám sa spustí hlas #77), zápis č. 1 (hlas #8) a video Strážcu (má vlastný zvuk pred sebou).
   - `tile-slide` a `minigame-correct-step` sú od 7. 12. 2026 zapojené v posuvnom puzzle scény 2; po poskladaní obrazu zaznie `puzzle-success`.
   - Kryptex scény 4 (od 8. 12. 2026): `dial-click` pri otočení krúžku, `minigame-wrong` pri zlom roku, `minigame-correct-step` keď krúžky zapadnú, potom `compartment-open` a `digit-reveal`. `puzzle-success` tu zámerne neznie, aby sa za jednu sekundu neprekrývali tri zvuky.
-- **`photo-piece-snap` (dodaný 8. 12. 2026):**
-  - meranie: dĺžka 0,49 s, najhlasnejšie miesto −11,1 dB (hranica −15 dB splnená), priemer −35,4 dB,
-  - zvuk začína až po **0,27 s ticha** (pravidlo „bez ticha na začiatku“); cvaknutie preto môže prísť o chvíľu neskôr ako zapadnutie útržku – posúdiť na mobile,
+- **`photo-piece-snap` (spracovaná verzia, 8. 12. 2026):**
+  - meranie po dekódovaní v prehliadači: dĺžka 0,26 s (súbor podľa Miloša 0,31 s vrátane technickej výplne mp3), najhlasnejšie miesto −6,6 dB (hranica −15 dB splnená), priemer −26,2 dB, mono,
+  - rozloženie: zvuk začína hneď (do 0,03 s) tichým nábehom −22 až −28 dB, hlavné cvaknutie je v čase 0,15–0,25 s (vrchol 0,21 s),
+  - prvá dodaná verzia (nespracovaná, 0,49 s, 0,27 s ticha na začiatku) je nahradená,
   - nástroj a komerčné podmienky treba doplniť do `docs/MEDIA-LICENCIE.md`.
 - **Chýba iba** `button-click` (voliteľný, nezapojený). Všetky ostatné zvuky sú hotové.
 - **Na posúdenie na mobile:** niektoré dodané zvuky sú dlhšie alebo kratšie, než predpokladalo zadanie. Ak sa niektorý počúva dobre, netreba nič meniť:
-  - dlhšie: `dial-click` a `chest-dial-click` (pri rýchlom otáčaní nasledujúce cvaknutie preruší predchádzajúce, nehrajú cez seba), `tile-slide`, `minigame-correct-step`, `chest-key-insert`, `chest-key-turn`, `photo-piece-snap` (0,49 s, zadanie 0,2–0,3 s),
+  - dlhšie: `dial-click` a `chest-dial-click` (pri rýchlom otáčaní nasledujúce cvaknutie preruší predchádzajúce, nehrajú cez seba), `tile-slide`, `minigame-correct-step`, `chest-key-insert`, `chest-key-turn`,
   - kratšie: `puzzle-success`, `minigame-wrong`, `chest-lock-open`,
   - zvuk mesta trvá 28,6 s, zadanie bolo 30 až 60 s.
 - **Vyradené (23. 11. 2026):** `artifact-unlock` a `chest-unlock`. Patrili starej truhlici konca aktu, ktorú hra nepoužíva. Ich prázdne súbory sú zmazané a nie sú ani v `lib/soundManager.ts`, ani v `docs/MEDIA-LICENCIE.md`.
