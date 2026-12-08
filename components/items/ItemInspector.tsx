@@ -9,6 +9,10 @@ import type {
   MiniGameSavedState,
 } from "../../types/game";
 import { MiniGame } from "../minigames/MiniGame";
+import {
+  CompartmentStill,
+  isCompartmentKeptAfterGame,
+} from "../minigames/SecretCompartment";
 import { soundManager } from "../../lib/soundManager";
 import { ActionButton } from "../ui/ActionButton";
 import { type ItemArtSide, ITEM_ARTS } from "./art/itemArtRegistry";
@@ -289,6 +293,12 @@ export function ItemInspector({
   const digit = item.secretCode;
   // Mini hra (napríklad dátum na číselníkoch) nahrádza hľadanie, kým číslica nie je nájdená.
   const isMinigameActive = Boolean(item.minigame) && !isFound;
+  // Po mini hre: ak bola v schránke iba číslica (žetón), ostane otvorená schránka
+  // ako pokojný obrázok; ak v nej bol predmet (zub kľúča), ukáže sa predmet.
+  const isCompartmentStill =
+    Boolean(item.minigame) &&
+    !isMinigameActive &&
+    isCompartmentKeptAfterGame(item.minigame?.compartment?.look);
 
   function completeMinigame(result: { skipped: boolean; free?: boolean }) {
     if (!result.skipped) {
@@ -408,7 +418,11 @@ export function ItemInspector({
           </div>
         )}
 
-        {!isMinigameActive && definition && inspect.art && (
+        {isCompartmentStill && (
+          <CompartmentStill digit={digit} look={item.minigame?.compartment?.look} />
+        )}
+
+        {!isMinigameActive && !isCompartmentStill && definition && inspect.art && (
           <div
             className={`relative mt-5 ${artFrameClass}`}
             style={
@@ -544,7 +558,7 @@ export function ItemInspector({
           </div>
         )}
 
-        {!isMinigameActive && definition && !isFound && (mode === "3d" || isCountMode) && (
+        {!isMinigameActive && !isCompartmentStill && definition && !isFound && (mode === "3d" || isCountMode) && (
           <p className="mt-3 text-xs leading-5 text-slate-400">
             {mode === "2d"
               ? "Ťukaj na detaily."

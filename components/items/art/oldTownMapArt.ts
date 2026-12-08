@@ -39,7 +39,7 @@ function getFrontContent(towers: InspectCountPoint[]) {
     + `<rect x="318" y="150" width="40" height="70" fill="#cfb37a" stroke="${LINE}" stroke-width="1"/>`
     // Vyznačený úzky dom
     + `<rect x="292" y="170" width="9" height="40" fill="#b8955a" stroke="#8a1d1d" stroke-width="2"/>`
-    + `<text x="296" y="230" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="11" font-weight="700" fill="#8a1d1d" style="font-variant-numeric: lining-nums">č. 15</text>`
+    // Bez nápisu s číslom domu: číslo hráč hľadá iba na skutočnej fasáde (8. 12. 2026).
     // Veže presne podľa zoznamu
     + towers
       .map((point) =>

@@ -6814,3 +6814,47 @@ po obnovení samostatne: c1, d2, e5, e5:reduced : TEST: všetko OK
 - **N1 a O14** v oboch režimoch OK.
 
 **Krokov od poslednej celej série:** 3 z 3 – **celá séria je na rade** (spustí sa s používateľom pri nabíjačke).
+
+---
+
+## 8. 12. 2026 – Scéna 2: okno po mini hre a nový vzhľad výklenku (variant B)
+
+**Pripomienky používateľa po skúške na mobile:**
+1. Po mini hre sa v okne „Prezrieť“ znova ukázala stará mapa s vežami.
+2. Výklenok a mosadzný žetón vyzerali zle.
+
+**Zistenie (krok bez zmien, 8. 12. ráno):**
+- Mapa sa vykreslila až po skončení hry: po zápise číslice sa mini hra zavrie a okno ukáže pôvodný obrázok predmetu (aj pri každom ďalšom otvorení „Prezrieť“). Pod mini hrou neostala.
+- **Na mape bolo napísané číslo najužšieho domu** (odpoveď úlohy scény 2).
+- Scéna 9 sa správa rovnako, ale ukáže zub kľúča, teda predmet, ktorý bol v truhličke.
+- Snímky výklenku v troch stavoch a dva návrhy vzhľadu (A: tmavý kameň a matná mosadz, B: rytina ako obraz puzzle), iba ako obrázky v pracovnom priečinku. **Používateľ vybral variant B.**
+
+**Rozhodnutia používateľa a čo sa zmenilo:**
+1. **Scéna 2:** po skončení mini hry (aj pri ďalšom otvorení „Prezrieť“) ostane otvorený výklenok so žetónom ako pokojný obrázok, bez animácie, zvuku a vibrácie (`CompartmentStill` v `SecretCompartment.tsx`, `ItemInspector.tsx`).
+2. **Scéna 9 (9a):** ostáva zub kľúča ako doteraz.
+3. **Pravidlo pre budúce mini hry:** ak je v schránke iba číslica, ostane schránka; ak je v nej predmet, ukáže sa predmet (`isCompartmentKeptAfterGame`, zapísané aj v `NAVRH-MINIHIER.md`).
+4. **Mapa staré mesto** (`oldTownMapArt.ts`): odstránený nápis s číslom domu (platí pre 2D aj 3D, je to jeden zdroj kresby).
+5. **Testy** (nižšie).
+- **Výklenok, variant B** (nový súbor `components/minigames/NicheArt.tsx`, pohyb v `globals.css`):
+  - rytina ako obraz puzzle: sépiový papier, tuš, šrafovanie, nepravidelné kvádre až k oblúku, klinové kamene s vrcholovým kameňom, ostenia, parapet, dvojitý rám,
+  - dutina s hĺbkou (krížové šrafovanie, bočné steny v perspektíve), teplé svetlo,
+  - žetón z **matnej starej mosadze** (tlmené olivovo-zlaté tóny, patina, ošúchané miesta, jediný jemný lesk, šrafovaná tieňová strana, perličkový okraj, očko), vyrytá číslica,
+  - pohyb: kameň sa zachveje, vytiahne dopredu a plynulo odsunie nabok (1,1 s), prach z malty padá dole, potom svetlo, žetón vystúpi a jemne sa rozžiari; spolu 2,6 s ako doteraz, pri vypnutých animáciách prelínanie.
+  - Po prvom behu testov som v snímke videl prázdne plochy papiera okolo oblúka; múr teraz ide celou plochou a oblúk sa kreslí navrch. Potom O15 znova OK.
+
+**Ostáva v textoch (podľa doterajších pravidiel, nemenené):** číslo domu je v 3. nápovede úlohy scény 2 (prezradí odpoveď, aby sa hráč nezasekol) a v príbehu miesta a artefakte, ktoré sa ukážu až po vyriešení úlohy.
+
+**Testy:**
+- Typy a lint bez chýb, **Node 42 OK**.
+- **O15 (Node) doplnený:**
+  - pravidlo schránky po hre (scéna 2 výklenok, scéna 9 zub),
+  - pokojný obrázok bez zvuku a vibrácie,
+  - štýl rytiny a matná mosadz (žiadna jasne žltá farba),
+  - plynulé odsunutie kameňa,
+  - číslo domu (čítané z dát úlohy, v teste nie je napísané) nie je v žiadnej kresbe ani v texte predmetu a mini hry.
+  - Overené aj naopak: so starou mapou test zlyhá.
+- **O15 (prehliadač) doplnený:** po hre aj pri ďalšom „Prezrieť“ a po preskočení pokojný výklenok, žiadna mapa ani 3D obrázok, bez animácie, zvuku a vibrácie, v kresbách okna žiadne číslo okrem číslice žetónu. Oba režimy OK (dva behy, druhý po úprave múru).
+- **N1 (prehliadač) doplnený:** scéna 9 po hre ukáže zub kľúča, nie truhličku. Oba režimy OK.
+- **D4** (okno „Prezrieť“ z batohu) OK, **O14** v oboch režimoch OK.
+
+**Krokov od poslednej celej série:** 4 (počítadlo bolo už 3 z 3) – **celá séria je na rade** (spustí sa s používateľom pri nabíjačke).

@@ -97,12 +97,15 @@ Rozhodnutia autora z 23. 11. 2026. Každá podmienka sa splní **v tom istom kro
 - **Scéna 9 – dátum na číselníkoch (hotové):**
   - rok 1805 ostáva v texte hry (príbeh a artefakt),
   - deň a mesiac sú iba na tabuli (a v 3. nápovede mini hry).
+- **Pravidlo pre všetky mini hry so schránkou (8. 12. 2026):** ak je v schránke iba číslica (žetón), po skončení hry ostane v okne „Prezrieť“ otvorená schránka ako pokojný obrázok. Ak je v nej predmet (napríklad zub kľúča v scéne 9), ukáže sa samotný predmet.
 - **Scéna 2 – posuvné puzzle (hotové 7. 12. 2026):**
   - obraz je vlastná kresba kódom v štýle starej rytiny (Michalská veža s bránou, najužší dom, susedná stavba, dlažba), bez znaku mesta a **bez čísla domu**,
   - mriežka 3 × 3, jedno voľné miesto vpravo dole; zamiešanie je vždy rovnaké a riešiteľné,
   - ovládanie: ťuknutie, potiahnutie prstom, šípky na klávesnici; čítačka počuje písmeno, riadok, stĺpec a smer posunu,
   - nápovedy zadarmo, iba „Preskočiť (−10 bodov)“ ako v scéne 9; 3. nápoveda ukáže na dielikoch **písmená A až H** (namiesto čísel, aby sa nemiešali s číslom domu) a povie poradie,
   - na konci výklenok v múre: kameň sa vysunie a vo výklenku leží mosadzný žetón s číslicou,
+  - vzhľad výklenku (rozhodnutie 8. 12. 2026, variant B): rytina ako obraz puzzle (sépiový papier, tuš, šrafovanie), teplé svetlo vo výklenku, žetón z matnej starej mosadze s patinou a jemným leskom (nie jasne žltá minca); kameň sa zachveje, vytiahne dopredu a plynulo odsunie nabok,
+  - po skončení hry (aj pri ďalšom otvorení „Prezrieť“) ostane otvorený výklenok so žetónom ako pokojný obrázok, bez animácie, zvuku a vibrácie; stará mapa s vežami sa už neukáže a z jej kresby bol odstránený nápis s číslom domu,
   - hráč s čítačkou môže hru preskočiť bez pokuty,
   - orientačné číslo domu hráč stále hľadá na reálnej fasáde (úloha scény), mini hra ho nikde neukazuje.
 
