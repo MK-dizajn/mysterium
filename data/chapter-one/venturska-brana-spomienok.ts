@@ -126,7 +126,7 @@ export const venturskaBranaSpomienokScene: Scene = {
               solvedText: "Ozvalo sa tiché cvaknutie. Kryptex povoľuje.",
               hints: [
                 "Rok je na tmavej kovovej tabuli pri vchode. Hľadaj ho pri slove o založení, nie pri opise stavby.",
-                "Na doske sú dva časové údaje. Storočie ti nestačí: kryptex chce celý rok so štyrmi číslicami.",
+                "Na tabuli sú dva časové údaje. Storočie ti nestačí: kryptex chce celý rok so štyrmi číslicami.",
                 "Nastav 1 · 4 · 6 · 5 a potiahni za konce.",
               ],
               compartment: {

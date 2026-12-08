@@ -6969,3 +6969,16 @@ po obnovení samostatne: c1, d2, e5, e5:reduced : TEST: všetko OK
 - Celá séria bude mať odteraz 56 behov (pribudol O16 v oboch režimoch).
 
 **Krokov od poslednej celej série:** 2 z 3.
+
+---
+
+## 8. 12. 2026 – Scéna 4: nápoveda 2 kryptexu „tabuli“ namiesto „doske“
+
+**Na pokyn používateľa** (kryptex vyskúšaný na mobile, v poriadku): malá úprava textu, aby nápovedy 1 a 2 hovorili rovnako o kovovej tabuli.
+
+- Nápoveda 2 kryptexu: „Na tabuli sú dva časové údaje. Storočie ti nestačí: kryptex chce celý rok so štyrmi číslicami.“
+- Test O16 v prehliadači upravený na nový text (spustí sa pri ďalšej celej sérii).
+- **Testy:** typy a lint bez chýb, Node 43 OK (vrátane O16: 4 rovnaké slová za sebou, žiadna číslica v textoch mini hry). Testy v prehliadači sa pri malej úprave textu nespúšťali.
+- Server pre mobil zastavený, porty 3000, 3311, 9333 a 9334 voľné.
+
+**Krokov od poslednej celej série:** 2 z 3 (malá úprava textu sa nepočíta).
