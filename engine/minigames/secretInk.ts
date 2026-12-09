@@ -18,8 +18,11 @@ export const SECRET_INK_COLS = SECRET_INK_WIDTH / SECRET_INK_CELL;
 export const SECRET_INK_ROWS = SECRET_INK_HEIGHT / SECRET_INK_CELL;
 const CELL_COUNT = SECRET_INK_COLS * SECRET_INK_ROWS;
 
-/** Polomer tepla plameňa (jednotky kresby). */
-export const SECRET_INK_HEAT_RADIUS = 26;
+/**
+ * Polomer tepla plameňa (jednotky kresby). Zvýšený o 20 % (26 → 31, 9. 12. 2026),
+ * aby sa atrament pri pomalšom ťahaní ukazoval spoľahlivo.
+ */
+export const SECRET_INK_HEAT_RADIUS = 31;
 const MAX_HEAT = 2;
 
 /** Stred veternej ružice (pravá dolná štvrtina), polomer ružice a jej stredu. */

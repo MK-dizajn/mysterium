@@ -116,6 +116,8 @@ export const mirbachovPalacScene: Scene = {
               frontLabel:
                 "Predná strana mapy s pôdorysom Františkánskeho námestia.",
               flipLabel: "Obrátiť mapu",
+              flipHint: "Ťukni a obráť mapu",
+              flameHint: "Plameň je nad prstom",
               candleLabel:
                 "Zadná strana mapy so sviečkou. Ťahaj sviečku prstom po papieri alebo ju posúvaj šípkami. Kde sa papier zohreje, objaví sa atrament.",
               dragHint: "Ťahaj sviečku prstom po papieri.",

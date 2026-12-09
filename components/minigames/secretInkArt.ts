@@ -19,6 +19,7 @@ import {
   getSecretInkCellCenter,
   getSecretInkTrailPath,
 } from "../../engine/minigames/secretInk";
+import { getSquareMapFrontContent } from "../items/art/mapArt";
 import { escapeXml } from "../items/art/paper";
 
 export { SECRET_INK_CENTER_R, SECRET_INK_HEIGHT, SECRET_INK_ROSE, SECRET_INK_WIDTH };
@@ -32,6 +33,9 @@ const PAPER_EDGE = "#c4a46b";
 /** Atrament po zohriatí: svetlohnedý a pri dlhšom teple tmavohnedý. */
 const INK_WARM = "#a8692e";
 const INK_DARK = "#5e3414";
+/** Stopa tepla na papieri: jemné zhnednutie, oveľa svetlejšie ako atrament. */
+export const HEAT_TRACE = "#a0703a";
+export const HEAT_TRACE_OPACITY = 0.2;
 
 export type SecretInkLayers = {
   /** Viditeľnosť čiary, ružice a stredu s číslicou (0 až 1). */
@@ -61,31 +65,53 @@ export type SecretInkOptions = {
   still?: boolean;
 };
 
-/** Natrhnutý pravý a dolný okraj papiera. */
-function getPaperOutline() {
+/** Natrhnutý pravý a dolný okraj zadnej strany (body obrysu). */
+const BACK_OUTLINE: [number, number][] = (() => {
   const W = SECRET_INK_WIDTH;
   const H = SECRET_INK_HEIGHT;
-  return `M4 6 L${W - 10} 4 L${W - 6} 40 L${W - 12} 58 L${W - 5} 92 L${W - 9} 130 L${W - 4} 168 L${W - 11} 204 L${W - 6} 246 L${W - 8} ${H - 6}`
-    + ` L${W - 44} ${H - 9} L${W - 70} ${H - 4} L${W - 120} ${H - 8} L${W - 168} ${H - 3} L190 ${H - 9} L140 ${H - 5} L92 ${H - 8} L46 ${H - 4} L6 ${H - 7} Z`;
+  return [
+    [4, 6], [W - 10, 4], [W - 6, 40], [W - 12, 58], [W - 5, 92], [W - 9, 130], [W - 4, 168], [W - 11, 204], [W - 6, 246], [W - 8, H - 6],
+    [W - 44, H - 9], [W - 70, H - 4], [W - 120, H - 8], [W - 168, H - 3], [190, H - 9], [140, H - 5], [92, H - 8], [46, H - 4], [6, H - 7],
+  ];
+})();
+
+/**
+ * Obrys papiera. Predná strana je zrkadlom zadnej (mapa sa obracia okolo zvislej
+ * osi), preto má natrhnutý ľavý a dolný okraj a po obrátení okraje sedia.
+ */
+function getPaperOutline(side: "back" | "front" = "back") {
+  const points = side === "back" ? BACK_OUTLINE : BACK_OUTLINE.map(([x, y]) => [SECRET_INK_WIDTH - x, y]);
+  return `M${points.map(([x, y]) => `${x} ${y}`).join(" L")} Z`;
+}
+
+/** Prechody papiera; na líci je prehyb hrebeň, vzadu údolie (svetlo a tieň prehodené). */
+function getPaperDefs(id: string, side: "back" | "front") {
+  const dark = `stop-color="#8f6d3a"`;
+  const light = `stop-color="#fff6dc"`;
+  const [first, second] = side === "back" ? [`${dark} stop-opacity="0.22"`, `${light} stop-opacity="0.45"`] : [`${light} stop-opacity="0.45"`, `${dark} stop-opacity="0.22"`];
+  const [firstColor, secondColor] = side === "back" ? [dark, light] : [light, dark];
+
+  return `<radialGradient id="${id}-paper" cx="${side === "back" ? 0.45 : 0.55}" cy="0.42" r="0.75"><stop offset="0" stop-color="${PAPER_LIGHT}"/><stop offset="0.7" stop-color="${PAPER_MID}"/><stop offset="1" stop-color="${PAPER_EDGE}"/></radialGradient>`
+    + `<radialGradient id="${id}-stain"><stop offset="0" stop-color="#b58a4a" stop-opacity="0"/><stop offset="0.72" stop-color="#b58a4a" stop-opacity="0.08"/><stop offset="0.9" stop-color="#9c6f33" stop-opacity="0.32"/><stop offset="1" stop-color="#9c6f33" stop-opacity="0"/></radialGradient>`
+    + `<radialGradient id="${id}-blot"><stop offset="0" stop-color="#a77c40" stop-opacity="0.28"/><stop offset="1" stop-color="#a77c40" stop-opacity="0"/></radialGradient>`
+    + `<linearGradient id="${id}-foldv" x1="0" x2="1"><stop offset="0" ${firstColor} stop-opacity="0"/><stop offset="0.45" ${first}/><stop offset="0.55" ${second}/><stop offset="1" ${secondColor} stop-opacity="0"/></linearGradient>`
+    + `<linearGradient id="${id}-foldh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8f6d3a" stop-opacity="0"/><stop offset="0.45" stop-color="#8f6d3a" stop-opacity="0.2"/><stop offset="0.55" stop-color="#fff6dc" stop-opacity="0.4"/><stop offset="1" stop-color="#fff6dc" stop-opacity="0"/></linearGradient>`
+    + `<clipPath id="${id}-sheet"><path d="${getPaperOutline(side)}"/></clipPath>`;
+}
+
+/** Prehyby: papier bol zložený na štvrtiny (rovnaké miesta na oboch stranách). */
+function getFolds(id: string) {
+  const W = SECRET_INK_WIDTH;
+  const H = SECRET_INK_HEIGHT;
+  return `<rect x="${W / 2 - 7}" y="0" width="14" height="${H}" fill="url(#${id}-foldv)"/>`
+    + `<rect x="0" y="${H / 2 - 7}" width="${W}" height="14" fill="url(#${id}-foldh)"/>`;
 }
 
 function getPaper(id: string) {
-  const W = SECRET_INK_WIDTH;
-  const H = SECRET_INK_HEIGHT;
-
-  return `<defs>`
-    + `<radialGradient id="${id}-paper" cx="0.45" cy="0.42" r="0.75"><stop offset="0" stop-color="${PAPER_LIGHT}"/><stop offset="0.7" stop-color="${PAPER_MID}"/><stop offset="1" stop-color="${PAPER_EDGE}"/></radialGradient>`
-    + `<radialGradient id="${id}-stain"><stop offset="0" stop-color="#b58a4a" stop-opacity="0"/><stop offset="0.72" stop-color="#b58a4a" stop-opacity="0.08"/><stop offset="0.9" stop-color="#9c6f33" stop-opacity="0.32"/><stop offset="1" stop-color="#9c6f33" stop-opacity="0"/></radialGradient>`
-    + `<radialGradient id="${id}-blot"><stop offset="0" stop-color="#a77c40" stop-opacity="0.28"/><stop offset="1" stop-color="#a77c40" stop-opacity="0"/></radialGradient>`
-    + `<linearGradient id="${id}-foldv" x1="0" x2="1"><stop offset="0" stop-color="#8f6d3a" stop-opacity="0"/><stop offset="0.45" stop-color="#8f6d3a" stop-opacity="0.22"/><stop offset="0.55" stop-color="#fff6dc" stop-opacity="0.45"/><stop offset="1" stop-color="#fff6dc" stop-opacity="0"/></linearGradient>`
-    + `<linearGradient id="${id}-foldh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8f6d3a" stop-opacity="0"/><stop offset="0.45" stop-color="#8f6d3a" stop-opacity="0.2"/><stop offset="0.55" stop-color="#fff6dc" stop-opacity="0.4"/><stop offset="1" stop-color="#fff6dc" stop-opacity="0"/></linearGradient>`
-    + `<clipPath id="${id}-sheet"><path d="${getPaperOutline()}"/></clipPath>`
-    + `</defs>`
+  return `<defs>${getPaperDefs(id, "back")}</defs>`
     + `<path d="${getPaperOutline()}" fill="url(#${id}-paper)" stroke="#a8884f" stroke-width="1.2"/>`
     + `<g clip-path="url(#${id}-sheet)">`
-    // Prehyby: papier bol zložený na štvrtiny.
-    + `<rect x="${W / 2 - 7}" y="0" width="14" height="${H}" fill="url(#${id}-foldv)"/>`
-    + `<rect x="0" y="${H / 2 - 7}" width="${W}" height="14" fill="url(#${id}-foldh)"/>`
+    + getFolds(id)
     // Škvrny: krúžok od šálky, vodný fľak a drobné bodky.
     + `<circle cx="78" cy="226" r="34" fill="url(#${id}-stain)"/>`
     + `<ellipse cx="338" cy="58" rx="46" ry="30" fill="url(#${id}-blot)"/>`
@@ -93,6 +119,41 @@ function getPaper(id: string) {
     + `<circle cx="244" cy="34" r="2.2" fill="#8f6d3a" opacity="0.35"/><circle cx="252" cy="40" r="1.4" fill="#8f6d3a" opacity="0.3"/>`
     + `<circle cx="40" cy="150" r="1.8" fill="#8f6d3a" opacity="0.3"/><circle cx="360" cy="268" r="2.4" fill="#8f6d3a" opacity="0.3"/>`
     + `</g>`;
+}
+
+/**
+ * Predná strana mapy (náhľad schválený 9. 12. 2026): rovnaký papier ako vzadu,
+ * zrkadlový natrhnutý okraj, prehyby na rovnakých miestach (aj cez kresbu),
+ * škvrny zo zadnej strany jemne presvitajú, vlastné fľaky, odreté okraje,
+ * kresba mierne vybledla. Obsah je pôdorys námestia bez číslic.
+ */
+export function getSecretInkFrontSvg(idPrefix: string) {
+  const id = idPrefix;
+  const W = SECRET_INK_WIDTH;
+  const H = SECRET_INK_HEIGHT;
+  const outline = getPaperOutline("front");
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" role="img" aria-hidden="true">`
+    + `<defs>${getPaperDefs(id, "front")}<filter id="${id}-soft" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="4"/></filter></defs>`
+    + `<path d="${outline}" fill="url(#${id}-paper)" stroke="#a8884f" stroke-width="1.2"/>`
+    + `<g clip-path="url(#${id}-sheet)">`
+    // Škvrny zo zadnej strany presvitajú zrkadlovo, k tomu vlastné fľaky a bodky.
+    + `<circle cx="${W - 78}" cy="226" r="34" fill="url(#${id}-stain)" opacity="0.35"/>`
+    + `<ellipse cx="${W - 338}" cy="58" rx="46" ry="30" fill="url(#${id}-blot)" opacity="0.45"/>`
+    + `<ellipse cx="200" cy="150" rx="60" ry="38" fill="url(#${id}-blot)" opacity="0.55"/>`
+    + `<ellipse cx="330" cy="30" rx="26" ry="16" fill="url(#${id}-blot)"/>`
+    + `<circle cx="96" cy="250" r="2" fill="#8f6d3a" opacity="0.32"/><circle cx="104" cy="256" r="1.3" fill="#8f6d3a" opacity="0.28"/>`
+    + `<circle cx="262" cy="96" r="1.6" fill="#8f6d3a" opacity="0.3"/><circle cx="372" cy="118" r="2.2" fill="#8f6d3a" opacity="0.3"/>`
+    // Kresba mapy: atrament trochu vybledol.
+    + `<g opacity="0.9">${getSquareMapFrontContent()}</g>`
+    // Prehyby cez kresbu a tieň v záhyboch.
+    + getFolds(id)
+    + `<line x1="${W / 2}" y1="0" x2="${W / 2}" y2="${H}" stroke="#7a5a2c" stroke-width="0.8" opacity="0.25"/>`
+    + `<line x1="0" y1="${H / 2}" x2="${W}" y2="${H / 2}" stroke="#7a5a2c" stroke-width="0.8" opacity="0.25"/>`
+    // Odreté okraje a odretý roh v strede prehybov.
+    + `<path d="${outline}" fill="none" stroke="#8f6d3a" stroke-width="16" opacity="0.28" filter="url(#${id}-soft)"/>`
+    + `<circle cx="${W / 2}" cy="${H / 2}" r="9" fill="#fff6dc" opacity="0.35" filter="url(#${id}-soft)"/>`
+    + `</g></svg>`;
 }
 
 /** Veterná ružica: kruhy, 4 dlhé a 4 krátke lúče, rysky a svetové strany. */
@@ -201,6 +262,9 @@ export function getSecretInkSvg({
     + `</defs>`
     + `<g clip-path="url(#${id}-sheet)">`
     + (glow ? `<circle cx="${glow.x}" cy="${glow.y}" r="70" fill="url(#${id}-glow)"/>` : "")
+    // Stopa tepla v hre: zohriaty papier jemne zhnedne všade rovnako (neprezradí čiaru);
+    // atrament je vždy tmavší.
+    + (maskId ? `<g data-heat-trace="" mask="url(#${maskId})"><rect width="${W}" height="${H}" fill="${HEAT_TRACE}" opacity="${HEAT_TRACE_OPACITY}"/></g>` : "")
     + `<g${maskRef ? ` mask="${maskRef}"` : ""}><g filter="url(#${id}-ink)">${inkLayers}</g></g>`
     + (hintGlow ? `<circle cx="${x}" cy="${y}" r="${SECRET_INK_CENTER_R + 10}" fill="none" stroke="#ffcf5a" stroke-width="5" opacity="0.7"/>` : "")
     + (still ? `<text x="34" y="276" font-family="Georgia, serif" font-size="12" font-style="italic" fill="${INK_DARK}" opacity="0.75">— odkaz pátrača, napísaný neviditeľne</text>` : "")

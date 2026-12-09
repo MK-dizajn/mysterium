@@ -25,7 +25,8 @@ function getCompassStar(cx: number, cy: number, radius: number) {
     + `<polygon points="${cx},${cy - r} ${cx + s},${cy - s} ${cx},${cy} ${cx - s},${cy - s}" fill="#8a2d1f" opacity="0.85"/>`;
 }
 
-function getFrontContent() {
+/** Pôdorys námestia (bez číslic); používa ho aj predná strana tajného atramentu. */
+export function getSquareMapFrontContent() {
   return `<text x="200" y="34" text-anchor="middle" font-family="Georgia, serif" font-size="14" letter-spacing="2" fill="${INK}">FRANTIŠKÁNSKE NÁMESTIE</text>`
     // Ulice
     + `<path d="M20 120 L380 104 M20 228 L380 236 M118 46 L130 284 M300 46 L290 284" stroke="#b9a06a" stroke-width="10" opacity="0.55" fill="none"/>`
@@ -74,7 +75,7 @@ export function getSquareMapSvg(
 ) {
   const content =
     side === "front"
-      ? getFrontContent()
+      ? getSquareMapFrontContent()
       : getBackContent(digit, isDigitFound);
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SQUARE_MAP_WIDTH} ${SQUARE_MAP_HEIGHT}" width="${SQUARE_MAP_WIDTH}" height="${SQUARE_MAP_HEIGHT}">`

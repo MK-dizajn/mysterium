@@ -7323,3 +7323,47 @@ po obnovení samostatne: c1, d2, e5, e5:reduced : TEST: všetko OK
   - Test O20 mal dve chyby (veľké písmená na tlačidle „Preskočiť“ a ťah po skončení hry); opravené v teste, hra bola v poriadku.
 - O20 pridaný do celej série (teraz 62 behov).
 - Krokov od poslednej celej série: 2 z 3.
+
+## 9. 12. 2026 – Tajný atrament (scéna 5): predná strana mapy a oprava ovládania
+
+**Na pokyn používateľa.** Miloš na mobile ťukal a ťahal po mape a „nič sa nedialo“, potom to začalo fungovať.
+
+- **Prieskum (pred zmenou, v prehliadači ako mobil, prstom):**
+  - nebola to porucha, dotyky fungovali hneď aj po F5,
+  - ťah po prednej strane neurobil nič,
+  - dotyk počas prevracania (asi štvrť sekundy) sa stratil,
+  - **hlavná príčina:** zohriaty papier sa nijako nezmenil. Atrament sa ukázal len na skrytej čiare: pri čmáraní stredom mapy sa zohrialo 56 miest a vidno bolo 6, s prstom presne na čiare sa zohrialo 29 miest a nevidno nič, pretože plameň je 1,5 cm nad prstom.
+- **Schválené a urobené:**
+  - **predná strana mapy** podľa schváleného náhľadu (`mysterium-zdroje\atrament-navrhy\mapa-predna-nahlad.png`):
+    - rovnaký papier ako vzadu, natrhnutý okraj je zrkadlom zadnej strany (vľavo a dole, po obrátení sedí),
+    - prehyby na rovnakých miestach aj cez kresbu, tieň v záhyboch,
+    - škvrny zo zadnej strany jemne presvitajú, k tomu vlastné fľaky, odreté okraje, kresba mierne vybledla,
+    - obsah pôdorysu bez zmeny, bez číslic;
+  - **stopa tepla:** kde plameň prejde, papier jemne zhnedne všade rovnako, takže čiaru neprezradí; atrament je vždy tmavší;
+  - **ťah prstom alebo myšou po prednej strane** mapu rovno obráti a ťah pokračuje na zadnej strane;
+  - na prednej strane je nápoveda „Ťukni a obráť mapu“ so šípkou otočenia:
+    - čítačka ju počuje v popise mapy, samotná nápoveda je pre čítačku skrytá a neblokuje dotyk,
+    - pri vypnutých animáciách sa šípka nehýbe,
+    - je umiestnená tak, aby nezakrývala popisy na mape;
+  - **obrátenie:** zadná strana je na obrazovke hneď a len sa dotočí (0,22 s). Dotyk hneď po ťuknutí sa nestratí a poloha plameňa sa počas dotáčania počíta zo skutočnej šírky papiera;
+  - **pri prvom dotyku prstom** na zadnej strane sa na 3 s ukáže „Plameň je nad prstom“:
+    - pre čítačku je skrytá a nie je v oznámeniach,
+    - pri myši sa neukáže,
+    - pri vypnutých animáciách sa nehýbe;
+  - **dosah zohriatia** zvýšený o 20 % (polomer 26 → 31). Krúženie po ružici stred ani tak nezohreje.
+- **Kontrola „prst presne na čiare“:** plameň je 1,5 cm nad prstom, preto sa atrament objaví tam, kde je plameň, nie pod prstom. Prst položený presne na čiaru ju neodhalí; vidno však stopu tepla pri plameni a nápovedu „Plameň je nad prstom“. Keď plameň ide po čiare, objaví sa celá aj pri pomalom ťahaní.
+- **Súbory:** `components/minigames/SecretInkGame.tsx`, `components/minigames/secretInkArt.ts`, `components/items/art/mapArt.ts` (pôdorys sprístupnený, kresba bez zmeny), `engine/minigames/secretInk.ts`, `types/game.ts`, `data/chapter-one/mirbachov-palac.ts`, `app/globals.css`, `docs/MECHANIKY-SUPIS.md`, denník.
+- **Testy:**
+  - typy a lint zmenených súborov bez chýb,
+  - Node 46 zo 46 OK,
+  - O20 v prehliadači, oba režimy, všetko OK.
+  - **Nové prípady v O20:**
+    - Node: texty nápovied, dosah 31, pomalé ťahanie po čiare, krúženie bez stredu, stopa tepla cez masku, predná strana (zrkadlový okraj, prehyby, bez číslic),
+    - prehliadač: nápoveda na prednej strane (čítačka, šípka, vypnuté animácie), ťah prstom aj myšou obráti mapu, ťah pokračuje na zadnej strane, zadná strana hneď po ťuknutí a ťahanie po 40 ms zohreje papier,
+    - prehliadač: nápoveda pri plameni (3 s, raz, nie pri myši, čítačke neprekáža), stopa tepla mimo čiary bez prezradenia čiary, pomalé ťahanie s plameňom po čiare, prst na čiare (snímka), po F5 nápoveda aj ťah po prednej strane, po F5 na obrátenej mape dotyk a nápoveda pri plameni.
+  - Celá séria sa nespúšťala (na pokyn Miloša).
+- **Chyby počas práce:**
+  - Prvý beh O20 mal 5 chýb v teste, nie v hre: test bral texty z uloženej hry spred tohto kroku (bez nových nápovied). Hra berie čerstvé dáta. Test teraz doplní dva nové texty overené v Node časti.
+  - Nápoveda „Ťukni a obráť mapu“ najprv zakrývala popis „kostol“; posunutá vyššie.
+  - **Pripomenutie z minulého kroku (krok B):** súbor `SecretInkGame.tsx` som raz upravil cez PowerShell, čo pravidlo zakazuje (súbory so slovenským textom iba nástrojmi Write a Edit). Diakritika ostala v poriadku. V tomto kroku som všetky súbory upravoval iba nástrojmi Write a Edit.
+- Krokov od poslednej celej série: 3 z 3. Pred ďalším krokom alebo pred testermi treba spustiť celú sériu (62 behov), keď to Miloš povolí.

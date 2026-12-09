@@ -198,6 +198,10 @@ export type MiniGameSpec = {
       frontLabel: string;
       /** Tlačidlo na obrátenie mapy. */
       flipLabel: string;
+      /** Nápoveda priamo na prednej strane (so šípkou otočenia), čítačka ju oznámi. */
+      flipHint: string;
+      /** Nápoveda pri prvom dotyku prstom na zadnej strane (3 s). */
+      flameHint: string;
       /** Popis zadnej strany a sviečky pre čítačku (ako ju posúvať). */
       candleLabel: string;
       /** Pokyn pod mapou po obrátení. */
