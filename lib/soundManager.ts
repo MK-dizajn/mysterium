@@ -16,6 +16,9 @@ export type SoundId =
   | "photo-piece-snap"
   // Závažie cvakne o misku lekárnických váh (scéna 3).
   | "weight-clink"
+  // Tajný atrament (scéna 5): praskanie plameňa (slučka) a obrátenie mapy.
+  | "candle-flame"
+  | "paper-flip"
   // Zámky truhlice (úprava 4, krok T2).
   | "chest-dial-click"
   | "chest-lock-open"
@@ -81,6 +84,10 @@ const sounds: Record<SoundId, SoundConfig> = {
   "photo-piece-snap": { src: "/sounds/photo-piece-snap.mp3", volume: 0.5 },
   // Vlastný zvuk Miloša, dodaný 8. 12. 2026 (lekárnické váhy).
   "weight-clink": { src: "/sounds/weight-clink.mp3", volume: 0.5 },
+  // Tajný atrament (scéna 5), súbory dodané 9. 12. 2026 (ElevenLabs Sound Effects).
+  // Plameň je slučka počas ťahania sviečky (startLoop/stopLoop): stíši ho hlas aj video.
+  "candle-flame": { src: "/sounds/candle-flame.mp3", volume: 0.3, loop: true },
+  "paper-flip": { src: "/sounds/paper-flip.mp3", volume: 0.4 },
   // Truhlica vo finále (3D aj 2D).
   "chest-dial-click": { src: "/sounds/chest-dial-click.mp3", volume: 0.4 },
   "chest-lock-open": { src: "/sounds/chest-lock-open.mp3", volume: 0.7 },
@@ -118,6 +125,8 @@ class SoundManager {
   private ambientWanted = false;
   /** Hrá nahratý hlas alebo video s hlasom: zvuk mesta sa stíši, krátke zvuky nezaznejú. */
   private quietReasons = new Set<QuietReason>();
+  /** Slučky, ktoré hra práve chce (plameň sviečky počas ťahania). */
+  private wantedLoops = new Set<SoundId>();
 
   constructor() {
     if (typeof window !== "undefined") {
@@ -387,6 +396,34 @@ class SoundManager {
     }
 
     this.updateAmbient();
+    this.updateLoops();
+  }
+
+  /**
+   * Krátka slučka počas hry (plameň sviečky). Hrá iba so zapnutým zvukom
+   * a nikdy počas nahratého hlasu alebo videa; po ich skončení sa vráti,
+   * ak ju hra ešte chce. Vypnutie prepínača zvuku ju zastaví (stopAll).
+   */
+  startLoop(soundId: SoundId) {
+    this.wantedLoops.add(soundId);
+    this.updateLoops();
+  }
+
+  stopLoop(soundId: SoundId) {
+    this.wantedLoops.delete(soundId);
+    this.fadeOut(soundId, 150);
+  }
+
+  private updateLoops() {
+    const isQuiet = this.quietReasons.size > 0 || isVoicePlaying();
+
+    this.wantedLoops.forEach((soundId) => {
+      if (isQuiet || !this.canPlay(soundId)) {
+        this.fadeOut(soundId, 150);
+      } else if (!this.activeSounds.has(soundId) || this.activeFades.has(soundId)) {
+        this.fadeIn(soundId, 150);
+      }
+    });
   }
 
   private updateAmbient() {

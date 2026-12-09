@@ -7263,3 +7263,63 @@ po obnovení samostatne: c1, d2, e5, e5:reduced : TEST: všetko OK
     - Na snímke bol zelený podklad aj na medzere za slovom a pokyn ostal aj po nájdení. Oboje opravené.
 - O19 pridaný do celej série (teraz 60 behov).
 - Krokov od poslednej celej série: 1 z 3.
+
+## 9. 12. 2026 – Tajný atrament (scéna 5), krok A: kresba a náhľad
+
+**Na pokyn používateľa (krok 2).** Iba kresba, do hry zatiaľ nie je zapojená. Čaká na schválenie náhľadu.
+
+- **Nový súbor** `components/minigames/secretInkArt.ts` (SVG ako text, 400 × 300 ako doterajšia mapa):
+  - zadná strana mapy: starý papier s prehybmi na štvrtiny, krúžkom od šálky, škvrnami a natrhnutým okrajom,
+  - neviditeľný atrament v troch vrstvách:
+    - hnedá prerušovaná čiara (pátračova trasa od ľavého okraja),
+    - veterná ružica s ôsmimi lúčmi v pravej dolnej štvrtine,
+    - stred ružice s číslicou; číslica je len tam,
+  - atrament svetlohnedý počas hry, tmavohnedý na pokojnom obrázku,
+  - zohriate miesto zatiaľ ako maska podľa cesty sviečky (v hre to bude mapa tepla), teplý kruh pod plameňom, žiara stredu pre 3. nápovedu,
+  - mosadzný svietnik s uškom, včelia sviečka, plameň s modrým jadrom a žiarou.
+- **Náhľad:** `mysterium-zdroje\atrament-navrhy\atrament-nahlad.png`, 6 stavov a svietnik zblízka:
+  - prázdna zadná strana, ťahanie a čiara, vzor, 3. nápoveda, číslica, pokojný obrázok,
+  - testovacia číslica 0; skutočná číslica nie je v náhľade ani v pomocnom skripte.
+- **Testy:** typy bez chýb, lint nového súboru bez chýb. Node a prehliadač sa pri samotnej kresbe nespúšťali.
+- **Chyba počas práce:** v prvom náhľade sviečka v stave 5 zakrývala číslicu; posunutá nabok.
+- **Server pre mobil** beží ďalej. Bez commitu, kým Miloš náhľad neschváli.
+- Krokov od poslednej celej série: 1 z 3 (samotná kresba bez zmeny hry sa nepočíta).
+- **Schválené 9. 12. 2026**, kresba je súčasťou commitu kroku B.
+
+## 9. 12. 2026 – Tajný atrament (scéna 5), krok B: mechanika; zvuky candle-flame a paper-flip
+
+**Na pokyn používateľa.** Mini hra „Tajný atrament“ nahrádza pri predmete „Kus mapy: námestie“ otočenie mapy a jedno ťuknutie.
+
+- **Priebeh hry:**
+  - mapa je najprv lícom hore, obráti sa ťuknutím alebo tlačidlom „Obrátiť mapu“ (`paper-flip`, krátka vibrácia),
+  - hráč ťahá sviečku prstom (plameň 56 px, asi 1,5 cm, nad prstom), myšou alebo šípkami,
+  - papier je rozdelený na mriežku 20 × 15; kde plameň prejde, miesto sa zohreje a atrament sa objaví, pri ďalšom prechode stmavne,
+  - poradie vrstiev: čiara (85 % trasy) → vzor (80 % ružice) → stred ružice (jedno miesto priamo v strede, hráč ho musí zohriať zámerne),
+  - pri čiare a vzore zaznie `minigame-correct-step`, krátka vibrácia a oznámenie pre čítačku,
+  - po zohriatí stredu sa v strede ružice vynorí číslica (`digit-reveal`, bez `compartment-open`) a zapíše sa do zápisníka; po hre ostane pokojný obrázok celej kresby,
+  - stred s číslicou sa počas hry nekreslí vôbec; číslica je len v strede ružice po odhalení.
+- **Rámec ako pri ostatných mini hrách:** 3 nápovedy zadarmo (tretia ukáže, kde ťahať, a jemne rozžiari stred), „Preskočiť (−10 bodov)“ po 3 nápovedách alebo po 2 minútach, skryté preskočenie bez pokuty pre čítačku, uloženie po F5 (obrátenie, zohriate miesta, prečítané nápovedy), poškodený uložený stav začne odznova.
+- **Vypnuté animácie:** mapa sa obráti bez pohybu, atrament sa ukáže hneď, plameň nebliká a `candle-flame` sa nehrá.
+- **Zvuky:**
+  - `candle-flame.mp3` (42 675 B, 2,59 s) a `paper-flip.mp3` (7 567 B, 0,39 s), vytvorené v ElevenLabs Sound Effects 9. 12. 2026, spracované Claudom,
+  - Miloš uviedol, že ich dal do `public/sounds/`; tam neboli. Rovnomenné súbory z dnešného dňa boli v `mysterium-zdroje\zvuky-nove\`, po overení (platné mp3, mono, 44,1 kHz, dĺžky podľa zadania) skopírované do `public/sounds/`, zhodné podľa md5,
+  - oba sú zapnuté (bez `ready: false`); `candle-flame` je slučka (`startLoop`/`stopLoop`), zastaví sa po pustení, pri odchode z hry, počas nahratého hlasu a videa a vypnutým zvukom v lište,
+  - zápis v ZOZNAM-ZVUKOV (24 zvukov, 23 hotových), MEDIA-LICENCIE a KONTROLA (aj nový riadok na skúšku na mobile).
+- **Dokumenty:** MECHANIKY-SUPIS (scéna 5), NAVRH-MINIHIER (krok M11 hotový).
+- **Súbory:**
+  - nové: `engine/minigames/secretInk.ts`, `components/minigames/SecretInkGame.tsx`, `components/minigames/secretInkArt.ts` (kresba z kroku A, teraz s maskou tepla), `public/sounds/candle-flame.mp3`, `public/sounds/paper-flip.mp3`,
+  - zmenené: `engine/index.ts`, `types/game.ts`, `components/minigames/MiniGame.tsx`, `components/minigames/SecretCompartment.tsx`, `lib/soundManager.ts`, `app/globals.css`, `data/chapter-one/mirbachov-palac.ts`, dokumenty.
+- **Testy:**
+  - typy bez chýb, lint zmenených súborov bez chýb,
+  - nový **O20 (Node):** dáta a texty (bez číslic, bez 4 slov z úlohy, bez odpovede úlohy), logika tepla a poradie vrstiev, uložený stav, číslica v kresbe len v strede ružice (testovacia číslica), zvuky a ich zapojenie, dokumenty,
+  - upravené N1 (scéna 5 má mini hru), O1 (pravidlo tretej nápovedy pre tajný atrament), O14 (24 zvukov),
+  - Node 46 zo 46 OK,
+  - **O20 v prehliadači**, oba režimy, všetko OK: 320 a 360 px, obrátenie, ťahanie myšou aj prstom (plameň nad prstom), šípky, čiara → vzor → stred, oznámenia, zvuky a vibrácia, slučka plameňa (pri vypnutých animáciách ticho), F5 uprostred hry, 3 nápovedy, „Preskočiť“ −10, bezplatné preskočenie, poškodený stav, pokojný obrázok aj po F5, číslica nikde mimo stredu ružice.
+  - Celá séria sa nespúšťala (na pokyn Miloša).
+- **Chyby počas práce:**
+  - Súbor `SecretInkGame.tsx` (so slovenskými komentármi) som raz upravil cez PowerShell, čo pravidlo zakazuje. Diakritika ostala v poriadku (overené); ďalej len nástroje Write a Edit.
+  - Prvá verzia počítala za stred ružice štyri miesta okolo stredu; pri krúžení po ružici sa zohriali samy. Stred je teraz jedno miesto priamo v strede.
+  - Text po odhalení obsahoval slovo „znak“, ktoré je jednou z prijímaných odpovedí úlohy; zmenené na „posledné tajomstvo“.
+  - Test O20 mal dve chyby (veľké písmená na tlačidle „Preskočiť“ a ťah po skončení hry); opravené v teste, hra bola v poriadku.
+- O20 pridaný do celej série (teraz 62 behov).
+- Krokov od poslednej celej série: 2 z 3.

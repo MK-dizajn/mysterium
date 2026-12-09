@@ -157,7 +157,7 @@ Výsledok: 9 rôznych zážitkov namiesto 5× počítania. **Tajná schránka** 
 **Rozhodnutie Miloša (8. 12. 2026):**
 - **Scéna 1 (Michalská brána) ostáva bez mini hry.** Nultý žetón (otočenie žetónu a nájdenie číslice, aj v 3D) ostáva presne ako dnes. Pôvodný návrh otočnej ružice sa nerobí.
 - **Mini hier nemá byť priveľa:** cieľ je asi **5 až 6 z 10 scén**. Definitívny výber scén s mini hrou sa urobí neskôr; mapovanie vyššie je preto iba zoznam možností, nie záväzok.
-- **Scéna 5 (Mirbachov palác, hľadanie rozdielov) nebude v kapitole I.** Scéna ostáva ako dnes (otočenie mapy). Nápad s rytinou a rozdielmi na priečelí sa necháva na ďalšiu kapitolu (krok M8 sa v kapitole I nerobí).
+- **Scéna 5 (Mirbachov palác, hľadanie rozdielov) nebude v kapitole I.** Od 9. 12. 2026 má scéna 5 namiesto otočenia mapy mini hru „Tajný atrament“ (krok M11). Nápad s rytinou a rozdielmi na priečelí sa necháva na ďalšiu kapitolu (krok M8 sa v kapitole I nerobí).
 - **Scéna 8 (Primaciálny palác) ostáva bez mini hry.** Navrhnuté „poradie podľa príbehu“ (C – láskavosť, I – spravodlivosť) je odpoveď úlohy a poradie je v texte hry (názov scény, nápoveda úlohy, príbeh miesta, artefakt, opis predmetu) aj v nahratých hlasoch, ktoré sa nemenia. Druhý zub kľúča ostáva hľadaním zárezov ako dnes.
 - **Scéna 7 (Maximiliánova fontána, skladanie úlomkov) sa zatiaľ nerobí.** Dôvody: bola by to už tretia skladačka v kapitole (posuvné puzzle v scéne 2, fotografia vo finále, zub v scéne 7) a hra nemá väzbu na skutočný detail fontány (hráč v nej nezadáva nič, čo by videl na mieste). Pri prípadnom návrate platí: úlomky nesmú mať tvar brnenia (odpoveď úlohy by bola v kresbe) a v textoch mini hry nesmú byť slová brnenie, zbroj, pancier ani prilba. Scéna ostáva ako dnes (hľadanie zárezov na prvom zube).
 - **Scéna 6 (Stará radnica) ostáva ako je, bez mini hry.** Prepis Strážcu so zvýrazneným slovom sa nemení. Dôvody: bez zvýraznenia by hráč aj tak ťukol na jediné číselné slovo v texte a hra nemá väzbu na skutočný detail veže.
@@ -282,3 +282,4 @@ Každý krok bude mať test pred a po zmene, build, lint, denník a commit iba d
 | M8 | ~~Scéna 5: hľadanie rozdielov~~ – **nerobí sa v kapitole I**, nápad pre ďalšiu kapitolu (rozhodnutie Miloša 8. 12. 2026) | – |
 | M9 | ~~Scéna 6: prepis bez zvýraznenia~~ – **nerobí sa**, scéna 6 ostáva bez mini hry (rozhodnutie Miloša 8. 12. 2026) | – |
 | M10 | Zvuky (keď budú súbory), voliteľná 3D schránka, celková séria testov a terénna skúška | 1 krok |
+| M11 | Scéna 5: **tajný atrament** (rozhodnutie Miloša 9. 12. 2026; namiesto otočenia mapy a jedného ťuknutia) – **hotové 9. 12. 2026**: kresba (krok A, náhľad v `mysterium-zdroje\atrament-navrhy\`) a mechanika (krok B) so zvukmi `paper-flip` a `candle-flame`, test O20 | 2 kroky |

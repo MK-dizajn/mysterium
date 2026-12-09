@@ -108,6 +108,34 @@ export const mirbachovPalacScene: Scene = {
                 "Objavil si číslo, ktoré ti na konci pomôže odomknúť tajomstvo.",
               hotspotLabel: "Číslica pri kompase na zadnej strane mapy",
             },
+            // Mini hra „Tajný atrament“ (9. 12. 2026): mapu obrátiť a zohriať sviečkou.
+            minigame: {
+              type: "secretInk",
+              intro:
+                "Pátrač na zadnú stranu mapy písal neviditeľným atramentom. Obráť mapu a zohrej papier plameňom sviečky.",
+              frontLabel:
+                "Predná strana mapy s pôdorysom Františkánskeho námestia.",
+              flipLabel: "Obrátiť mapu",
+              candleLabel:
+                "Zadná strana mapy so sviečkou. Ťahaj sviečku prstom po papieri alebo ju posúvaj šípkami. Kde sa papier zohreje, objaví sa atrament.",
+              dragHint: "Ťahaj sviečku prstom po papieri.",
+              stageTexts: [
+                "Na papieri sa objavila hnedá čiara.",
+                "Čiary sa spájajú do vzoru.",
+              ],
+              hints: [
+                "Pátrač písal správy, ktoré oko nevidí. Teplo ich vráti na papier.",
+                "Obráť mapu a pomaly veď plameň po prázdnej strane. Keď sa ukáže hnedá čiara, pokračuj po nej.",
+                "Čiara vedie k veternej ružici v pravej dolnej štvrtine. Zohrej jej stred.",
+              ],
+              compartment: {
+                openText:
+                  "Teplo prebudilo posledné tajomstvo. V strede ružice sa ukázala číslica, ktorú pátrač ukryl.",
+                look: { shape: "inkMap", contents: "digit" },
+              },
+              // Hráč s čítačkou obrazovky kresbu nevidí: môže hru preskočiť bez pokuty.
+              accessibleFreeSkip: true,
+            },
           },
         },
       ],

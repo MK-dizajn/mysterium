@@ -76,9 +76,9 @@ Stav k 20. 11. 2026. Dokument opisuje, čo hra **robí dnes**. Návrh zmien je v
 | Čo hráč robí na mieste | Pozerá na erb pod korunou hore na priečelí. |
 | Úloha a odpoveď | „Zadaj, čo sa nachádza pod korunou.“ → **erb** (aj „znak“) |
 | Predmet | Kus mapy: námestie |
-| Mechanika číslice | **Otočenie (hotspot):** zadná strana mapy, číslica pri kompase. |
+| Mechanika číslice | **Mini hra „Tajný atrament“ (od 9. 12. 2026):** hráč obráti mapu (ťuknutím alebo „Obrátiť mapu“, zvuk `paper-flip`) a ťahá sviečku prstom po zadnej strane, alebo ju posúva šípkami. Plameň je asi 1,5 cm nad prstom. Kde sa papier zohreje, objaví sa atrament (pri dlhšom teple tmavší): najprv hnedá prerušovaná čiara, po nej veterná ružica v pravej dolnej štvrtine a nakoniec stred ružice. Pri čiare a vzore zaznie `minigame-correct-step`, krátka vibrácia a oznámenie pre čítačku. Po zohriatí stredu sa v ňom vynorí číslica (`digit-reveal`); stred s číslicou sa počas hry nekreslí vôbec. Počas ťahania praská `candle-flame` (slučka, pri vypnutých animáciách nie). Po hre ostane pokojný obrázok celej kresby. Staršie ťuknutie na zadnú stranu mapy ostalo v dátach, kým mini hra beží, nepoužíva sa. |
 | Číslica | číslica (v kóde) (zámok II, 2. miesto) |
-| Nápovedy v okne „Prezrieť“ | 20 s nápoveda, 40 s „Ukáž číslicu“ |
+| Nápovedy v okne „Prezrieť“ | 3 nápovedy mini hry zadarmo (tretia ukáže, kde ťahať, a jemne rozžiari stred ružice), „Preskočiť (−10 bodov)“ po 3 nápovedách alebo 2 minútach, pre čítačku skryté preskočenie bez pokuty; po F5 ostane obrátenie, objavené miesta aj prečítané nápovedy |
 | Nápovedy k úlohe | 2 |
 | Body | 100 / −20 |
 

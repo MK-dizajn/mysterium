@@ -109,8 +109,11 @@ export type MiniGameDial = {
  * Pečať nesie vlastný znak hry, nikdy znak mesta.
  */
 export type CompartmentLook = {
-  /** Tvar schránky: truhlička (scéna 9), výklenok v múre (scéna 2), kryptex (scéna 4) alebo lekárnické váhy (scéna 3). */
-  shape?: "casket" | "niche" | "cryptex" | "scales";
+  /**
+   * Tvar schránky: truhlička (scéna 9), výklenok v múre (scéna 2), kryptex (scéna 4),
+   * lekárnické váhy (scéna 3) alebo zadná strana mapy s tajným atramentom (scéna 5).
+   */
+  shape?: "casket" | "niche" | "cryptex" | "scales" | "inkMap";
   /** Vosková pečať cez škáru veka, alebo bez pečate (iba zámok). */
   seal?: "wax" | "none";
   /** Čo leží vnútri: zub Zlatého kľúča s vyrytou číslicou, alebo iba číslica. */
@@ -183,6 +186,24 @@ export type MiniGameSpec = {
       balancedText: string;
       /** Text po poslednom kole, kým sa miska nadvihne. */
       solvedText: string;
+    }
+  | {
+      /**
+       * Tajný atrament: hráč obráti mapu a ťahá sviečku po zadnej strane. Kde sa
+       * papier zohreje, objaví sa atrament: čiara → vzor (ružica) → stred s číslicou.
+       * Údaj z terénu netreba (odmena na tom istom mieste).
+       */
+      type: "secretInk";
+      /** Popis prednej strany mapy pre čítačku. */
+      frontLabel: string;
+      /** Tlačidlo na obrátenie mapy. */
+      flipLabel: string;
+      /** Popis zadnej strany a sviečky pre čítačku (ako ju posúvať). */
+      candleLabel: string;
+      /** Pokyn pod mapou po obrátení. */
+      dragHint: string;
+      /** Oznámenia, keď sa objaví čiara a keď vzor (bez číslice). */
+      stageTexts: [string, string];
     }
 );
 

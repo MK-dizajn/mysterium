@@ -7,9 +7,11 @@ import {
   createCryptexState,
   createDateDialsState,
   createScalesState,
+  createSecretInkState,
   createSlidingPuzzleState,
   isValidCryptexState,
   isValidScalesState,
+  isValidSecretInkState,
   isValidSlidingState,
 } from "../../engine";
 import { soundManager } from "../../lib/soundManager";
@@ -17,6 +19,7 @@ import { ActionButton } from "../ui/ActionButton";
 import { CryptexGame } from "./CryptexGame";
 import { DateDialsGame } from "./DateDialsGame";
 import { ScalesGame } from "./ScalesGame";
+import { SecretInkGame } from "./SecretInkGame";
 import { SlidingPuzzleGame } from "./SlidingPuzzleGame";
 import { SecretCompartment, type CompartmentToothArt } from "./SecretCompartment";
 
@@ -51,6 +54,11 @@ function getInitialValues(spec: MiniGameSpec, saved?: number[]) {
   if (spec.type === "scales") {
     // Poškodený uložený stav: prvé kolo, prázdna miska.
     return isValidScalesState(saved, spec) ? saved : createScalesState(spec);
+  }
+
+  if (spec.type === "secretInk") {
+    // Poškodený uložený stav: mapa líce hore, nič zohriate.
+    return isValidSecretInkState(saved) ? saved : createSecretInkState();
   }
 
   return saved ?? createDateDialsState(spec);
@@ -180,6 +188,19 @@ export function MiniGame({
           spec={spec}
           values={values}
           showSolution={hintsRead >= 3}
+          onChange={(next) => {
+            setValues(next);
+            save({ values: next });
+          }}
+          onSolved={() => finish({ skipped: false })}
+        />
+      )}
+
+      {phase === "play" && spec.type === "secretInk" && (
+        <SecretInkGame
+          spec={spec}
+          values={values}
+          showCenterHint={hintsRead >= 3}
           onChange={(next) => {
             setValues(next);
             save({ values: next });

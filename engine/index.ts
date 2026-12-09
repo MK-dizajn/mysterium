@@ -15,3 +15,4 @@ export * from "./minigames/dateDials";
 export * from "./minigames/slidingPuzzle";
 export * from "./minigames/cryptex";
 export * from "./minigames/scales";
+export * from "./minigames/secretInk";

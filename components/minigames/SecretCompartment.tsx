@@ -9,6 +9,7 @@ import { useReducedMotion } from "../items/useReducedMotion";
 import { CryptexArt } from "./CryptexArt";
 import { NicheArt } from "./NicheArt";
 import { ScalesArt } from "./ScalesArt";
+import { getSecretInkSvg } from "./secretInkArt";
 
 /** Zub kľúča, ktorý leží v schránke (zárezy a poradie časti z predmetu). */
 export type CompartmentToothArt = {
@@ -476,6 +477,27 @@ function CompartmentArt({
     );
   }
 
+  // Tajný atrament: zatvorené = čiara a ružica bez stredu, otvorené = celá kresba
+  // tmavším atramentom so stredom a číslicou (pokojný obrázok).
+  if (look.shape === "inkMap") {
+    return (
+      <div
+        data-ink-map={frame}
+        aria-hidden="true"
+        className="secret-ink-art w-full [&>svg]:h-auto [&>svg]:w-full"
+        dangerouslySetInnerHTML={{
+          __html: getSecretInkSvg({
+            idPrefix,
+            digit: frame === "closed" ? "" : digit,
+            layers: { trail: 1, rose: 1, center: frame === "closed" ? 0 : 1 },
+            still: frame === "open",
+            centerAnimated: frame === "animated",
+          }),
+        }}
+      />
+    );
+  }
+
   return look.shape === "niche" ? (
     <NicheArt idPrefix={idPrefix} digit={digit} frame={frame} />
   ) : (
@@ -534,8 +556,8 @@ export function SecretCompartment({ digit, text, look = {}, tooth, values, onDon
 
   useEffect(() => {
     isDoneRef.current = false;
-    // Váhy nemajú veko ani západku: zvuk otvárania schránky sa nehrá.
-    if (look.shape !== "scales") {
+    // Váhy a mapa s atramentom nemajú veko ani západku: zvuk otvárania schránky sa nehrá.
+    if (look.shape !== "scales" && look.shape !== "inkMap") {
       soundManager.play("compartment-open");
     }
     vibrate(HAPTIC.step);

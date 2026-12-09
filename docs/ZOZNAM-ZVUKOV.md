@@ -2,8 +2,8 @@
 
 Spoločný zoznam všetkých zvukov hry (kapitola I): kedy zaznejú a ako majú znieť, aby ich Miloš mohol pripraviť. Stav k 1. 12. 2026.
 
-**Hra má 22 zvukov.**
-- **21 je hotových** (19 ElevenLabs Sound Effects z 1. 12. 2026, `photo-piece-snap` a `weight-clink` dodané 8. 12. 2026). Zapnuté sú všetky okrem zvuku mesta (vypnutý rozhodnutím Miloša, 7. 12. 2026).
+**Hra má 24 zvukov.**
+- **23 je hotových** (19 ElevenLabs Sound Effects z 1. 12. 2026, `photo-piece-snap` a `weight-clink` dodané 8. 12. 2026, `candle-flame` a `paper-flip` z ElevenLabs Sound Effects dodané 9. 12. 2026). Zapnuté sú všetky okrem zvuku mesta (vypnutý rozhodnutím Miloša, 7. 12. 2026).
 - `button-click` je voliteľný a nezapojený (jediný bez súboru).
 - Kým súbor chýba alebo je prázdny, zvuk sa nespúšťa a nič sa nesťahuje (tiché miesto, `ready: false`).
 
@@ -49,6 +49,8 @@ Stĺpec „Dĺžka“ je cieľová dĺžka zo zadania; pri hotových zvukoch je 
 | `tile-slide.mp3` | posun dielika v posuvnom puzzle scény 2 (od 7. 12. 2026); neskôr aj položenie úlomku v scéne 7 | krátke šúchnutie dreva alebo kameňa | 0,2–0,3 s | 0,5 | hotový (0,42 s) | zapojený (scéna 2) |
 | `minigame-correct-step.mp3` | správny čiastkový krok: v scéne 2 dielik dosadne na svoje miesto (namiesto `tile-slide`, od 7. 12. 2026); v scéne 4 krúžky kryptexu zapadnú pri správnom roku (od 8. 12. 2026); v scéne 3 sa váhy vyrovnajú (každé kolo, od 8. 12. 2026); neskôr správny symbol v poradí, nájdený rozdiel | jemný jasný tón, „ťing“ | 0,3 s | 0,5 | hotový (0,42 s) | zapojený (scény 2, 3 a 4) |
 | `weight-clink.mp3` | závažie sa položí na misku lekárnických váh alebo sa z nej zoberie (scéna 3, od 8. 12. 2026; ťuknutie, ťah prstom aj „Zobrať späť“) | krátke cinknutie mosadzného závažia o kovovú misku | 0,2–0,4 s | 0,5 | hotový (0,33 s) | zapojený (scéna 3) |
+| `candle-flame.mp3` | tajný atrament (scéna 5, od 9. 12. 2026): slučka, kým hráč ťahá sviečku po mape (prstom aj šípkami); zastaví sa po pustení, pri nahratom hlase a videu, vypnutým zvukom v lište; pri vypnutých animáciách sa nehrá | tiché praskanie plameňa sviečky, bez syčania | slučka 2–3 s | 0,3 | hotový (2,59 s) | zapojený (scéna 5) |
+| `paper-flip.mp3` | tajný atrament (scéna 5, od 9. 12. 2026): obrátenie mapy na zadnú stranu | šuchot papiera pri otočení | 0,3–0,5 s | 0,4 | hotový (0,39 s) | zapojený (scéna 5) |
 
 ## Finále: fotografia
 
@@ -89,6 +91,11 @@ Stĺpec „Dĺžka“ je cieľová dĺžka zo zadania; pri hotových zvukoch je 
   - zaznie pri každom položení a zobratí závažia v lekárnických váhach (scéna 3); keď sa kolo vyrovná, zaznie aj `minigame-correct-step`,
   - nástroj a komerčné podmienky treba doplniť do `docs/MEDIA-LICENCIE.md`.
 - Lekárnické váhy scény 3 (od 8. 12. 2026): `weight-clink` pri závaží, `minigame-correct-step` pri vyrovnaní, na konci `digit-reveal`. `compartment-open` tu neznie (váhy nemajú veko ani západku).
+- **`candle-flame` a `paper-flip` (9. 12. 2026):**
+  - vytvorené v ElevenLabs Sound Effects (9. 12. 2026), spracované Claudom; Miloš ich dal do `mysterium-zdroje\zvuky-nove\`, odtiaľ skopírované do `public/sounds/` (zhodné súbory),
+  - `candle-flame`: 42 675 B, mono, 44,1 kHz, 128 kb/s, dĺžka 2,59 s; hrá ako slučka (hlasitosť 0,3),
+  - `paper-flip`: 7 567 B, mono, 44,1 kHz, 128 kb/s, dĺžka 0,39 s (hlasitosť 0,4),
+  - tajný atrament scény 5: `paper-flip` pri obrátení mapy, `candle-flame` počas ťahania sviečky, `minigame-correct-step` pri objavení čiary a vzoru, na konci `digit-reveal`. `compartment-open` tu neznie (mapa nemá veko).
 - **Chýba iba** `button-click` (voliteľný, nezapojený). Všetky ostatné zvuky sú hotové.
 - **Na posúdenie na mobile:** niektoré dodané zvuky sú dlhšie alebo kratšie, než predpokladalo zadanie. Ak sa niektorý počúva dobre, netreba nič meniť:
   - dlhšie: `dial-click` a `chest-dial-click` (pri rýchlom otáčaní nasledujúce cvaknutie preruší predchádzajúce, nehrajú cez seba), `tile-slide`, `minigame-correct-step`, `chest-key-insert`, `chest-key-turn`,

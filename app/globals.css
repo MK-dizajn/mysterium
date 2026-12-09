@@ -2106,6 +2106,69 @@ body {
 }
 
 /*
+ * ===== Tajný atrament (scéna 5) =====
+ * Zohriate miesto sa objaví za 0,45 s · plameň jemne bliká · pri odhalení sa stred
+ * ružice s číslicou vynorí (0,3 s čakanie, 1,1 s) a mapa sa obráti (0,22 s).
+ * Pri vypnutých animáciách: atrament hneď, plameň nebliká, obrátenie bez pohybu.
+ */
+@keyframes secret-ink-cell-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes secret-ink-flicker {
+  0%,
+  100% {
+    transform: scale(1, 1) skewX(0deg);
+  }
+
+  30% {
+    transform: scale(0.94, 1.06) skewX(-3deg);
+  }
+
+  60% {
+    transform: scale(1.04, 0.95) skewX(2deg);
+  }
+}
+
+@keyframes secret-ink-center-in {
+  from {
+    opacity: 0;
+    filter: blur(3px);
+  }
+
+  to {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
+.secret-ink-cell {
+  animation: secret-ink-cell-in 0.45s ease-out both;
+}
+
+.secret-ink-flame [data-candle-flame] {
+  transform-box: fill-box;
+  transform-origin: 50% 90%;
+  animation: secret-ink-flicker 0.9s ease-in-out infinite;
+}
+
+.secret-ink-center--animated {
+  animation: secret-ink-center-in 1.1s ease-out 0.3s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .secret-ink-cell,
+  .secret-ink-flame [data-candle-flame],
+  .secret-ink-center--animated,
+  .secret-ink-art * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/*
  * ===== Historická fotografia (úprava 3): skladanie útržkov =====
  * 0,6 s prvý útržok priletí, ďalšie po 0,4 s (každý 0,5 s) · 2,3 s fotografia
  * sa vyvolá (1,5 s) · 2,6 s pruh svetla. Hýbe sa iba celý útržok.
