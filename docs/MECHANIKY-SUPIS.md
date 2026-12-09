@@ -36,10 +36,10 @@ Stav k 20. 11. 2026. Dokument opisuje, čo hra **robí dnes**. Návrh zmien je v
 | Čo hráč robí na mieste | Hľadá najužší dom pri bráne a jeho číslo. |
 | Úloha a odpoveď | „Zapíš orientačné číslo najužšieho domu.“ → **15** |
 | Predmet | Kus mapy: staré mesto |
-| Mechanika číslice | **Počítanie ťukaním (count):** ťukať na každú vežu na mape; počet veží = číslica. |
+| Mechanika číslice | **Mini hra „Posuvné puzzle“ (od 7. 12. 2026, krok M2):** obraz Michalskej veže s bránou a najužšieho domu je rozstrihaný na 3 × 3 dieliky (jeden chýba), hráč ich posúva ťuknutím, ťahom prstom aj klávesnicou. Na dielikoch sa ukážu písmená A až H. Po poskladaní sa v múre odsunie kameň a vo výklenku leží mosadzný žetón s vyrytou číslicou; po hre ostane otvorený výklenok ako pokojný obrázok. Zvuky `tile-slide` (posun), `minigame-correct-step` (dielik na svojom mieste), `compartment-open`, `digit-reveal`. Staršie ťukanie na veže na mape v dátach ostalo, kým mini hra beží, nepoužíva sa. |
 | Číslica | číslica (v kóde) (zámok I, 2. miesto) |
-| Kde sa ukáže | po označení všetkých veží |
-| Nápovedy v okne „Prezrieť“ | 20 s: „Skús ťuknúť na to, čo ťa v meste zaujme.“; 40 s: „Označ každý detail, ktorý vidíš…“; 60 s: „Ukáž číslicu“ |
+| Kde sa ukáže | na žetóne vo výklenku po poskladaní obrazu |
+| Nápovedy v okne „Prezrieť“ | 3 nápovedy mini hry zadarmo (1. začni rohom s bránou, 2. kam patrí úzky dom a dlažba, 3. písmená A až H na dielikoch), „Preskočiť (−10 bodov)“ po 3 nápovedách alebo 2 minútach, pre čítačku skryté preskočenie bez pokuty |
 | Nápovedy k úlohe | 3 |
 | Body | 100 / −20 za nápovedu |
 
@@ -89,9 +89,9 @@ Stav k 20. 11. 2026. Dokument opisuje, čo hra **robí dnes**. Návrh zmien je v
 | Čo hráč robí na mieste | Hľadá delovú guľu zamurovanú vo veži radnice. |
 | Úloha a odpoveď | „Zadaj, aký predmet zostal v stene veže.“ → **delová guľa** |
 | Predmet | Nahrávka Strážcu (prepis jeho slov) |
-| Mechanika číslice | **Slovo v prepise (transcript):** v texte je zvýraznené slovo (číslovka); ťuknutím naň hráč objaví číslicu. |
+| Mechanika číslice | **Slovo v prepise (transcript), od 9. 12. 2026:** každé slovo prepisu sa dá ťuknúť a všetky vyzerajú rovnako, nič nie je zvýraznené ani nežiari. Hráč musí hľadané slovo (číslovku) nájsť sám. Ťuknutie na iné slovo nerobí nič a nemá pokutu. Správne slovo zozelenie, zaznie `digit-found` a číslica sa zapíše do zápisníka. V prepise ostane iba slovo, bez zátvorky s číslicou. Zelené okienko s číslicou ostáva ako pri ostatných predmetoch. Pod prepisom je pokyn „Ťukni na slovo, ktoré pátrač chcel, aby si si zapamätal.“ Čítačka po nájdení oznámi „Našiel si číslovku. Zapísané do zápisníka kódov.“ (bez číslice). |
 | Číslica | číslica (v kóde) (zámok II, 3. miesto) |
-| Nápovedy v okne „Prezrieť“ | 20 s: „Prečítaj si slová Strážcu ešte raz. Jedno z nich vyslovil dôraznejšie…“; 40 s: „Ukáž číslicu“ |
+| Nápovedy v okne „Prezrieť“ | 20 s: „Strážca opakuje pátračove slová. Jedno z nich nesie viac, než sa zdá.“; 40 s: „Hľadaj vo vete, ktorú povedal pátrač. Ťukni na slovo, ktoré niečo počíta.“; 60 s: „Preskočiť (−10 bodov)“ ukáže a zapíše číslicu |
 | Nápovedy k úlohe | 2 |
 | Body | 100 / −20 |
 
@@ -162,7 +162,7 @@ Stav k 20. 11. 2026. Dokument opisuje, čo hra **robí dnes**. Návrh zmien je v
   - **`evidenceOrder`** – poradie v kóde,
   - `actId` – zámok,
   - **`inspect`** – ako sa číslica hľadá v okne „Prezrieť“:
-    - `kind`: `hotspot` (miesto na predmete), `count` (počítanie prvkov) alebo `transcript` (slovo v texte),
+    - `kind`: `hotspot` (miesto na predmete), `count` (počítanie prvkov) alebo `transcript` (slovo v texte; všetky slová ťukateľné a rovnaké, hľadané slovo nie je zvýraznené),
     - `art`: ktorý obrázok predmetu sa nakreslí (žetón, strana denníka, mapa, pečať, zub kľúča),
     - texty: úvod, nápoveda, druhá nápoveda, text po objavení,
     - `timing`: kedy sa ukážu nápovedy a „Ukáž číslicu“,

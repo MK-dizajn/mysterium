@@ -7225,3 +7225,41 @@ po obnovení samostatne: c1, d2, e5, e5:reduced : TEST: všetko OK
 - **Upratanie:** po sérii server zastavený, profily testovacieho prehliadača zmazané.
 
 **Krokov od poslednej celej série:** 0 z 3.
+
+## 9. 12. 2026 – Nahrávka Strážcu (scéna 6) bez zvýraznenia; strážny test O19
+
+**Na pokyn používateľa (krok 1).** Miloš hlásil, že v prepise nahrávky je hľadaná číslovka zvýraznená a po ťuknutí sa ukáže aj číslica v zátvorke. Zistenie: je to číslica zámku (zámok II, 3. miesto), zvýraznená bola hneď od otvorenia a po 20 s navyše žiarila.
+
+- **Ako to je teraz:**
+  - každé slovo prepisu sa dá ťuknúť a všetky vyzerajú rovnako (žiadne hrubé písmo, podčiarknutie, podklad ani žiara),
+  - ťuknutie na iné slovo nerobí nič, bez pokuty; nápovedy idú ďalej podľa času,
+  - správne slovo zozelenie a číslica sa zapíše do zápisníka; zátvorka „slovo (číslica)“ je zrušená,
+  - zelené okienko s číslicou ostáva ako pri ostatných predmetoch (rozhodnutie Miloša), pre čítačku je skryté a čítačka oznámi „Našiel si číslovku. Zapísané do zápisníka kódov.“,
+  - pod prepisom je pokyn „Ťukni na slovo, ktoré pátrač chcel, aby si si zapamätal.“, po nájdení zmizne.
+- **Nápovedy:**
+  - 20 s: „Strážca opakuje pátračove slová. Jedno z nich nesie viac, než sa zdá.“
+  - 40 s: „Hľadaj vo vete, ktorú povedal pátrač. Ťukni na slovo, ktoré niečo počíta.“
+  - 60 s: „Preskočiť (−10 bodov)“ ukáže a zapíše číslicu.
+  - Nápovedy neprezradia slovo a neopakujú 4 po sebe idúce slová z úlohy.
+- **Kontrola ostatných predmetov:** zvýraznené slovo a číslicu v zátvorke nemal žiadny iný predmet. Iné predmety po 20 s rozžiaria miesto na ťuknutie alebo prvky na počítanie; to je iný vzor a ostáva (hlásené Milošovi).
+- **Staré uložené hry:** okno „Prezrieť“ berie predmet vždy z aktuálnych dát hry, staré uložené hry sa nepokazia.
+- **MECHANIKY-SUPIS:** scéna 6 podľa nového spôsobu; scéna 2 opravená (posuvné puzzle a výklenok namiesto starého ťukania na veže).
+- **Súbory:** `components/items/ItemInspector.tsx`, `types/game.ts` (prepis: `answerWord`, `instruction`, `foundAnnouncement` namiesto `highlight`), `data/chapter-one/stara-radnica.ts`, `docs/MECHANIKY-SUPIS.md`, `docs/PRACOVNY-DENNIK.md`.
+- **Testy:**
+  - typy bez chýb; lint zmenených súborov bez chýb (celý projekt má staré známe chyby v nezmenených súboroch truhlice),
+  - nový strážny test **O19 (Node):**
+    - žiadny predmet nemá v texte okna číslicu, číslicu v zátvorke ani zvýraznené slovo,
+    - v kóde nikde číslica v zátvorke, prepis bez žiary a zvýraznenia, jedno tlačidlo pre všetky slová,
+    - nápovedy bez slova a bez 4 slov z úlohy,
+    - MECHANIKY-SUPIS pri scénach 2 a 6,
+  - Node 45 zo 45 OK,
+  - **O19 v prehliadači**, oba režimy, všetko OK:
+    - „Prezrieť“ pri všetkých predmetoch bez číslice v zátvorke a bez zvýraznenia,
+    - všetky slová prepisu rovnaké, zlé slovo nič nezapíše ani neubrá body,
+    - nápovedy po 20 a 40 s a „Preskočiť“ po 60 s,
+    - správne slovo zelené, bez zátvorky, oznámenie pre čítačku, stav po F5, „Preskočiť“ −10 bodov, 320 px a riadkovanie 1,5.
+  - **Chyby počas práce:**
+    - O19 najprv kontroloval nápovedy o chvíľu skôr, než prišli; test teraz čaká a meria čas od otvorenia.
+    - Na snímke bol zelený podklad aj na medzere za slovom a pokyn ostal aj po nájdení. Oboje opravené.
+- O19 pridaný do celej série (teraz 60 behov).
+- Krokov od poslednej celej série: 1 z 3.

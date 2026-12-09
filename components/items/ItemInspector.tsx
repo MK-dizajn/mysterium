@@ -66,46 +66,94 @@ const FOUND_ANIMATION_MS = 1600;
 
 type TranscriptViewProps = {
   transcript: ItemInspectTranscript;
-  digit: string;
   hotspotLabel: string;
   isFound: boolean;
-  isGlowing: boolean;
   onFound: () => void;
 };
 
-/** Prepis nahrávky – zvýraznené slovo skrýva číslicu. */
+/** Rozdelí text na slová (interpunkcia ostáva pri slove). */
+function splitWords(text: string) {
+  return text.split(/\s+/).filter(Boolean);
+}
+
+/**
+ * Prepis nahrávky: každé slovo sa dá ťuknúť a všetky vyzerajú rovnako, nič nie je
+ * zvýraznené ani nežiari. Ťuknutie na iné slovo nerobí nič (bez pokuty). Správne
+ * slovo po nájdení zozelenie; číslica sa v prepise neukáže (je v zápisníku).
+ */
 function TranscriptView({
   transcript,
-  digit,
   hotspotLabel,
   isFound,
-  isGlowing,
   onFound,
 }: TranscriptViewProps) {
+  const words = [
+    ...splitWords(transcript.before).map((word) => ({ word, isAnswer: false })),
+    { word: transcript.answerWord, isAnswer: true },
+    ...splitWords(transcript.after).map((word) => ({ word, isAnswer: false })),
+  ];
+
   return (
     <div className="w-full rounded-2xl border border-amber-200/20 bg-[#f1e4c3] p-5 text-left font-serif text-[15px] leading-normal text-[#3b2a12] shadow-inner">
       <p className="text-xs font-bold uppercase tracking-[0.25em] text-[#7a5418]">
         Prepis nahrávky
       </p>
 
-      <p className="mt-3">
-        {transcript.before}{" "}
-        <button
-          type="button"
-          onClick={onFound}
-          disabled={isFound}
-          aria-label={isFound ? `${transcript.highlight} (${digit})` : hotspotLabel}
-          // Plocha na ťuknutie ostáva 44 px, záporný okraj zabráni roztiahnutiu riadku
-          // a z-10 ju dá nad susedné riadky, aby sa dalo ťuknúť na celú plochu.
-          className={`relative z-10 -my-[11px] inline-flex min-h-11 items-center rounded-lg px-1.5 align-middle font-bold underline decoration-2 underline-offset-4 outline-none focus-visible:ring-4 focus-visible:ring-amber-500 ${
-            isFound
-              ? "bg-emerald-300/50 text-[#1f3d1a] decoration-emerald-700"
-              : "bg-amber-300/40 decoration-[#7a5418]"
-          } ${isGlowing ? GLOW_CLASSES : ""}`}
-        >
-          {isFound ? `${transcript.highlight} (${digit})` : transcript.highlight}
-        </button>{" "}
-        {transcript.after}
+      <p
+        className="mt-3"
+        role="group"
+        aria-label={hotspotLabel}
+        data-transcript-words=""
+        // Ťukanie na slová nie je nečinnosť ani aktivita: nápovedy idú ďalej podľa času.
+        onPointerDown={(event) => event.stopPropagation()}
+      >
+        {words.map(({ word, isAnswer }, index) => {
+          const space = index < words.length - 1 ? " " : "";
+
+          if (isFound) {
+            return isAnswer ? (
+              <span key={index}>
+                <span
+                  data-transcript-found=""
+                  className="rounded bg-emerald-300/50 text-[#1f3d1a]"
+                >
+                  {word}
+                </span>
+                {space}
+              </span>
+            ) : (
+              <span key={index}>
+                {word}
+                {space}
+              </span>
+            );
+          }
+
+          // Rovnaký vzhľad pre všetky slová – hľadané slovo sa nesmie ničím líšiť.
+          return (
+            <span key={index}>
+              <button
+                type="button"
+                data-transcript-word=""
+                onClick={isAnswer ? onFound : undefined}
+                className="inline rounded py-0.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-amber-600"
+              >
+                {word}
+              </button>
+              {space}
+            </span>
+          );
+        })}
+      </p>
+
+      {!isFound && (
+        <p className="mt-3 text-xs italic leading-5 text-[#7a5418]">
+          {transcript.instruction}
+        </p>
+      )}
+
+      <p aria-live="polite" className="sr-only">
+        {isFound ? transcript.foundAnnouncement : ""}
       </p>
     </div>
   );
@@ -409,10 +457,8 @@ export function ItemInspector({
           <div className="mt-5 w-full">
             <TranscriptView
               transcript={inspect.transcript}
-              digit={digit}
               hotspotLabel={inspect.hotspotLabel}
               isFound={isFound}
-              isGlowing={isHintVisible}
               onFound={() => markFound(false)}
             />
           </div>
@@ -620,6 +666,8 @@ export function ItemInspector({
         <div aria-live="polite" className="w-full">
           {isFound && (
             <div
+              // Pri prepise oznámi nález čítačke vlastná veta bez číslice.
+              aria-hidden={isTranscript ? true : undefined}
               className={`mt-5 rounded-2xl border border-emerald-400/30 bg-emerald-400/10 p-4 ${
                 isJustFound ? "motion-safe:animate-pulse" : ""
               }`}

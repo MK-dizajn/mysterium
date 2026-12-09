@@ -49,11 +49,19 @@ export type InspectTiming = {
   revealMs: number;
 };
 
+/**
+ * Prepis nahrávky: všetky slová sa dajú ťuknúť a vyzerajú rovnako. Hráč musí
+ * hľadané slovo nájsť sám, nič nie je zvýraznené (pravidlo od 9. 12. 2026).
+ */
 export type ItemInspectTranscript = {
   before: string;
-  /** Zvýraznené slovo; kliknutím naň hráč objaví číslicu. */
-  highlight: string;
+  /** Hľadané slovo; ťuknutím naň hráč objaví číslicu. Pred nájdením nie je zvýraznené. */
+  answerWord: string;
   after: string;
+  /** Krátky pokyn pod prepisom (neprezradí slovo). */
+  instruction: string;
+  /** Oznámenie pre čítačku po nájdení slova (bez číslice). */
+  foundAnnouncement: string;
 };
 
 export type ItemInspect = {

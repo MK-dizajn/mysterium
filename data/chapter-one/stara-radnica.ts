@@ -1,4 +1,5 @@
 import type { Scene } from "../../types/game";
+import { COUNT_INSPECT_TIMING } from "./item-art";
 
 export const staraRadnicaScene: Scene = {
   id: "stara-radnica",
@@ -101,14 +102,22 @@ export const staraRadnicaScene: Scene = {
             inspect: {
               kind: "transcript",
               intro: "Preskúmaj predmet a objav niečo, čo si nečakal.",
-              hint: "Prečítaj si slová Strážcu ešte raz. Jedno z nich vyslovil dôraznejšie než ostatné.",
+              // Nápovedy (9. 12. 2026): neprezradia slovo, tretí stupeň je „Preskočiť“.
+              hint: "Strážca opakuje pátračove slová. Jedno z nich nesie viac, než sa zdá.",
+              secondHint:
+                "Hľadaj vo vete, ktorú povedal pátrač. Ťukni na slovo, ktoré niečo počíta.",
+              timing: COUNT_INSPECT_TIMING,
               foundText:
                 "Objavil si číslo, ktoré ti na konci pomôže odomknúť tajomstvo.",
-              hotspotLabel: "Zvýraznené slovo v prepise nahrávky",
+              hotspotLabel: "Prepis nahrávky, každé slovo sa dá ťuknúť",
               transcript: {
+                instruction:
+                  "Ťukni na slovo, ktoré pátrač chcel, aby si si zapamätal.",
+                foundAnnouncement:
+                  "Našiel si číslovku. Zapísané do zápisníka kódov.",
                 before:
                   "„Hovorí sa, že mesto si pamätá všetko. Je to pravda. Tieto múry videli obliehanie aj mier, korunovácie aj požiare. Keď do radničnej veže narazila delová guľa, mesto ju nevyhodilo – nechalo ju v múre ako svedka. Pátrač tam vtedy stál so mnou a povedal: ‚Zapamätaj si",
-                highlight: "štyri",
+                answerWord:"štyri",
                 after:
                   "veci, ktoré toto mesto nikdy nezabudne.‘ Viac nepovedal. A ja som odvtedy čakal, kým sa objaví niekto, kto bude pokračovať v jeho ceste.“",
               },
