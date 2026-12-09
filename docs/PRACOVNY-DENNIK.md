@@ -7367,3 +7367,15 @@ po obnovení samostatne: c1, d2, e5, e5:reduced : TEST: všetko OK
   - Nápoveda „Ťukni a obráť mapu“ najprv zakrývala popis „kostol“; posunutá vyššie.
   - **Pripomenutie z minulého kroku (krok B):** súbor `SecretInkGame.tsx` som raz upravil cez PowerShell, čo pravidlo zakazuje (súbory so slovenským textom iba nástrojmi Write a Edit). Diakritika ostala v poriadku. V tomto kroku som všetky súbory upravoval iba nástrojmi Write a Edit.
 - Krokov od poslednej celej série: 3 z 3. Pred ďalším krokom alebo pred testermi treba spustiť celú sériu (62 behov), keď to Miloš povolí.
+- **Chyba pri commite tohto kroku:** súbor so správou commitu som pred prepísaním neprečítal, preto zápis zlyhal a commit dostal správu z kroku B. Commit ešte nebol odoslaný; opravil som iba jeho správu (`git commit --amend`, obsah tých istých 9 súborov bez zmeny), výsledok je ea3c9a3.
+- **PowerShell prípad (krok B):** súbor `SecretInkGame.tsx` so slovenskými komentármi som raz upravil cez PowerShell, čo pravidlo zakazuje. Diakritika ostala v poriadku. Odvtedy upravujem súbory iba nástrojmi Write a Edit.
+
+## 9. 12. 2026 – Celá séria testov v prehliadači (3 z 3)
+
+**Na pokyn používateľa.** Server pre mobil som pred štartom zastavil, počas behu sa v kóde ani v dátach nič nemenilo.
+
+- **62 z 62 behov OK, 0 neprešlo**, vrátane O19 a O20 v oboch režimoch.
+- Celkový čas: 75 min.
+- N1 prešiel na prvý raz v oboch režimoch, opakovanie nebolo treba.
+- Pamäť servera najviac 101 MB, 1 proces; profily prehliadača upratané.
+- Krokov od poslednej celej série: 0 z 3.
