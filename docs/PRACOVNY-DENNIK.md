@@ -7379,3 +7379,40 @@ po obnovení samostatne: c1, d2, e5, e5:reduced : TEST: všetko OK
 - N1 prešiel na prvý raz v oboch režimoch, opakovanie nebolo treba.
 - Pamäť servera najviac 101 MB, 1 proces; profily prehliadača upratané.
 - Krokov od poslednej celej série: 0 z 3.
+
+## 17. 12. 2026 – Krok 1a (plán kapitoly II): obnova testov do `tests/` (dokončené 18. 12. 2026)
+
+**Pre hráča sa nič nemení.** Kód hry, texty ani dáta sa nemenili. Na mobile netreba nič testovať.
+
+**Prečo:** pomocné testy boli v dočasnom priečinku (Temp), ktorý sa vymazal (2. 12. čiastočne, 17. 12. takmer celý). Testy som obnovil zo záznamov rozhovorov a presunul do projektu, do priečinka `tests/` (popis v `tests/README.md`).
+- **Poučenie:** pomocné testy, spúšťače a nástroje na testy sa **nesmú držať v dočasnom priečinku**. Patria do `tests/` v projekte. Pracovné súbory testov (kópia projektu, uložené hry, snímky) sú v `%LOCALAPPDATA%\mysterium-tests` a dajú sa kedykoľvek vytvoriť znova.
+
+**Čo je hotové:**
+- `tests/` sa nedostane do hry: `tsconfig.json` ho vynecháva (`exclude`) a `eslint.config.mjs` ho ignoruje (komentár v súbore).
+- **Bez tajných hodnôt:** testy berú kódy zámkov, číslice predmetov a odpovede úloh z dát hry (`tests/node/test-values.mjs`, `tests/tools/fixtures.mjs`). Že sa v dátach nezmenili, strážia odtlačky (zakódované otisky, z ktorých sa hodnoty nedajú prečítať): číslice predmetov, prijímané odpovede úloh, tretie nápovedy. Tri automatické kontroly: 0 nálezov. Prvá kontrola však nezachytila jednotlivé číslice predmetov v 4 testoch (Node B1b3b/key7, N1, O2 a prehliadač N1); našiel som ich ručne a nahradil.
+- **Riešenia mini hier** (dátum v scéne 9: N1, O11; závažia: O18) ostávajú v testoch na rozhodnutie Miloša; zapísané do čistenia pred zverejnením repozitára v `docs/KONTROLA-PRED-VYDANIM.md` (spolu s KARTY-USLOH.md, starými riadkami denníka a históriou Gitu).
+- **Zastarané testy:** obnovené testy nepoznali neskoršie zmeny hry. Prvá celá séria: **40 z 62 OK**. Opravy podľa denníka a dnešného kódu (testy, nie hra): „Kapitoly“ namiesto „Nová hra“ (F3, G1, D2), odkaz „Mám kód časti“ (K2), video Strážcu nahrádza písaný rozhovor, test ho zablokuje (C6, D2, D4, D5), texty („Na tabuli…“ O16), tlačidlo nad 3D truhlicou, 1 vibrácia pri vypnutých animáciách a štítok zámku po otočení (O5), skutočné ťahanie myšou (O4), textúra papiera v útržku (O3), uložená hra s vyriešenou scénou 9 (L1), dva obrázky schránky pri vypnutých animáciách (N1), pokoj plátna 600 ms (B4c3). Po opravách všetkých 22 behov OK.
+- **Prísnosť kontrol:** porovnal som každý test s obnoveným záznamom. Strážny test O19 je bez zmeny. Vrátil som 3 kontroly, ktoré pri obnove vypadli (Node L1: záložná otázka, nápoveda 1, nápoveda 2), a v O3 som vrátil pôvodnú prísnosť (iba veľký obrázok, rub bez orezania; meranie veľkosti pozri pokračovanie 18. 12.).
+- **Prečo sú dve kontroly voľnejšie (doplnené 18. 12. na pokyn Miloša):**
+  - **O5 (zámok truhlice, vypnuté animácie):** čaká aspoň 1 vibráciu namiesto 4. Hra pri vypnutých animáciách kolieska neotáča, preto nevibrujú 3 cvaky koliesok, iba cvak zámku (`FinaleChestScreen.tsx`). Pri zapnutých animáciách ostáva kontrola na 4 vibráciách, bez zmeny.
+  - **B4c3 (3D truhlica, plátno v pokoji):** test čaká na pokoj najviac 8 s namiesto 6 s, lebo testovací prehliadač kreslí bez grafickej karty a snímky idú pomaly; otvorenie preto trvá v teste dlhšie než v mobile. Za pokoj sa teraz počíta 600 ms bez kreslenia namiesto 250 ms, čo je naopak prísnejšie. Záverečné kontroly „plátno prestane kresliť“ a „po F5 bez opakovanej animácie“ sú bez zmeny.
+- **Node: 46 zo 46 OK** (po všetkých úpravách). **Typecheck OK.** Lint celého projektu bez zmeny (staré známe chyby v iných súboroch).
+- **Spôsob úprav:** testy som upravoval aj skriptami cez node a sed (nie PowerShell); kontrola kódovania bez chýb. Slovenské dokumenty iba nástrojmi Write a Edit.
+
+**Pokračovanie 18. 12. 2026:**
+- **Celá séria v prehliadači: 60 z 62 behov OK (75 min).** Chyba v O3, oba režimy: kontrola „útržok je zväčšený (aspoň 240 px)“ namerala 224 px.
+- **Príčina:** obnovený záznam O3 bol starší než posledná verzia testu. Hra od úpravy prehliadania útržku ukazuje úzky útržok najviac na 60 % výšky obrazovky, a test vtedy dostal novšiu kontrolu. Vrátil som ju zo záznamu rozhovoru: dlhšia strana aspoň 240 px **a** výška najviac 60 % obrazovky, plus kontrola „tlačidlá sú na obrazovke bez posúvania“. Je teda prísnejšia než včerajšia (jedna kontrola navyše). Hra sa nemenila.
+- **O3 znova, oba režimy: OK.** Spolu teda 62 z 62 behov OK.
+- **Node: 46 zo 46 OK**, rovnaký počet ako v denníku.
+- **`npm run build` prešiel** (hotová verzia hry sa zostavila bez chyby). V zostavení nie je nič z `tests/`: hľadanie názvov testovacích súborov a pomocných funkcií v hotovej verzii našlo 0 súborov. Dva nálezy boli iba vo vyrovnávacej pamäti vývojového servera (`.next/dev`), ktorá do hotovej verzie nepatrí.
+- **Upozornenie:** prípad O3 ukazuje, že obnovený záznam môže byť pri niektorom teste starší než jeho posledná verzia. Všetky ostatné testy však v sérii prešli proti dnešnej hre.
+
+**Miloš potvrdil zoznam zmenených kontrol** a commit 5 vecí (`tests/`, `eslint.config.mjs`, `tsconfig.json`, `docs/KONTROLA-PRED-VYDANIM.md`, denník), bez push.
+
+**Čo ostáva:**
+- neskôr, v pokojnej chvíli (nie 18. 12.): prejsť denník a pri testoch, ktoré sa po 20. 11. sprísnili alebo opravili, overiť, že obnovená verzia obsahuje popísané kontroly (prípad O3); výsledok stručne zapísať,
+- kroky 1b a 1c iba na výslovný pokyn.
+
+**Server:** zastavený, žiadne procesy nebežia.
+
+- Krokov od poslednej celej série: 0 z 3 (celá séria prebehla dnes; kód hry sa nemenil).

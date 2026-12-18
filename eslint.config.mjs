@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Testovacie skripty (spúšťajú sa samostatne cez tests\*.ps1, nie sú súčasťou hry):
+    "tests/**",
   ]),
 ]);
 
