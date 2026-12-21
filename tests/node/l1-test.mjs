@@ -24,6 +24,13 @@ for (const [k, a] of [A9[0].toUpperCase(), `${first}  ${second}`, first + second
 for (const a of ["Zrkadlová sieň", "zrkadlova sala", "Hall of Mirrors", W + " v", "bratislava", ""])
   check(`scéna 9 neprijme: „${a.startsWith(W) ? "(slovo) v" : a}“`, !ok(a));
 
+// Slavkov: špeciálna hláška (posledná verzia z 19. 11. 2026, obnovené 21. 12.; slová odpovede z dát)
+const SLAVKOV = `Slavkov bol bitka pred ${W}om. Hľadaj, v ktorom meste sa ${W} uzavrel.`;
+const miss = (s9.puzzle.nearMisses ?? []).find(m => m.message === SLAVKOV);
+check("špeciálna hláška pre Slavkov v dátach (3 zápisy ju spustia, správna odpoveď nie)", !!miss && [`Slavkovský ${W}`, `slavkovsky ${V.plain(W)}`, `SLAVKOVSKÝ ${W.toUpperCase()}.`].every(a => isCorrect(a, miss.answers)) && !isCorrect(A9[0], miss.answers));
+check("Slavkov nie je správna odpoveď", !ok(`Slavkovský ${W}`) && !ok(`Slavkovsky ${V.plain(W)}`));
+check("odpoveď bez diakritiky malými písmenami je v zozname prijatých odpovedí", A9.includes(V.plain(A9[0]).toLowerCase()));
+
 // 2) texty scény 9
 check("nadpis scény 9", s9.title === `9. ${Wu}, ktorý zmenil Európu`);
 // Od 21. 11. 2026 bez dňa a mesiaca (riešenie mini hry), nápovedy 3 (kontroluje aj O11).
@@ -60,5 +67,16 @@ for (const scene of scenes) {
 // 5) obrazovka úlohy používa spoločnú funkciu
 const screen = read("components/screens/PuzzleScreen.tsx");
 check("obrazovka úlohy porovnáva cez isPuzzleAnswerCorrect", screen.includes("isPuzzleAnswerCorrect") && !/function normalizeAnswer/.test(screen));
+check("obrazovka úlohy ukáže hlášku z nearMisses", screen.includes("nearMisses") && screen.includes("nearMiss?.message"));
+
+// L1b: príbeh miesta – údaj z pamätnej tabule (posledná verzia z 19. 11. 2026, obnovené 21. 12.)
+{
+  const T = "Pamätná tabuľa na paláci uvádza, že mierovú listinu podpísali za francúzskeho cisára Talleyrand a za rakúskeho cisára Lichtenstein.";
+  const f = s9.history.fullText;
+  const i = f.indexOf(T), j = f.indexOf("Dokument podpísali zástupcovia");
+  check("L1b: príbeh miesta – veta o Talleyrandovi a Lichtensteinovi hneď po vete o podpise", i > j && j >= 0 && f.indexOf(".", j) + 2 === i, f.slice(j, j + 260));
+  const row = read("docs/SUPIS-HLASOV.md").split(/\r?\n/).find(l => l.startsWith("| 60 |")) ?? "";
+  check("L1b: súpis hlasov (riadok 60) zodpovedá textu v hre", row.includes(T) && row.includes(`| ${f.length} |`) && row.includes(`| ${f.split(" ").filter(Boolean).length} |`));
+}
 
 console.log(failed ? `TEST: ${failed} chýb` : "TEST: všetko OK");

@@ -39,3 +39,12 @@ export const upperFirst = (text) => text.charAt(0).toUpperCase() + text.slice(1)
 
 /** Prijímaná odpoveď na názov ďalšieho miesta vo finále. */
 export const finaleAnswer = (index = 0) => fixtures.finaleAnswers[index];
+
+/** Nápovedy úlohy scény s daným poradím (0 = scéna 1); tretia obsahuje odpoveď. */
+export const hintsAt = (index) => fixtures.hints[fixtures.sceneIds[index]];
+
+/** Špeciálne hlášky pre takmer správne odpovede ({ answers, message }) scény s daným poradím. */
+export const nearMissesAt = (index) => fixtures.nearMisses[fixtures.sceneIds[index]];
+
+/** Riešenie číselníkov dátumu predmetu: [deň, mesiac, rok]. */
+export const dateDialsOf = (itemId) => fixtures.dateDials[itemId];

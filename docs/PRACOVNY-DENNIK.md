@@ -7416,3 +7416,37 @@ po obnovení samostatne: c1, d2, e5, e5:reduced : TEST: všetko OK
 **Server:** zastavený, žiadne procesy nebežia.
 
 - Krokov od poslednej celej série: 0 z 3 (celá séria prebehla dnes; kód hry sa nemenil).
+
+## 21. 12. 2026 – Kontrola obnovených testov proti ich poslednej verzii
+
+**Pre hráča sa nič nemení.** Menili sa iba testy, kód hry ani dáta nie. Na mobile netreba nič testovať.
+
+**Prečo:** prípad O3 (18. 12.) ukázal, že obnovená verzia testu môže byť staršia než posledná. Na pokyn Miloša som overil všetky testy, nielen tie po 20. 11.
+
+**Ako:** pomocný skript (iba v dočasnom priečinku, nie v projekte) prešiel celý záznam rozhovorov od 22. 10. Vybral každú kontrolu, ktorá sa kedy do testu zapísala: celé súbory, úpravy, skripty a opravné súbory. Potom ju porovnal s dnešnými testami. Každý rozdiel som prezrel ručne.
+
+**Overené bez rozdielu** (kontrola je v teste, iba premenovaná bez tajnej hodnoty alebo s novou hodnotou z hry pri rovnakej prísnosti): B3a, B4a, B4b, B6, C5, F3, G1, H1, key7, N1 (Node aj prehliadač), O1 (Node aj prehliadač), O2, O4, O5, O6, O8, O9, O11, O14, O18, O3 (Node), test textov a ostatné testy série.
+- Celé testy, ktoré dnes v `tests/` nie sú (napr. B2, B5, B6, B7, C2, D3b, E4 v prehliadači), neboli v žiadnej celej sérii v denníku. Boli to jednorazové testy jednotlivých krokov. D3b a E4 boli podľa denníka vyradené zámerne. Počet behov série sedí (62).
+
+**Nájdené rozdiely: posledná verzia bola prísnejšia, vrátené:**
+- **O3 v prehliadači** (verzie z 20. 11. a 23. 11., zmeny boli cez opravný súbor, preto ich obnova minula): malý útržok v Inventári z malej verzie obrázka; rub útržku ako zrkadlový roztrhnutý kus; rub zo 4 útržkov s rôznym odtieňom a roztrhnutými okrajmi; „Miesto: …“ celé v jednom útržku bez švu (aj pri šírke 320 a 360 px, písmo aspoň 12 px); celá poznámka na rube; rub každého zo 4 útržkov v Inventári ukazuje svoj kúsok poznámky. Kontrol: 31 → 45.
+- **L1 v prehliadači** (verzie z 19. 11. a 21. 11.): tlačidlá nápovied s cenou (−5, −5, −10 bodov), tretie tlačidlo „Ukázať odpoveď“, tri nápovedy a tretia = odpoveď z dát, na obrazovke úlohy nie je deň ani mesiac, špeciálna hláška pre Slavkov (2 zápisy), príbeh miesta s Talleyrandom a Lichtensteinom. Kontrol: 9 → 23.
+- **L1 v Node** (19. 11.): špeciálna hláška pre Slavkov v dátach, Slavkov nie je správna odpoveď, zápis bez diakritiky v zozname odpovedí, obrazovka úlohy ukáže hlášku z `nearMisses`, dve kontroly L1b (príbeh miesta, súpis hlasov riadok 60).
+- **B4c2 a B4c3 v Node** (20. 11.): odomknutý zámok v 3D bez koliesok, presne „iba počas 1,1 s otvárania“ (`|| isAnimating`); obnovená verzia overovala iba začiatok podmienky.
+- **E2 a E3 v Node** (27. 10., krok G1; staršie než 20. 11., našli sa pri kontrole všetkých testov): spoločný prehrávač s tlačidlom na konci, video A končí „Spustiť kapitolu“, video B na celú obrazovku pred lištou hry, titulky kreslí hra a chyba súboru vedie na náhradu, video B bez tlačidla na konci. Doterajšie kontroly ostali.
+- Všetky vrátené kontroly berú odpovede, názov miesta a dátum scény 9 z dát hry (`tests/tools/gen-fixtures.mjs` a `fixtures.mjs` majú navyše nápovedy, hlášky `nearMisses` a riešenie číselníkov dátumu). V testoch nie sú vypísané.
+
+**Kontrola tajných hodnôt (všetky testy, porovnanie so skutočnými hodnotami z dát):**
+- Dva staré nálezy z kroku 1a opravené: krátke slovo odpovede scény 9 v diagnostike L1 a skratka názvu ďalšieho miesta v O9 (prehliadač). Prvá kontrola v kroku 1a krátke hodnoty nezachytila.
+- Ostatné nálezy sú náhodné zhody (bežné čísla ako veľkosť v px, slová v inom význame ako „znak hry“), alebo riešenia mini hier v N1, O11 a O18, ktoré podľa rozhodnutia Miloša ostávajú do čistenia pred zverejnením repozitára.
+
+**Testy:**
+- Node: **46 zo 46 OK.**
+- V prehliadači, cielene: O3, L1 a O9 v oboch režimoch, **6 zo 6 OK**. O3 a L1 som spustil aj s celým výpisom: nové kontroly naozaj bežia (O3 45 kontrol, L1 23), všetky OK.
+- Celá séria sa nespúšťala. Menilo sa 8 testov, z toho v prehliadači iba 3, a tie bežali cielene.
+
+**Zmenené súbory:** `tests/browser/o3-browser.mjs`, `tests/browser/l1-browser.mjs`, `tests/browser/o9-browser.mjs`, `tests/node/l1-test.mjs`, `tests/node/b4c2-test.mjs`, `tests/node/b4c3-test.mjs`, `tests/node/e2-test.mjs`, `tests/node/e3-test.mjs`, `tests/tools/gen-fixtures.mjs`, `tests/tools/fixtures.mjs`, denník.
+
+**Server:** zastavený, žiadne procesy nebežia.
+
+- Krokov od poslednej celej série: 0 z 3 (menili sa iba testy, kód hry nie).

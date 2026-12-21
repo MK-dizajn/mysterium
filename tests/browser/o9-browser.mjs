@@ -21,7 +21,7 @@ const check = (n, ok, d = "") => { console.log(`${ok ? "OK  " : "FAIL"} ${n}${d 
 const reduced = variant === "reduced";
 
 const POINTS = ["48.145136,17.106789", "48.145179,17.106679", "48.141446,17.105571", "48.1423873,17.1063151", "48.1448137,17.1078713", "48.1438731,17.1086841", "48.143377,17.108169", "48.1439145,17.1096556", "48.1439145,17.1096556"];
-const SND = "48.142235,17.109815";
+const NEXT_PLACE_POINT = "48.142235,17.109815";
 const url = p => `https://www.google.com/maps?q=${p}`;
 const SHAPE = /^https:\/\/www\.google\.com\/maps\?q=-?\d{1,2}\.\d+,-?\d{1,3}\.\d+$/;
 
@@ -83,12 +83,12 @@ for (const [index, act, point] of introCases) {
   if (index === 0) await shot("3-uvod");
 }
 
-// 5) finále: karta „Ďalšie miesto“ – SND pri hlavnom vstupe
+// 5) finále: karta „Ďalšie miesto“ – ďalšie miesto pri hlavnom vstupe
 const finaleFlags = { "finale-started": true, "finale-key-inserted": true, "finale-photo-assembled": true, "finale-photo-seen": true, "finale-chest-opened": true, "finale-place-solved": true };
 await load({ ...base, screen: "finish", flags: { ...base.flags, ...finaleFlags } });
 check("záver: tlačidlo „Zobraziť ďalšie miesto“", await clickText("Zobraziť ďalšie miesto")); await sleep(600);
 links = await mapLinks();
-check("finále: „Otvoriť v mapách“ na SND (hlavný vstup)", okLink(links, url(SND)), JSON.stringify(links));
+check("finále: „Otvoriť v mapách“ na ďalšie miesto (hlavný vstup)", okLink(links, url(NEXT_PLACE_POINT)), JSON.stringify(links));
 await shot("4-finale");
 
 check("žiadna chyba v prehliadači", errors.length === 0, errors.join(" | "));

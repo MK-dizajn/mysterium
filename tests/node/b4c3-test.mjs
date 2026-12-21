@@ -50,7 +50,7 @@ check("3D kľúč: hlava, driek, tri zuby, bez sťahovania", key.length > 0 && (
 const frag = read("./components/finale/chest3d/PhotoFragment3D.tsx");
 check("3D útržok: obrázok z dát, nič zvonku", frag.length > 0 && frag.includes("imageSrc") && !/https?:/.test(frag));
 const model = read("./components/finale/chest3d/ChestModel3D.tsx");
-check("odomknutý zámok v 3D bez koliesok", /const showDials = state !== "open"/.test(model) && /\{showDials && \(\s*<LockDials3D/.test(model));
+check("odomknutý zámok v 3D bez koliesok (od T2 iba počas 1,1 s otvárania)", /const showDials = state !== "open" \|\| isAnimating;/.test(model) && /\{showDials && \(\s*<LockDials3D/.test(model));
 check("model: kľúč, veko so svetlom, útržok", model.includes("ChestKey3D") && model.includes("PhotoFragment3D") && !model.includes("function InsertedKey"));
 const view = read("./components/finale/chest3d/Chest3DView.tsx");
 check("3D: tlačidlo „Vložiť Zlatý kľúč“ nad scénou, priebeh a preskočenie ťuknutím", view.includes("insertKeyLabel") && view.includes("startOpening") && view.includes("finishOpening") && view.includes("onOpenSettled"));

@@ -53,6 +53,10 @@ check("po videu: papier hneď, bez odovzdania textom", /isGuardianVideoSeen \? u
 check("obrazovka odovzdania: iba text, bez videa", !handover.includes("StoryVideo") && handover.includes("viewNoteLabel"));
 check("spoločná obrazovka videa pre úvod aj Strážcu", read("app/page.tsx").includes("<StoryVideoScreen") && !existsSync(ROOT + "components/screens/IntroVideoScreen.tsx"));
 check("prehrávač: titulky, náhrada pri nedostupnom videu (onUnavailable)", (() => { const v = read("components/ui/StoryVideo.tsx"); return /kind="captions"/.test(v) && /onUnavailable/.test(v); })());
+// posledná verzia z 27. 10. 2026 (od G1, obnovené 21. 12.)
+check("poradie: video B pred „Brána mlčí“ (na celú obrazovku, bez lišty hry), bez súboru rozhovor", flow.indexOf("<StoryVideoScreen") > 0 && flow.indexOf("<StoryVideoScreen") < flow.indexOf("<GameLayout") && flow.includes("setIsGuardianVideoUnavailable(true)"));
+check("prehrávač (od G1): titulky kreslí hra, chyba súboru vedie na náhradu", (() => { const v = read("components/ui/StoryVideo.tsx"); return /kind="captions"/.test(v) && /track\.mode = "hidden"/.test(v) && /onError=\{onUnavailable\}/.test(v); })());
+check("video B: bez tlačidla na konci (hneď zápis)", !G?.endLabel);
 
 // 5) dokumenty
 const media = read("docs/MEDIA-LICENCIE.md"), release = read("docs/KONTROLA-PRED-VYDANIM.md");

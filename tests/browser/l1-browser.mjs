@@ -51,10 +51,31 @@ check("pole na odpoveď: „Zapíš, aký … sa v tomto paláci podpísal.“",
 check("na obrazovke nie je Zrkadlová sieň (okrem nahratého hlasu)", !/zrkadlov/i.test(t));
 await shot("1-uloha");
 // nápovedy
-await evaluate(`[...document.querySelectorAll('button')].find(b => b.textContent.trim().startsWith('Prečítať ďalšiu poznámku'))?.click(); true`); await sleep(600); // tlačidlo má v texte aj cenu (−… bodov)
+// posledná verzia z 21. 11. 2026 (obnovená 21. 12.): tlačidlá s cenou, tri nápovedy, bez dňa a mesiaca
+await click("Prečítať ďalšiu poznámku (−5 bodov)", 600);
 const hintsVisible = await bodyText();
-// od 21. 11. 2026 nové znenie nápovedy 1 (kontroluje aj Node O11)
-check("nápoveda 1 (bez roku)", hintsVisible.includes("Nájdi na vonkajšej stene paláca pamätnú tabuľu. Spomína Talleyranda a Lichtensteina, ktorí listinu podpísali."), `Nájdi: ${hintsVisible.indexOf("Nájdi")}; ` + hintsVisible.slice(Math.max(0, hintsVisible.indexOf("Nájdi")), Math.max(0, hintsVisible.indexOf("Nájdi")) + 160));
+check("nápoveda 1 (tabuľa, Talleyrand a Lichtenstein)", hintsVisible.includes("Nájdi na vonkajšej stene paláca pamätnú tabuľu. Spomína Talleyranda a Lichtensteina, ktorí listinu podpísali."), `Nájdi: ${hintsVisible.indexOf("Nájdi")}; ` + hintsVisible.slice(Math.max(0, hintsVisible.indexOf("Nájdi")), Math.max(0, hintsVisible.indexOf("Nájdi")) + 160));
+await click("Prečítať ďalšiu poznámku (−5 bodov)", 600);
+check("tretie tlačidlo: „Ukázať odpoveď (−10 bodov)“", await click("Ukázať odpoveď (−10 bodov)", 600));
+const allHints = await bodyText();
+const H9 = FX.hintsAt(8);
+check("tri nápovedy, tretia = odpoveď z dát („Správna odpoveď je …“)", H9.length === 3 && H9[2] === `Správna odpoveď je ${FX.upperFirst(A9[0])}.` && allHints.includes(`Poznámka 3: ${H9[2]}`));
+// deň a mesiac sú riešením mini hry (z dát, nie vypísané v teste)
+const [DAY9, MONTH9] = Object.values(FX.fixtures.dateDials)[0] ?? [];
+const MONTH_NAMES = ["januá", "februá", "marec", "apríl", "máj", "jún", "júl", "august", "septem", "októb", "novem", "decem"];
+const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
+const monthName = MONTH_NAMES[ROMAN.indexOf(MONTH9)];
+check("na obrazovke úlohy nie je deň ani mesiac (deň s bodkou, rímsky mesiac, názov mesiaca)", !!DAY9 && !!monthName && !new RegExp(`\\b${DAY9}\\.|\\b${MONTH9}\\b|${monthName}`, "i").test(allHints));
+// Slavkov: špeciálna hláška z dát (posledná verzia z 19. 11. 2026)
+const NEAR9 = FX.nearMissesAt(8);
+check("scéna 9 má jednu špeciálnu hlášku pre takmer správnu odpoveď", NEAR9.length === 1 && NEAR9[0].message.startsWith("Slavkov bol bitka pred "));
+const nearAns = NEAR9[0].answers[0];
+for (const near of [nearAns, nearAns.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(" ", "  ") + "."]) {
+  await answer(near);
+  const tt = await bodyText();
+  check(`takmer správna odpoveď č. ${near === nearAns ? 1 : 2}: špeciálna hláška, úloha nevyriešená`, tt.includes(NEAR9[0].message) && !tt.includes("Táto odpoveď zatiaľ nesedí") && !(await saved()).flags?.[F9]);
+}
+await shot("2-slavkov");
 // zlé odpovede
 for (const wrong of ["Zrkadlová sieň", "Hall of mirrors"]) {
   await answer(wrong);
@@ -67,8 +88,11 @@ for (const good of goods) {
   await answer(good);
   check(`zápis č. ${goods.indexOf(good) + 1}: „Odpoveď potvrdená“`, (await bodyText()).includes("Odpoveď potvrdená"));
   await sleep(1500);
-  check(`zápis č. ${goods.indexOf(good) + 1}: úloha vyriešená, ďalej príbeh miesta`, (await saved()).flags?.[F9] === true && (await saved()).screen === "history", `obrazovka ${(await saved()).screen}, vyriešené ${(await saved()).flags?.[F9]}, príznaky ${Object.keys((await saved()).flags ?? {}).filter(k => /mier|solved-/.test(k)).join(",")}, pečať ${(await saved()).inventory?.some(i => i.id === "evidence-peace-seal")}`);
+  check(`zápis č. ${goods.indexOf(good) + 1}: úloha vyriešená, ďalej príbeh miesta`, (await saved()).flags?.[F9] === true && (await saved()).screen === "history", `obrazovka ${(await saved()).screen}, vyriešené ${(await saved()).flags?.[F9]}, príznaky ${Object.keys((await saved()).flags ?? {}).filter(k => k.includes(W9) || k.includes("solved-")).join(",")}, pečať ${(await saved()).inventory?.some(i => i.id === "evidence-peace-seal")}`);
 }
+// L1b (posledná verzia z 19. 11. 2026): príbeh miesta s údajom z tabule (obrazovka po vyriešení)
+check("príbeh miesta: Talleyrand a Lichtenstein", (await evaluate(`document.body.textContent.replace(/\\s+/g, " ")`)).includes("mierovú listinu podpísali za francúzskeho cisára Talleyrand a za rakúskeho cisára Lichtenstein"));
+await shot("3-pribeh");
 check("bez posúvania do strany", await evaluate(`document.documentElement.scrollWidth <= 360`));
 check("bez chýb v prehliadači", errors.length === 0, errors.join(" | ").slice(0, 300));
 console.log(failed ? `TEST: ${failed} chýb` : "TEST: všetko OK");

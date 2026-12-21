@@ -41,6 +41,9 @@ const page = read("app/page.tsx"), screen = read("components/screens/StoryVideoS
 check("hra: video A iba bez príznaku, inak „Vydaj sa…“", page.includes("StoryVideoScreen") && /!gameState\.flags\[introVideo\.seenFlagId\]/.test(page));
 check("hra: bez súboru sa príznak neukladá, ukáže sa náhradný text", page.includes("setIsIntroVideoUnavailable(true)") && page.includes("showFallbackText={isIntroVideoUnavailable}"));
 check("obrazovka videa: StoryVideo, koniec aj „Preskočiť“ vedú ďalej", screen.includes("<StoryVideo") && screen.includes("onDone={onDone}") && /skipLabel/.test(screen));
+// posledná verzia z 27. 10. 2026 (od G1, obnovené 21. 12.): spoločný prehrávač a tlačidlo na konci videa A
+check("obrazovka videa: spoločný prehrávač StoryVideo", screen.includes("<StoryVideo") && screen.includes("endLabel={video.endLabel}"));
+check("video A: po konci „Spustiť kapitolu“ (od G1)", V?.endLabel === "Spustiť kapitolu");
 check("obrazovka videa: video na celú obrazovku, „Preskočiť“ vidno", /skipLabel/.test(screen) && /fixed inset-0|h-\[100dvh\]|100dvh/.test(screen));
 
 console.log(failed ? `TEST: ${failed} chýb` : "TEST: všetko OK");

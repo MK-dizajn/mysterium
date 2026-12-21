@@ -36,6 +36,15 @@ writeFileSync(
     sceneIds: chapter.scenes.map((scene) => scene.id),
     itemDigits: Object.fromEntries(items.map((item) => [item.id, item.secretCode])),
     finaleAnswers: chapter.finale?.nextPlace?.acceptedAnswers ?? [],
+    // nápovedy úloh (tretia obsahuje odpoveď) a špeciálne hlášky pre takmer správne odpovede
+    hints: Object.fromEntries(chapter.scenes.map((scene) => [scene.id, scene.puzzle.hints ?? []])),
+    nearMisses: Object.fromEntries(chapter.scenes.map((scene) => [scene.id, scene.puzzle.nearMisses ?? []])),
+    // riešenia číselníkov dátumu (mini hra predmetu), podľa id predmetu
+    dateDials: Object.fromEntries(
+      items
+        .filter((item) => item.minigame?.type === "dateDials")
+        .map((item) => [item.id, item.minigame.dials.map((dial) => dial.answer)])
+    ),
   })
 );
 console.log(`fixtures: ${Object.keys(lockCodes).length} zámky, ${Object.keys(answers).length} úloh`);

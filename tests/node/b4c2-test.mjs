@@ -61,7 +61,7 @@ check("3D: priblíženie cez chestZoom", view.includes("chestZoom") && view.incl
 const dials = read("./components/finale/chest3d/LockDials3D.tsx");
 check("3D kolieska (LockDials3D) bez sťahovania písma", dials.length > 0 && !/troika|<Text|fontUrl|\.woff/.test(dials));
 // od B4c-3: odomknutý zámok v 3D kolieska neukazuje (iba zelený zámok s vysunutým oblúkom)
-check("odomknutý zámok v 3D bez koliesok", (src => /const showDials = state !== "open"/.test(src) && /\{showDials && \(\s*<LockDials3D/.test(src))(read("./components/finale/chest3d/ChestModel3D.tsx")));
+check("odomknutý zámok v 3D bez koliesok (od T2 iba počas 1,1 s otvárania)", (src => /const showDials = state !== "open" \|\| isAnimating;/.test(src) && /\{showDials && \(\s*<LockDials3D/.test(src))(read("./components/finale/chest3d/ChestModel3D.tsx")));
 const code = [screen, view, dials, read("./components/finale/chest3d/ChestModel3D.tsx"), read("./components/finale/chest3d/chestZoom.ts")].join("\n");
 check("kódy zámkov (z dát) nie sú v komponentoch", !V.anyCodeRegex().test(code));
 console.log(failed ? `TEST: ${failed} chýb` : "TEST: všetko OK");
