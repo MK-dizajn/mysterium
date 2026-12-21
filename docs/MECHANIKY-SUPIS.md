@@ -201,7 +201,12 @@ Stav k 20. 11. 2026. Dokument opisuje, čo hra **robí dnes**. Návrh zmien je v
 
 ### Uloženie
 
-- Kľúč `mysterium-progress-v2` v prehliadači.
+- Kľúč `mysterium-progress-v2` v prehliadači (kapitola I).
+- **Uloženie po kapitolách (krok 1b, 21. 12. 2026):** každá kapitola má vlastné uloženie. Kapitola I ostáva pod `mysterium-progress-v2`, ďalšie kapitoly pod `mysterium-progress-v2:<id kapitoly>` (rovnaký tvar). Začatie inej kapitoly neprepíše kapitolu I.
+- **Posledná hraná kapitola:** `mysterium-active-chapter-v1` (`{ version: 1, chapterId }`), podľa nej „Pokračovať“ na úvodnej obrazovke. Ak chýba, je poškodený alebo ukazuje na kapitolu, ktorá v hre nie je, platí kapitola I.
+- **Prepnutie na inú kapitolu:** 1. zápis jej uloženia, 2. overenie spätným prečítaním, 3. až potom prepnutie ukazovateľa. Uloženie inej kapitoly sa pri tom nezapisuje. Zavretie karty medzi krokmi nechá hráča v pôvodnej kapitole. Ak sa novú kapitolu nepodarí uložiť (plné úložisko), nespustí sa a menu ukáže upozornenie.
+- **Záloha:** pri prvom spustení s uložením po kapitolách sa uloženie kapitoly I raz skopíruje pod `mysterium-progress-v2-backup-before-chapters`. Záloha sa overí a už sa neprepíše.
+- Menu kapitol berie stav, akt a body každej kapitoly z jej uloženia. „Začať odznova“ zmaže iba svoju kapitolu.
 - Ukladá sa: obrazovka, scéna, akt, body, predmety, artefakty, úlohy, príznaky, prečítané nápovedy, nájdené a odhalené číslice.
 - Stav hľadania v okne „Prezrieť“ (koľko veží je už označených) sa **neukladá**. Po F5 alebo zatvorení okna hráč začína odznova.
 - Pred prvým testerom je plánovaný prechod na v3 (`docs/KONTROLA-PRED-VYDANIM.md`).

@@ -11,16 +11,18 @@ type ChapterState = "locked" | "unlocked" | "inProgress" | "finished" | "comingS
 type ChapterMenuScreenProps = {
   catalog: ChapterCatalogEntry[];
   unlockedChapterIds: string[];
-  /** Uložená hra (ak je) a id jej kapitoly. */
-  savedGame: GameState | null;
-  savedChapterId: string | null;
-  /** Názov aktu uloženej hry (napríklad „Akt II – Moc a poznanie“). */
-  savedActTitle?: string;
+  /**
+   * Uložené hry po kapitolách (id kapitoly → uložená hra a názov jej aktu,
+   * napríklad „Akt II – Moc a poznanie“). Každá kapitola má vlastné uloženie.
+   */
+  savedChapters: Record<string, { state: GameState; actTitle?: string }>;
+  /** Krátke upozornenie nad zoznamom (napríklad nepodarilo sa uložiť). */
+  notice?: string | null;
   onEnterCode: (chapter: ChapterCatalogEntry) => void;
   /** „Mám kód časti“: kód aktu pri odomknutej kapitole. */
   onEnterPartCode: (chapter: ChapterCatalogEntry) => void;
   onStart: (chapter: ChapterCatalogEntry) => void;
-  onContinue: () => void;
+  onContinue: (chapter: ChapterCatalogEntry) => void;
   onBack: () => void;
 };
 
@@ -42,9 +44,8 @@ const BADGES: Record<ChapterState, { label: string; className: string }> = {
 export function ChapterMenuScreen({
   catalog,
   unlockedChapterIds,
-  savedGame,
-  savedChapterId,
-  savedActTitle,
+  savedChapters,
+  notice,
   onEnterCode,
   onEnterPartCode,
   onStart,
@@ -56,8 +57,9 @@ export function ChapterMenuScreen({
   function getState(chapter: ChapterCatalogEntry): ChapterState {
     if (chapter.status === "comingSoon") return "comingSoon";
     if (!unlockedChapterIds.includes(chapter.id)) return "locked";
-    if (savedGame && savedChapterId === chapter.id) {
-      return savedGame.screen === "finish" ? "finished" : "inProgress";
+    const saved = savedChapters[chapter.id]?.state;
+    if (saved) {
+      return saved.screen === "finish" ? "finished" : "inProgress";
     }
     return "unlocked";
   }
@@ -75,11 +77,22 @@ export function ChapterMenuScreen({
         </p>
         <h1 className="mt-2 text-3xl font-black text-amber-100">Kapitoly</h1>
 
+        {notice && (
+          <p
+            role="alert"
+            className="mt-4 rounded-2xl border border-amber-300/40 bg-amber-400/10 p-3 text-sm font-semibold text-amber-100"
+          >
+            {notice}
+          </p>
+        )}
+
         <ul className="mt-6 space-y-4">
           {catalog.map((chapter) => {
             const state = getState(chapter);
             const badge = BADGES[state];
             const isComingSoon = state === "comingSoon";
+            const savedGame = savedChapters[chapter.id]?.state;
+            const savedActTitle = savedChapters[chapter.id]?.actTitle;
 
             return (
               <li key={chapter.id}>
@@ -163,7 +176,7 @@ export function ChapterMenuScreen({
 
                     {(state === "inProgress" || state === "finished") && (
                       <>
-                        <ActionButton onClick={onContinue} className={STILL_BUTTON}>
+                        <ActionButton onClick={() => onContinue(chapter)} className={STILL_BUTTON}>
                           Pokračovať
                         </ActionButton>
                         <ActionButton

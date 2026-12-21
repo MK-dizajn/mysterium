@@ -80,8 +80,12 @@ export default function Home() {
     hasSavedProgress,
     setHasSavedProgress,
     continueSavedGame,
-    savedGameState,
+    startGame,
+    savedGames,
   } = useGameEngine(mysteriumGame);
+
+  // Novú kapitolu sa nepodarilo uložiť (plné úložisko): krátke upozornenie v menu.
+  const [chapterMenuNotice, setChapterMenuNotice] = useState<string | null>(null);
 
   const [selectedArtifact, setSelectedArtifact] =
     useState<Artifact | null>(null);
@@ -189,18 +193,43 @@ export default function Home() {
     }));
   }
 
-  function startNewGame() {
-    clearGameState();
+  function resetSessionScreens() {
     setSelectedArtifact(null);
     setUnlockedArtifact(null);
     setPreviousScreen("puzzle");
     setArtifactPreviousScreen("artifacts");
-    setHasSavedProgress(false);
+  }
 
-    setGameState({
+  /**
+   * Nová hra kapitoly (bez id kapitola I). Kapitola I sa zmaže a začne ako
+   * doteraz; iná kapitola sa najprv bezpečne uloží (startGame) a uloženie
+   * ostatných kapitol ostane. Vráti false, ak sa kapitolu nepodarilo uložiť.
+   */
+  function startNewGame(chapterId: string = mysteriumGame.chapters[0].id): boolean {
+    const chapterIndex = mysteriumGame.chapters.findIndex(
+      (chapter) => chapter.id === chapterId
+    );
+
+    if (chapterIndex < 0) {
+      return false;
+    }
+
+    if (chapterIndex === 0) {
+      clearGameState();
+    }
+
+    const isStarted = startGame({
       ...createNewGameState(),
+      currentChapterIndex: chapterIndex,
       screen: "intro",
     });
+
+    if (isStarted) {
+      resetSessionScreens();
+      setHasSavedProgress(false);
+    }
+
+    return isStarted;
   }
 
   /** Kód odomkol časť hry: nová uložená hra od odomknutého aktu („Vydaj sa k …“). */
@@ -210,7 +239,7 @@ export default function Home() {
 
     if (!code.target.actId) {
       setMenuView({ view: "landing" });
-      startNewGame();
+      startNewGame(code.target.chapterId);
       return;
     }
 
@@ -220,13 +249,17 @@ export default function Home() {
       return;
     }
 
-    clearGameState();
-    setSelectedArtifact(null);
-    setUnlockedArtifact(null);
-    setPreviousScreen("puzzle");
-    setArtifactPreviousScreen("artifacts");
+    // Kód aktu: nová hra jeho kapitoly (kapitola I sa najprv zmaže ako doteraz).
+    if (unlockedState.currentChapterIndex === 0) {
+      clearGameState();
+    }
+
+    if (!startGame(unlockedState)) {
+      return;
+    }
+
+    resetSessionScreens();
     setMenuView({ view: "landing" });
-    setGameState(unlockedState);
   }
 
   function openInventory() {
@@ -702,7 +735,7 @@ export default function Home() {
               ownedFragmentIds={gameState.inventory.map((item) => item.id)}
               hasSeenPhoto={Boolean(gameState.flags[FINALE_PHOTO_SEEN_FLAG])}
               isPlaceSolved={Boolean(gameState.flags[FINALE_PLACE_SOLVED_FLAG])}
-              onRestart={startNewGame}
+              onRestart={() => startNewGame(currentChapter.id)}
             />
           )}
         </GameLayout>
@@ -750,36 +783,51 @@ export default function Home() {
     }
 
     if (menuView.view === "chapters") {
-      const savedChapter = savedGameState
-        ? mysteriumGame.chapters[savedGameState.currentChapterIndex]
-        : undefined;
+      // Každá kapitola má vlastné uloženie (body, akt, dokončená).
+      const savedChapters = Object.fromEntries(
+        mysteriumGame.chapters.flatMap((chapter) => {
+          const saved = savedGames[chapter.id];
+
+          return saved
+            ? [[chapter.id, {
+                state: saved,
+                actTitle: chapter.acts.find((act) => act.id === saved.currentActId)?.title,
+              }]]
+            : [];
+        })
+      );
 
       return (
         <ChapterMenuScreen
           catalog={chaptersCatalog}
           unlockedChapterIds={unlockedChapterIds}
-          savedGame={hasSavedProgress ? savedGameState : null}
-          savedChapterId={savedChapter?.id ?? null}
-          savedActTitle={
-            savedChapter?.acts.find(
-              (act) => act.id === savedGameState?.currentActId
-            )?.title
-          }
+          savedChapters={savedChapters}
+          notice={chapterMenuNotice}
           onEnterCode={(chapter) =>
             setMenuView({ view: "code", returnTo: "chapters", chapter })
           }
           onEnterPartCode={() =>
             setMenuView({ view: "code", returnTo: "chapters" })
           }
-          onStart={() => {
-            setMenuView({ view: "landing" });
-            startNewGame();
+          onStart={(chapter) => {
+            if (startNewGame(chapter.id)) {
+              setChapterMenuNotice(null);
+              setMenuView({ view: "landing" });
+            } else {
+              setChapterMenuNotice(
+                "Kapitolu sa nepodarilo uložiť. Uvoľni miesto v prehliadači a skús to znova."
+              );
+            }
           }}
-          onContinue={() => {
+          onContinue={(chapter) => {
+            setChapterMenuNotice(null);
             setMenuView({ view: "landing" });
-            continueSavedGame();
+            continueSavedGame(chapter.id);
           }}
-          onBack={() => setMenuView({ view: "landing" })}
+          onBack={() => {
+            setChapterMenuNotice(null);
+            setMenuView({ view: "landing" });
+          }}
         />
       );
     }
@@ -787,7 +835,7 @@ export default function Home() {
     return (
       <LandingScreen
         hasSavedProgress={hasSavedProgress}
-        onContinueGame={continueSavedGame}
+        onContinueGame={() => continueSavedGame()}
         onOpenChapters={() => setMenuView({ view: "chapters" })}
         onOpenUnlockCode={() =>
           setMenuView({ view: "code", returnTo: "landing" })

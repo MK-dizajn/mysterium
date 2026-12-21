@@ -7450,3 +7450,37 @@ po obnovení samostatne: c1, d2, e5, e5:reduced : TEST: všetko OK
 **Server:** zastavený, žiadne procesy nebežia.
 
 - Krokov od poslednej celej série: 0 z 3 (menili sa iba testy, kód hry nie).
+
+## 21. – 22. 12. 2026 – Krok 1b (plán kapitoly II): uloženie po kapitolách (variant A)
+
+**Pre hráča sa nič viditeľné nemení.** Kapitola I sa ukladá a pokračuje ako doteraz. Kapitola II je v menu stále „Čoskoro“. Na mobile treba vyskúšať kapitolu I: „Pokračovať“, F5, menu s bodmi.
+
+**Čo sa zmenilo (variant A, schválil Miloš):**
+- **Kapitola I** ostáva pod `mysterium-progress-v2`, bez zmeny obsahu aj tvaru. Verzia uloženia sa nemenila.
+- **Ďalšie kapitoly** majú vlastný kľúč `mysterium-progress-v2:<id kapitoly>`.
+- **Ukazovateľ poslednej hranej kapitoly** `mysterium-active-chapter-v1` (`{ version: 1, chapterId }`) určuje „Pokračovať“ na úvode. Ak chýba, je poškodený alebo ukazuje na kapitolu, ktorá v hre nie je, platí kapitola I. Ak kapitola z ukazovateľa nemá uloženie, platí tiež kapitola I.
+- **Záloha:** pri prvom spustení sa uloženie kapitoly I raz skopíruje pod `mysterium-progress-v2-backup-before-chapters`. Overí sa spätným prečítaním a už sa neprepíše. Chybná záloha sa odstráni a zopakuje pri ďalšom spustení.
+- **Bezpečné prepnutie:** 1. zápis uloženia novej kapitoly, 2. overenie, 3. až potom ukazovateľ. Uloženie inej kapitoly sa nezapisuje. Ak sa nová kapitola nepodarí uložiť, nespustí sa a menu ukáže upozornenie. Kapitola I sa spustí ako doteraz.
+- „Začať odznova“, „Hrať znova“ a kód kapitoly začnú tú istú kapitolu a zmažú iba ju. Menu berie stav, akt a body každej kapitoly z jej uloženia; texty sú bez zmeny.
+- Oprava poškodeného uloženia zapíše vždy iba pod kľúč tej istej kapitoly. Uloženie, ktoré nepatrí svojej kapitole, sa nepoužije a nič sa neprepíše.
+
+**Súbory hry:** `engine/constants.ts`, `engine/gameStorage.ts`, `hooks/useGameEngine.ts`, `app/page.tsx`, `components/screens/ChapterMenuScreen.tsx`. V `data/` (ani `data/chapter-one/`) sa nič nemenilo.
+**Dokumenty:** `docs/MECHANIKY-SUPIS.md` (uloženie), `docs/KONTROLA-PRED-VYDANIM.md` (bod o v3: kľúče kapitol a záloha sa odvodia z `SAVE_KEY`), denník.
+**Testy:** nové `tests/node/s1-saves-test.mjs` a `tests/browser/s1-browser.mjs`, zapojené v `tests/run-node.ps1` a `tests/run-series.ps1`, počty v `tests/README.md`.
+
+**Testy:**
+- **Node S1 (45 kontrol):** kapitola I na 18 uloženiach (rozohrané, pri Strážcovi, dohraná, stará truhlica, neplatná scéna aj kapitola, chýbajúce polia, poškodené) sa načíta a opraví presne ako pôvodný kód z commitu 8af5a4b, vrátane všetkých záznamov v úložisku. Ďalej: uloženie a „Začať odznova“, záloha (6 prípadov), ukazovateľ (7 chybných prípadov = kapitola I), prepnutie so skúšobnou druhou kapitolou (poradie zápisov, zavretie karty pred krokom 1 aj medzi krokmi 1 a 3, zlé spätné prečítanie, plné úložisko), oddelené mazanie, poškodená druhá kapitola nezasiahne kapitolu I.
+- **Prehliadač S1 (67 kontrol, oba režimy):** bez parametra, s `?ladenie=1` a s `?dev-odomknut=1`: rozohraná kapitola I – „Pokračovať“ na úvode, F5, menu „Akt … · … bodov“, „Pokračovať“ v menu, „Začať odznova“ (nová hra, odomknutie a záloha ostanú); dohraná – „Dokončená · … bodov“, „Pokračovať“ na záver aj po F5. Ukazovateľ poškodený, inej verzie, na neexistujúcu kapitolu a na kapitolu II bez obsahu (aj s jej uložením) = kapitola I.
+- S1 v prehliadači navyše raz proti vývojovému serveru (`npm run dev`), kde je `?dev-odomknut=1` naozaj zapnutý: 67 zo 67 OK. Server hneď zastavený.
+- **Node: 47 zo 47 OK** (46 + S1, aj po úprave dokumentov).
+- **Celá séria v prehliadači: 64 zo 64 OK** (62 doterajších + S1 v oboch režimoch), 82 min. Doterajšie testy pracujú priamo s `mysterium-progress-v2`, preto sú zároveň kontrolou, že sa kapitola I nezmenila.
+- Typecheck OK. Lint zmenených súborov: iba 2 staré známe nálezy v `hooks/useGameEngine.ts` (setState v efekte), rovnaké ako pred zmenou.
+
+**Chyby a poznámky počas práce:**
+- Dve úpravy v `app/page.tsx` som urobil skriptom cez node, nie nástrojom Edit (nie PowerShell). Diakritika je overená, bez chybných znakov. Ďalšie úpravy súborov hry som robil iba nástrojom Edit.
+- Prvý beh Node S1 zlyhal na importe pôvodného kódu (chýbala prípona `.ts` ako v kópii projektu); opravené v teste.
+- Pri kontrole som si všimol starší riadok v `docs/KONTROLA-PRED-VYDANIM.md` (licencia obrázka pre útržky fotografie), ktorý v nadpise uvádza skratku názvu ďalšieho miesta. Nemenil som ho; patrí do čistenia pred zverejnením repozitára.
+
+**Server:** zastavený, žiadne procesy nebežia.
+
+- Krokov od poslednej celej série: 0 z 3 (celá séria prebehla po zmene).
