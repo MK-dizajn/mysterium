@@ -112,7 +112,7 @@ for (const [W, H] of [[360, 740], [320, 568]]) {
   // ===== krok 2: Strážca
   await click("Pokračovať", 1200);
   const text = await bodyText();
-  check(`${S}: Strážca – „Strážca sa vracia“, schválený text, „Prevziať dosku“`, await step() === "guardian" && await h1() === "Strážca sa vracia" && text.includes("Pátrač nenechal len kľúč. Nechal aj päť tieňových dosiek.") && text.includes("keď sa naučíš čítať jeho tiene.") && await has("Prevziať dosku"));
+  check(`${S}: Strážca – „Strážca sa vracia“, schválený text, „Prevziať dosku“`, await step() === "guardian" && await h1() === "Strážca sa vracia" && text.includes("Pátrač nenechal len kľúč. Nechal aj tieňové dosky.") && text.includes("keď sa naučíš čítať jeho tiene.") && await has("Prevziať dosku"));
   check(`${S}: Strážca – lišta s Inventárom (prázdny), bez videa`, await evaluate(`!!document.querySelector('[aria-label^="Inventár"]') && !document.querySelector('video')`));
   check(`${S}: Strážca – rozloženie`, await layoutOk(W));
   if (W === 360) await shot("3-strazca");

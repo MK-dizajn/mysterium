@@ -21,7 +21,7 @@ export const chapterTwo: Chapter = {
     },
     guardian: {
       title: "Strážca sa vracia",
-      text: "Pátrač nenechal len kľúč. Nechal aj päť tieňových dosiek. Každá nesie siluetu niečoho, čo z mesta zmizlo alebo sa zmenilo. Prvú ti odovzdávam. Zatiaľ je tmavá a nič nehovorí. Ostatné ti mesto dá samo, keď sa naučíš čítať jeho tiene.",
+      text: "Pátrač nenechal len kľúč. Nechal aj tieňové dosky. Každá nesie siluetu niečoho, čo z mesta zmizlo alebo sa zmenilo. Prvú ti odovzdávam. Zatiaľ je tmavá a nič nehovorí. Ostatné ti mesto dá samo, keď sa naučíš čítať jeho tiene.",
       continueLabel: "Prevziať dosku",
       // Video a hlas Strážcu pribudnú neskôr (videoSrc, posterSrc, captionsSrc, voiceSrc).
     },
@@ -86,11 +86,11 @@ export const chapterTwo: Chapter = {
         id: "kap2-divadlo-medailony",
         question: "Koľko medailónov s bustami zdobí priečelie?",
         // Číslom aj slovom; diakritiku a veľké písmená porovnanie ignoruje.
-        acceptedAnswers: ["7", "sedem"],
+        acceptedAnswers: ["5", "päť"],
         hints: [
           "Pozri sa nad balkón, nie dole k vchodom.",
           "Zrátaj aj tie na zaoblených bokoch priečelia.",
-          "Odpoveď: 7 (sedem).",
+          "Odpoveď: 5 (päť).",
         ],
         wrongText: "Pozri sa na priečelie ešte raz.",
         fieldNote: "Ak ti niečo zakrýva pohľad, postav sa bližšie k fontáne.",
@@ -100,7 +100,7 @@ export const chapterTwo: Chapter = {
         title: "História miesta",
         shortText: "",
         fullText:
-          "Nové mestské divadlo v Prešporku otvorili 22. septembra 1886. Navrhli ho architekti Fellner a Helmer, súsošie na streche je dielo Teodora Friedla. Na priečelí stálo sedem búst z rúk sochára Wilhelma Marhenkeho: Liszt, Shakespeare, Goethe a dvaja maďarskí spisovatelia, Katona a Vörösmarty. Počas opravy fasády v roku 1936 ich zložili a Vörösmartyho busta sa stratila. Namiesto nej vznikla nová busta Mozarta od Ivana Herényiho a v roku 2003 sa busty vrátili do výklenkov.",
+          "Nové mestské divadlo v Prešporku otvorili 22. septembra 1886. Navrhli ho architekti Fellner a Helmer, súsošie na streche je dielo Teodora Friedla. Na priečelí stálo päť búst z rúk sochára Wilhelma Marhenkeho: Liszt, Shakespeare, Goethe a dvaja maďarskí spisovatelia, Katona a Vörösmarty. Počas opravy fasády v roku 1936 ich zložili a Vörösmartyho busta sa stratila. Namiesto nej vznikla nová busta Mozarta od Ivana Herényiho a v roku 2003 sa busty vrátili do výklenkov.",
       },
       symbolReward: {
         id: "divadelna-maska",

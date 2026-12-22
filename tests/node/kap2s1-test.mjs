@@ -34,7 +34,7 @@ const digit = answers.find(a => /^\d+$/.test(a));
 const word = answers.find(a => /^\p{L}+$/u.test(a));
 check("prijímané odpovede: číslo a slovo (dve)", answers.length === 2 && Boolean(digit) && Boolean(word));
 const ok = a => E.isPuzzleAnswerCorrect(a, answers);
-check("prijme číslo, slovo, veľké písmená, medzery", ok(digit) && ok(word) && ok(word.toUpperCase()) && ok(` ${word} `) && ok(` ${digit} `));
+check("prijme číslo, slovo, veľké písmená, medzery", ok(digit) && ok(word) && ok(word.toUpperCase()) && ok(` ${word} `) && ok(` ${digit} `) && ok(word.normalize("NFD").replace(/\p{M}/gu, "")) && ok(word.normalize("NFD").replace(/\p{M}/gu, "").toUpperCase()));
 const others = Array.from({ length: 31 }, (_, n) => String(n)).filter(n => n !== digit);
 check("neprijme iné čísla 0 až 30 ani prázdnu odpoveď", others.every(n => !ok(n)) && !ok(""));
 const WORDS = ["jeden", "dva", "tri", "štyri", "päť", "šesť", "sedem", "osem", "deväť", "desať", "jedenásť", "dvanásť"].filter(w => w !== word);
@@ -43,7 +43,8 @@ check("3. nápoveda prezradí odpoveď", pz.hints[2].includes(digit));
 
 // 3) odpoveď nie je pred vyriešením nikde
 const num = new RegExp(`(^|[^0-9])${digit}([^0-9]|$)`);
-const wordRe = new RegExp(word.normalize("NFD").replace(/\p{M}/gu, ""), "i");
+// Slovo odpovede ako samostatné slovo (krátke slovo bez diakritiky je aj časťou iných slov).
+const wordRe = new RegExp(`(^|[^\\p{L}])${word.normalize("NFD").replace(/\p{M}/gu, "")}([^\\p{L}]|$)`, "iu");
 const plain = t => String(t).normalize("NFD").replace(/\p{M}/gu, "");
 const leaks = t => num.test(String(t)) || wordRe.test(plain(t));
 const beforeSolve = [

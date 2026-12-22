@@ -34,7 +34,7 @@ check("kapitola III ostáva „Čoskoro“", catalog[2]?.status === "comingSoon"
 // 2) schválené texty (presne)
 check("úvod: „Kapitola II“ / „Tiene starého Prešporka“ / „Pokračovať“", p.intro.eyebrow === "Kapitola II" && p.intro.title === "Tiene starého Prešporka" && p.intro.continueLabel === "Pokračovať");
 check("Strážca: nadpis „Strážca sa vracia“, tlačidlo „Prevziať dosku“", p.guardian.title === "Strážca sa vracia" && p.guardian.continueLabel === "Prevziať dosku");
-check("Strážca: schválený text", p.guardian.text === "Pátrač nenechal len kľúč. Nechal aj päť tieňových dosiek. Každá nesie siluetu niečoho, čo z mesta zmizlo alebo sa zmenilo. Prvú ti odovzdávam. Zatiaľ je tmavá a nič nehovorí. Ostatné ti mesto dá samo, keď sa naučíš čítať jeho tiene.");
+check("Strážca: schválený text", p.guardian.text === "Pátrač nenechal len kľúč. Nechal aj tieňové dosky. Každá nesie siluetu niečoho, čo z mesta zmizlo alebo sa zmenilo. Prvú ti odovzdávam. Zatiaľ je tmavá a nič nehovorí. Ostatné ti mesto dá samo, keď sa naučíš čítať jeho tiene.");
 check("Strážca: video a hlas zatiaľ nie sú (miesto v dátach ostáva)", !p.guardian.videoSrc && !p.guardian.voiceSrc);
 check("hláška „Pribudlo do Inventára: Tieňová doska I“", p.itemNotice === "Pribudlo do Inventára: Tieňová doska I");
 check("predmet: „Tieňová doska I“ + schválený popis", p.item.title === "Tieňová doska I" && p.item.description === "Mosadz, studená na dotyk. Výrez ešte nič nehovorí.");

@@ -7722,3 +7722,35 @@ Odpoveď úlohy dodal Miloš počas kódovania. Prvé dve správy obsahovali iba
 **Server:** dočasný server zastavený. Vývojový server pre telefón beží ďalej, kým Miloš nenapíše, že skončil.
 
 - Krokov od poslednej celej série: 3 z 6.
+
+**Commit:** `c4f9dfe` (bez pushu).
+
+## 22. 12. 2026 – Oprava odpovede úlohy v scéne 1 kapitoly II a vety Strážcu
+
+**Čo sa stalo:** Miloš pri zadaní poslal počet iba ako príklad tvaru, nie ako skutočný počet. Ja som ho v kroku 2a zapísal ako odpoveď úlohy. Miloš poslal správny počet. Odpoveď sa tu ani inde v dokumentoch nepíše.
+
+**Zmeny:**
+- **`data/chapter-two.ts`, scéna 1:**
+  - prijaté odpovede (číslo a slovo, tvar bez diakritiky prijme porovnanie odpovede),
+  - 3. nápoveda „Ukázať odpoveď“,
+  - počet slovom v Histórii miesta.
+- **Veta Strážcu (úvod kapitoly II):** po oprave nový test našiel, že Strážca uvádzal počet tieňových dosiek tým istým slovom, aké je odpoveďou úlohy. Miloš rozhodol zmeniť vetu na „Pátrač nenechal len kľúč. Nechal aj tieňové dosky.“. Zvyšok textu je bez zmeny. Hlas zatiaľ nie je nahraný.
+- **Kontrola pred vyriešením:** iné výskyty počtu v kapitole II (úvod, Inventár, popis dosky, menu) nie sú. Čísla v kresbe sú iba súradnice tvarov, na obrazovke sa nezobrazia.
+- **Starý počet:** v dátach, textoch ani v denníku nie je. V teste ostal iba v zozname čísel slovom, ktoré hra musí **odmietnuť**.
+- **Testovacie údaje:** testy čítajú odpoveď z dát (`gen-fixtures.mjs`), takže ich nebolo treba meniť.
+- **Testy:**
+  - `kap2s1-test`: pribudla kontrola tvaru bez diakritiky (aj veľkými písmenami). Kontrola úniku odpovede hľadá slovo ako samostatné slovo, nie ako časť iných slov (krátke slovo bez diakritiky je aj v slove „pátrač“). Test ostal rovnako prísny.
+  - `kap2-test` a `kap2-browser`: schválený text Strážcu podľa nového znenia.
+  - `kap2s1-browser`: pri skrývaní cien nápovedí („−… bodov“) sa ignorujú veľké a malé písmená, lebo tlačidlo je zobrazené veľkými písmenami. Predtým test na to nenarazil, lebo odpoveď sa nezhodovala s cenou nápovedy.
+
+**Testy:**
+- typecheck OK, lint OK.
+- **Node: 49 z 49 OK.** V prvom behu zlyhal `kap2s1-test` na vete Strážcu, opravené podľa Miloša.
+- **Prehliadač** (hotová verzia na dočasnom porte 3100):
+  - `kap2s1` (jeden režim): v prvom behu 1 chyba v teste (veľké písmená v cene nápovedy), po oprave OK;
+  - `kap2` OK.
+- Celú sériu som nespúšťal.
+
+**Server:** dočasný server zastavený. Vývojový server pre telefón beží ďalej.
+
+- Krokov od poslednej celej série: 4 z 6.
