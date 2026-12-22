@@ -7930,3 +7930,16 @@ Odpoveď úlohy dodal Miloš počas kódovania. Prvé dve správy obsahovali iba
 **Server:** dočasný server zastavený. Server pre mobil je reštartovaný s čistou cache a beží.
 
 - Krokov od poslednej celej série: 7 z 6 (celá séria je na rade, spustí ju Miloš).
+
+## 22. 12. 2026 – Zmena pravidiel testovania: zrušené počítadlo krokov
+
+**Rozhodnutie Miloša:**
+- Počítadlo „Krokov od poslednej celej série: N z 6“ je zrušené. Záznamy v denníku ho odteraz nemajú, staršie záznamy ostávajú bez zmeny ako história.
+- Celá séria sa spúšťa iba:
+  - pred poslaním hry testerom,
+  - na konci kapitoly II a na konci kapitoly III,
+  - po zmene ukladania hry, štartu kapitoly, herného jadra alebo bodovania.
+- Pri novej scéne: cielený test tej scény a mini hry kapitoly I, ak sa menil spoločný rám mini hier.
+- Aktuálnu celú sériu spustí Miloš dnes večer cez noc.
+
+**Zmeny:** `docs/PRAVIDLA-TESTOVANIA.md` (kedy je potrebná celá séria, pravidlo pre novú scénu, počítadlo zrušené). Kód sa nemenil, testy som preto nespúšťal.

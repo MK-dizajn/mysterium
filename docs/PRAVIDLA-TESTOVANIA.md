@@ -1,6 +1,6 @@
 # Pravidlá testovania
 
-Schválené 21. 11. 2026, **nové pravidlo 22. 12. 2026** (rozhodnutie Miloša). Celá séria testov v prehliadači trvá asi 80 minút, preto sa nespúšťa po každom kroku a nespúšťa ju Claude sám.
+Schválené 21. 11. 2026, **nové pravidlo 22. 12. 2026** (rozhodnutie Miloša), **počítadlo krokov zrušené 22. 12. 2026** (rozhodnutie Miloša). Celá séria testov v prehliadači trvá asi 80 minút, preto sa nespúšťa po každom kroku a nespúšťa ju Claude sám.
 
 ## Po každom kroku
 
@@ -28,19 +28,19 @@ Schválené 21. 11. 2026, **nové pravidlo 22. 12. 2026** (rozhodnutie Miloša).
 - typecheck,
 - lint,
 - Node testy,
-- jeden nový test priechodu scény v prehliadači.
+- cielený test priechodu tej scény v prehliadači,
+- mini hry kapitoly I (N1, O15, O16, O18, O20, O19), ak sa menil spoločný rám mini hier (M0, `components/minigames/MiniGame.tsx`).
 
 S1 iba vtedy, ak sa menilo menu alebo ukladanie.
 
 ## Celá séria v prehliadači
 
-- **Kedy je potrebná:**
-  - pri väčšom zásahu: zmena ukladania hry, štartu kapitoly, herného jadra (engine), zdieľaného rámca mini hier (M0), bodovania alebo nápovedí,
-  - pred pushom pre testerov,
+- **Kedy je potrebná (iba v týchto prípadoch, od 22. 12. 2026):**
+  - pred poslaním hry testerom,
   - na konci kapitoly II a na konci kapitoly III,
-  - keď počítadlo dosiahne 6 krokov od poslednej celej série.
+  - po zmene ukladania hry, štartu kapitoly, herného jadra (engine) alebo bodovania.
+- **Počítadlo krokov „N z 6“ je zrušené** (22. 12. 2026). Záznam v denníku ho už nemá; staršie záznamy ho majú iba ako históriu.
 - **Celú sériu Claude nespúšťa sám.** Ak je podľa pravidla potrebná, napíše to Milošovi. Miloš ju spustí skriptom `tests\run-series.ps1` a pošle iba súhrn. Počas dlhých behov Claude nič nekontroluje a nečaká.
-- **Počítadlo:** každý záznam v denníku má riadok „Krokov od poslednej celej série: N z 6“. Po celej sérii začína od nuly.
 - **Náhodné zlyhania pri zaťažení** (doteraz B4c2 a N1): test sa zopakuje samostatne. Ak dvakrát za sebou prejde, zapíše sa ako zaťaženie počítača, nie chyba hry. Ak zlyhá znova, hľadá sa príčina.
 
 ## Časť hry → testy v prehliadači
@@ -57,4 +57,4 @@ S1 iba vtedy, ak sa menilo menu alebo ukladanie.
 | Hlasy a videá | H2, H3, G1, I1 |
 | Vzhľad a ovládanie celej hry (hlavička, Inventár, kontrast) | D2, D3a, D4, D5, C6 |
 
-Ak krok zasahuje do viacerých častí, spustia sa testy všetkých dotknutých častí. Ak ide o väčší zásah (pozri vyššie), Claude napíše, že je potrebná celá séria.
+Ak krok zasahuje do viacerých častí, spustia sa testy všetkých dotknutých častí. Ak ide o prípad, keď je potrebná celá séria (pozri vyššie), Claude to napíše Milošovi.
