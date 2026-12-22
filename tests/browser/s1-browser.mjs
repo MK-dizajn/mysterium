@@ -66,7 +66,9 @@ for (const query of ["", "?ladenie=1", "?dev-odomknut=1"]) {
   await click("Kapitoly");
   const t = await tileInfo("I");
   check(`${Q}: menu – kapitola I „Rozohraná“, akt a „${inProgress.score} bodov“`, t?.state === "inProgress" && t.text.includes("Rozohraná") && new RegExp(`Akt [IV]+ – [^·]+ · ${inProgress.score} bodov`).test(t.text) && JSON.stringify(t.buttons) === JSON.stringify(["Pokračovať", "Začať odznova", "Mám kód časti"]), JSON.stringify(t));
-  check(`${Q}: menu – kapitoly II a III „Čoskoro“`, (await tileInfo("II"))?.state === "comingSoon" && (await tileInfo("III"))?.state === "comingSoon");
+  // Od kroku 1c: kapitola II zamknutá kódom (na vývojovom serveri s ?dev-odomknut=1 odomknutá), III „Čoskoro“.
+  const t2state = (await tileInfo("II"))?.state;
+  check(`${Q}: menu – kapitola II zamknutá (dev: odomknutá), III „Čoskoro“`, (t2state === "locked" || (query.includes("dev-odomknut") && t2state === "unlocked")) && (await tileInfo("III"))?.state === "comingSoon", String(t2state));
   if (!query) await shot("2-menu-rozohrana");
   check(`${Q}: menu – „Pokračovať“ otvorí uloženú hru`, await click("Pokračovať", 2500) && await onGameScreen() && where(await progress()) === where(inProgress), where(await progress()));
   await send("Page.reload"); await sleep(3000);
@@ -93,10 +95,12 @@ const pointers = [
   ["poškodený (nie JSON)", "{{"],
   ["iná verzia", JSON.stringify({ version: 7, chapterId: CH1 })],
   ["neexistujúca kapitola", JSON.stringify({ version: 1, chapterId: "bratislava-chapter-9" })],
-  ["kapitola z katalógu bez obsahu (II) aj s jej uložením", JSON.stringify({ version: 1, chapterId: "bratislava-chapter-2" })],
+  ["kapitola z katalógu bez obsahu (III)", JSON.stringify({ version: 1, chapterId: "bratislava-chapter-3" })],
+  // Od kroku 1c má kapitola II obsah; uloženie, ktoré jej nepatrí (hra kapitoly I), sa nepoužije.
+  ["kapitola II s uložením, ktoré jej nepatrí (II)", JSON.stringify({ version: 1, chapterId: "bratislava-chapter-2" })],
 ];
 for (const [name, value] of pointers) {
-  const extra = name.includes("(II)") ? { [`${KEY}:bratislava-chapter-2`]: JSON.stringify({ ...inProgress, score: 7 }) } : {};
+  const extra = name.includes("(II)") ?{ [`${KEY}:bratislava-chapter-2`]: JSON.stringify({ ...inProgress, score: 7 }) } : {};
   await fresh("", { [KEY]: inProgressRaw, [UNLOCKS]: UNLOCKED, [ACTIVE]: value, ...extra });
   check(`ukazovateľ ${name}: úvod „Pokračovať“ otvorí kapitolu I`, (await labels())[0] === "Pokračovať" && await click("Pokračovať", 2500) && where(await progress()) === where(inProgress), where(await progress()));
   check(`ukazovateľ ${name}: potom ukazuje na kapitolu I, kapitola I nezmenená`, JSON.parse((await get(ACTIVE)) ?? "null")?.chapterId === CH1 && (await progress())?.score === inProgress.score);

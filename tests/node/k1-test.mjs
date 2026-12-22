@@ -25,12 +25,15 @@ const [k1, k2, k3] = catalog;
 check("kapitola I: dostupná, názov a podnázov z obsahu", k1?.id === chapterOne.id && k1.status === "available" && k1.number === "I" && k1.title === chapterOne.title && k1.subtitle === "Zlatý prešporský kľúč");
 check("kapitola I: trasa – zastávky podľa scén, štart Michalská brána", k1?.route?.stops === chapterOne.scenes.length && k1.route.start === "Michalská brána");
 check("kapitola I: dĺžka „asi 2 hodiny (orientačne)“, dočasný údaj", k1?.route?.duration === "asi 2 hodiny (orientačne)" && k1.route.isPlaceholder === true);
-check("kapitoly II a III: „Kapitola II/III“, Čoskoro, bez obsahu a trasy", k2?.number === "II" && k3?.number === "III" && k2.title === "Kapitola II" && k3.title === "Kapitola III" && k2.status === "comingSoon" && k3.status === "comingSoon" && !k2.route && !k3.route && !game.chapters.some(c => c.id === k2.id || c.id === k3.id));
+// Od kroku 1c (22. 12. 2026) má kapitola II obsah (úvod) a je dostupná (zamknutá kódom).
+const chapterTwo = game.chapters[1];
+check("kapitola II: dostupná, nadpis z obsahu, podnadpis „Tiene starého Prešporka“, bez trasy", k2?.number === "II" && k2.id === chapterTwo?.id && k2.status === "available" && k2.title === chapterTwo.title && k2.title === chapterOne.title && k2.subtitle === "Tiene starého Prešporka" && !k2.route);
+check("kapitola III: „Kapitola III“, Čoskoro, bez obsahu a trasy", k3?.number === "III" && k3.title === "Kapitola III" && k3.status === "comingSoon" && !k3.route && !game.chapters.some(c => c.id === k3.id));
 
-// 2) kódy: kapitola I + akty II a III, iba odtlačky
+// 2) kódy: kapitoly I a II + akty II a III kapitoly I, iba odtlačky
 const chapterCodes = unlockCodes.filter(c => !c.target.actId);
-check("kódy: kód kapitoly I (bez aktu) a dva kódy aktov", chapterCodes.length === 1 && chapterCodes[0].target.chapterId === chapterOne.id && unlockCodes.filter(c => c.target.actId).length === 2, JSON.stringify(unlockCodes.map(c => c.id)));
-check("kódy: iba odtlačky (64 znakov), všetky rôzne", unlockCodes.every(c => /^[0-9a-f]{64}$/.test(c.codeHash)) && new Set(unlockCodes.map(c => c.codeHash)).size === 3);
+check("kódy: kód kapitoly I a II (bez aktu) a dva kódy aktov kapitoly I", chapterCodes.length === 2 && chapterCodes[0].target.chapterId === chapterOne.id && chapterCodes[1].target.chapterId === chapterTwo?.id && unlockCodes.filter(c => c.target.actId).length === 2 && unlockCodes.filter(c => c.target.actId).every(c => c.target.chapterId === chapterOne.id), JSON.stringify(unlockCodes.map(c => c.id)));
+check("kódy: iba odtlačky (64 znakov), všetky rôzne", unlockCodes.every(c => /^[0-9a-f]{64}$/.test(c.codeHash)) && new Set(unlockCodes.map(c => c.codeHash)).size === unlockCodes.length && unlockCodes.length === 4);
 check("dáta kódov: nič podobné čitateľnému kódu", !/\b[0-9A-Z]{4}-[0-9A-Z]{4}\b/.test(read("data/unlock-codes.ts")) && !/\b[0-9A-Z]{4}-[0-9A-Z]{4}\b/.test(read("data/chapters-catalog.ts")));
 
 // 3) jedna funkcia na overenie kódu (asynchrónna – neskôr server)

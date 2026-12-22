@@ -194,6 +194,11 @@ export function getChapterItem(
     }
   }
 
+  // Predmet z úvodu kapitoly bez scén (napríklad tieňová doska).
+  if (chapter.prologue?.item.id === itemId) {
+    return chapter.prologue.item;
+  }
+
   return undefined;
 }
 

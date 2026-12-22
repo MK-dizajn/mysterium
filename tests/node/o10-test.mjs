@@ -18,6 +18,9 @@ check("celá séria pri väčšom zásahu: ukladanie, štart kapitoly, jadro, r�
 check("celá séria: pred pushom pre testerov, na konci kapitoly II a III", /pred pushom pre testerov/.test(r) && /na konci kapitoly II a na konci kapitoly III/.test(r));
 check("celú sériu Claude nespúšťa sám, spustí ju Miloš (tests\\run-series.ps1) a pošle súhrn", /Celú sériu Claude nespúšťa sám/.test(r) && /run-series\.ps1/.test(r) && /súhrn/.test(r) && /nič nekontroluje a nečaká/.test(r));
 check("počítadlo krokov v denníku: N z 6", /Krokov od poslednej celej série: N z 6/.test(r) && /6 krokov/.test(r) && !/z 3/.test(r));
+check("doplnenie 22. 12.: cielené testy v jednom režime, oba iba pri zmene vzhľadu alebo animácií", /\*\*Jeden režim\*\* \(s animáciami\)/.test(r) && /\*\*Oba režimy\*\* iba vtedy, keď sa v kroku menil vzhľad, animácia alebo vypínanie animácií/.test(r));
+check("doplnenie 22. 12.: výsledok dlhého behu sa pozrie raz na konci", /nič nekontroluje opakovane; výsledok si pozrie raz na konci/.test(r));
+check("doplnenie 22. 12.: nová scéna kapitoly II – typecheck, lint, Node, jeden test priechodu; S1 iba pri menu alebo ukladaní", /\*\*Nová scéna kapitoly II\*\*/.test(r) && /jeden nový test priechodu scény/.test(r) && /S1 iba vtedy, ak sa menilo menu alebo ukladanie/.test(r));
 check("náhodné zlyhania pri zaťažení: zopakovať samostatne (B4c2, N1)", /B4c2/.test(r) && /N1/.test(r) && /samostatne/.test(r));
 const areas = { "Menu kapitol": ["S1", "K2"], "Truhlica": ["B4b", "B4c1", "B4c2", "B4c3", "O4", "O5", "O6", "O7"], "Fotografia": ["O3"], "Scéna 9": ["L1", "N1"], "Cesty": ["C1", "E5", "O9"], "Kódy": ["F3", "K2", "K3"], "Hlasy": ["H2", "H3", "G1", "I1"], "Vzhľad": ["D2", "D3a", "D4", "D5", "C6"], "Finále": ["I1", "B3b", "O1", "H3"] };
 const rows = r.split("\n").filter(l => l.startsWith("|"));

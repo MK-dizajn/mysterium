@@ -236,6 +236,20 @@ export type InventoryItem = {
   minigame?: MiniGameSpec;
   /** Vodidlo na ďalšie miesto – smeruje, ale neprezrádza odpoveď ďalšej úlohy. */
   clue?: string;
+  /**
+   * Obrázok predmetu na prezretie v Inventári (zväčšenie a posúvanie, bez
+   * otáčania). Predmet bez číslice kódu, napríklad tieňová doska.
+   */
+  view?: ItemView;
+};
+
+/** Kreslený predmet na prezretie v Inventári. */
+export type ItemView = {
+  art: "shadowPlate";
+  /** Rímske číslo na doske (I až V). */
+  numeral: string;
+  /** Popis obrázka pre čítačku obrazovky. */
+  alt: string;
 };
 
 export type CodexEntry = {
@@ -796,13 +810,66 @@ export type ChapterArrival = {
   confirmLabel: string;
 };
 
+/**
+ * Karta miesta: názov, adresa a odkaz do máp. Popis cesty je nepovinný
+ * (karta divadla v kapitole II ho nemá).
+ */
+export type PlaceCardData = {
+  cardTitle: string;
+  addressLabel: string;
+  name: string;
+  address: string;
+  mapsButtonLabel: string;
+  mapPoint?: MapPoint | null;
+  /** Hľadanie v mapách bez odmeraného bodu (inak „názov, adresa“). */
+  mapsQuery?: string;
+  directionsLabel?: string;
+  directions?: string;
+};
+
+/**
+ * Úvod kapitoly bez scén (kapitola II, krok 1c): úvodná obrazovka, Strážca
+ * odovzdá predmet, hláška o Inventári a karta prvého miesta. Postup sa
+ * ukladá príznakmi (PROLOGUE_* v engine/prologue.ts), F5 vráti hráča na
+ * ten istý krok.
+ */
+export type ChapterPrologue = {
+  intro: {
+    eyebrow: string;
+    title: string;
+    continueLabel: string;
+  };
+  guardian: {
+    title: string;
+    text: string;
+    continueLabel: string;
+    /** Miesto pre video Strážcu (zatiaľ nie je, ukáže sa text). */
+    videoSrc?: string;
+    posterSrc?: string;
+    captionsSrc?: string;
+    /** Miesto pre nahraný hlas Strážcu (zatiaľ nie je). */
+    voiceSrc?: string;
+  };
+  item: InventoryItem;
+  /** Hláška po prevzatí predmetu. */
+  itemNotice: string;
+  /** Tlačidlo, ktoré otvorí kartu miesta. */
+  goLabel: string;
+  place: PlaceCardData;
+  /** Tlačidlo pod kartou – späť do menu kapitol. */
+  backLabel: string;
+};
+
 export type Chapter = {
   id: ChapterId;
   city: string;
   title: string;
   subtitle: string;
   introVideo?: ChapterIntroVideo;
-  arrival: ChapterArrival;
+  /** „Vydaj sa k …“ pred prvou scénou; kapitola s prológom ho nepotrebuje. */
+  arrival?: ChapterArrival;
+  /** Úvod kapitoly, ktorá zatiaľ nemá scény (pozri ChapterPrologue). */
+  prologue?: ChapterPrologue;
   quests: Quest[];
   acts: Act[];
   scenes: Scene[];

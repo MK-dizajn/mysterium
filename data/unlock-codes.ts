@@ -29,4 +29,14 @@ export const unlockCodes: UnlockCode[] = [
     label: "Kapitola I · Akt III – Posledné tajomstvo",
     target: { chapterId: "bratislava-chapter-1", actId: "act-3" },
   },
+  {
+    id: "kapitola-2",
+    // Zástupný odtlačok bez známeho kódu (kapitolu II zatiaľ nikto kódom
+    // neodomkne; vývoj: ?dev-odomknut=1, testy: skúšobný kód). Skutočný kód
+    // vznikne pri predaji – docs/KONTROLA-PRED-VYDANIM.md.
+    codeHash:
+      "d0cb3c782a513c4950ae9baf9b2151c74f2c63f3242e8ef610cad7d656bc1c8e",
+    label: "Kapitola II – Tiene starého Prešporka",
+    target: { chapterId: "bratislava-chapter-2" },
+  },
 ];

@@ -1,5 +1,6 @@
 import type { ChapterCatalogEntry } from "../types/game";
 import { chapterOne } from "./chapter-one";
+import { chapterTwo } from "./chapter-two";
 
 /*
  * Kapitoly v menu. Nová kapitola = nový riadok (aj iné mesto cez cityId).
@@ -22,11 +23,13 @@ export const chaptersCatalog: ChapterCatalogEntry[] = [
     },
   },
   {
-    id: "bratislava-chapter-2",
+    id: chapterTwo.id,
     cityId: "bratislava",
     number: "II",
-    title: "Kapitola II",
-    status: "comingSoon",
+    title: chapterTwo.title,
+    subtitle: "Tiene starého Prešporka",
+    // Zatiaľ iba úvod (krok 1c); trasa pribudne so scénami.
+    status: "available",
   },
   {
     id: "bratislava-chapter-3",

@@ -9,6 +9,8 @@ import type {
   InventoryItem,
 } from "../../types/game";
 import { FinaleDialog } from "../finale/FinaleDialog";
+import { SHADOW_PLATE_VIEW, ShadowPlateArt } from "../items/ShadowPlateArt";
+import { ZoomPanViewer } from "../items/ZoomPanViewer";
 import { FinalePhotoViewer } from "../finale/FinalePhotoViewer";
 import {
   getFragmentIndex,
@@ -124,6 +126,8 @@ export function InventoryScreen({
 }: InventoryScreenProps) {
   const [openNote, setOpenNote] = useState<DetectiveNoteData | null>(null);
   const [openFragment, setOpenFragment] = useState<{ index: number; title: string } | null>(null);
+  // Predmet s kresbou na prezretie (tieňová doska): zväčšiť a posúvať.
+  const [openView, setOpenView] = useState<InventoryItem | null>(null);
   const ownedItemIds = inventory.map((item) => item.id);
   const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({});
   const notebookSlots = codeNotebook.flatMap((lock) => lock.slots);
@@ -137,7 +141,7 @@ export function InventoryScreen({
     const data = getItemData(item.id);
 
     return data
-      ? { ...item, title: data.title, description: data.description }
+      ? { ...item, title: data.title, description: data.description, view: data.view }
       : item;
   }).sort((firstItem, secondItem) => {
     const firstOrder = firstItem.evidenceOrder ?? Number.MAX_SAFE_INTEGER;
@@ -200,6 +204,12 @@ export function InventoryScreen({
                         <span className="w-7 shrink-0 text-center text-xl" aria-hidden="true">
                           {photo && fragmentIndex >= 0 ? (
                             <PhotoFragmentThumb photo={photo} index={fragmentIndex} />
+                          ) : item.view ? (
+                            <ShadowPlateArt
+                              numeral={item.view.numeral}
+                              isThumb
+                              className="mx-auto block h-7 w-auto"
+                            />
                           ) : (
                             item.icon
                           )}
@@ -256,6 +266,19 @@ export function InventoryScreen({
                           onClick={() =>
                             setOpenFragment({ index: fragmentIndex, title: item.title })
                           }
+                          aria-label={`Prezrieť: ${item.title}`}
+                          className={ROW_BUTTON}
+                        >
+                          Prezrieť
+                        </button>
+                      )}
+
+                      {/* Kreslený predmet (tieňová doska): zväčšiť a posúvať, bez otáčania. */}
+                      {item.view && (
+                        <button
+                          id={`inventory-view-${item.id}`}
+                          type="button"
+                          onClick={() => setOpenView(item)}
                           aria-label={`Prezrieť: ${item.title}`}
                           className={ROW_BUTTON}
                         >
@@ -320,6 +343,27 @@ export function InventoryScreen({
             isReady
             cropPieceIndex={openFragment.index}
           />
+        </FinaleDialog>
+      )}
+
+      {openView?.view && (
+        <FinaleDialog
+          label={openView.title}
+          closeLabel="Zavrieť"
+          returnFocusId={`inventory-view-${openView.id}`}
+          onClose={() => setOpenView(null)}
+        >
+          <ZoomPanViewer
+            label={openView.view.alt}
+            aspectRatio={SHADOW_PLATE_VIEW.width / SHADOW_PLATE_VIEW.height}
+            zoomInLabel="Priblížiť"
+            zoomOutLabel="Oddialiť"
+          >
+            <ShadowPlateArt
+              numeral={openView.view.numeral}
+              className="block h-full w-full select-none"
+            />
+          </ZoomPanViewer>
         </FinaleDialog>
       )}
     </ScreenContainer>

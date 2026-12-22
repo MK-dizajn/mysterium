@@ -18,6 +18,8 @@ type ChapterMenuScreenProps = {
   savedChapters: Record<string, { state: GameState; actTitle?: string }>;
   /** Krátke upozornenie nad zoznamom (napríklad nepodarilo sa uložiť). */
   notice?: string | null;
+  /** Kapitoly, ktoré majú kódy častí (aktov); iba pri nich „Mám kód časti“. */
+  partCodeChapterIds: string[];
   onEnterCode: (chapter: ChapterCatalogEntry) => void;
   /** „Mám kód časti“: kód aktu pri odomknutej kapitole. */
   onEnterPartCode: (chapter: ChapterCatalogEntry) => void;
@@ -46,6 +48,7 @@ export function ChapterMenuScreen({
   unlockedChapterIds,
   savedChapters,
   notice,
+  partCodeChapterIds,
   onEnterCode,
   onEnterPartCode,
   onStart,
@@ -190,7 +193,7 @@ export function ChapterMenuScreen({
                     )}
 
                     {/* Kód časti (akt) pri odomknutej kapitole – nenápadný odkaz. */}
-                    {state !== "locked" && (
+                    {state !== "locked" && partCodeChapterIds.includes(chapter.id) && (
                       <button
                         type="button"
                         onClick={() => onEnterPartCode(chapter)}

@@ -4,7 +4,7 @@ Tento priečinok obsahuje kontrolné skripty hry. Hráči ho nikdy nedostanú: h
 
 ## Čo je kde
 
-- `node/`: 47 testov dát a kódu, ktoré bežia bez prehliadača.
+- `node/`: 48 testov dát a kódu, ktoré bežia bez prehliadača.
   - `test-values.mjs` počíta kódy zámkov a odpovede priamo z dát hry.
 - `browser/`: testy v prehliadači (Chrome cez ladiaci port 9333) na mobilnej šírke.
 - `tools/`: pomocné skripty:
@@ -14,14 +14,14 @@ Tento priečinok obsahuje kontrolné skripty hry. Hráči ho nikdy nedostanú: h
   - príprava všetkého naraz (`prepare.ps1`).
 - `run-node.ps1`: spustí všetky Node testy.
 - `run-browser.ps1`: spustí jeden test v prehliadači.
-- `run-series.ps1`: spustí celú sériu testov v prehliadači (64 behov).
+- `run-series.ps1`: spustí celú sériu testov v prehliadači (66 behov).
 
 ## Spustenie (PowerShell, v priečinku projektu)
 
 ```
 & .\tests\run-node.ps1                         # všetky Node testy
 & .\tests\run-node.ps1 -Only o20,n1 -Show      # vybrané testy s celým výpisom
-& .\tests\run-series.ps1                       # celá séria v prehliadači (asi 75 minút)
+& .\tests\run-series.ps1                       # celá séria v prehliadači (asi 80 minút)
 & .\tests\run-series.ps1 -Tests @("o20", "o20:reduced")   # cielené testy
 ```
 

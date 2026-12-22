@@ -211,6 +211,25 @@ Stav k 20. 11. 2026. Dokument opisuje, čo hra **robí dnes**. Návrh zmien je v
 - Stav hľadania v okne „Prezrieť“ (koľko veží je už označených) sa **neukladá**. Po F5 alebo zatvorení okna hráč začína odznova.
 - Pred prvým testerom je plánovaný prechod na v3 (`docs/KONTROLA-PRED-VYDANIM.md`).
 
+### Kapitola II – úvod (krok 1c, 22. 12. 2026)
+
+- **Dáta:** `data/chapter-two.ts` (pole `prologue`). Kapitola II zatiaľ nemá scény, akty ani úlohy. `data/chapter-one/` sa nemenil.
+- **Menu:** dlaždica „Kapitola II“ s nadpisom „Stratený denník starého pátrača“ a podnadpisom „Tiene starého Prešporka“. Je zamknutá kódom ako kapitola I.
+  - Kód kapitoly II má zatiaľ iba zástupný odtlačok, skutočný kód vznikne pri predaji.
+  - Na vývojovom serveri ju odomkne `?dev-odomknut=1`, v testoch skúšobný kód.
+  - „Mám kód časti“ sa ukáže iba pri kapitole, ktorá má kódy častí (dnes iba kapitola I).
+- **Priebeh** (`components/screens/ChapterPrologueScreen.tsx`, `engine/prologue.ts`):
+  1. úvod „Kapitola II / Tiene starého Prešporka“, tlačidlo „Pokračovať“,
+  2. „Strážca sa vracia“ (text; miesto pre video a hlas v dátach), tlačidlo „Prevziať dosku“,
+  3. hláška „Pribudlo do Inventára: Tieňová doska I“, tlačidlo „Ísť k divadlu“,
+  4. karta „Ďalšie miesto“ (názov, adresa, „Otvoriť v mapách“, bez popisu cesty a času), pod ňou „Späť do menu“.
+- **Uloženie:** krok je v príznakoch (`prologue_intro_seen`, `prologue_item_received`, `prologue_place_opened`). F5 aj „Pokračovať“ vrátia hráča na ten istý krok. „Späť do menu“ nechá uloženie na karte, kapitola je v menu „Rozohraná“.
+- **Poistky pre kapitolu bez scén:** oprava uloženia (`repairGameProgress`) nechá kapitolu bez scén vždy na úvode, nikdy „dohraná“. Hra bez aktuálnej scény ukáže úvod kapitoly alebo menu, nikdy obrazovku úlohy.
+- **Tieňová doska I:** bežný predmet v Inventári, nie artefakt. Artefakty sú v kapitole I odmeny scén, kapitola II zatiaľ žiadne nemá; lišta ukazuje 0 bodov a 0 artefaktov.
+  - „Prezrieť“ (`components/items/ZoomPanViewer.tsx`): zväčšenie tlačidlami, ťuknutím a štipnutím, posúvanie ťahom, bez otáčania.
+  - Kresba je zástupná: mosadz s tmavým výrezom bez tvaru a rímske „I“ (`components/items/ShadowPlateArt.tsx`, náhľad `docs/nahlady/tienova-doska-nahlad.svg`).
+  - Predmet nemá číslicu kódu.
+
 ### Testy
 
 - Node testy overujú dáta (číslice, poradie, nápovedy, časy, popisy pre čítačku) a celú kapitolu so skóre 1010.

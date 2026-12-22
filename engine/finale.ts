@@ -1,8 +1,8 @@
 import type {
   ActId,
   Chapter,
-  FinaleNextPlace,
   GameState,
+  PlaceCardData,
 } from "../types/game";
 import { isAnswerAccepted } from "./answerMatching";
 import { getChapterItem, getCodeNotebook } from "./codeNotebook";
@@ -135,10 +135,12 @@ export function leaveFinalePlace(
  * Odkaz, ktorý otvorí ďalšie miesto v Google Mapách (hra polohu nezisťuje):
  * odmeraný bod, inak hľadanie podľa názvu a adresy.
  */
-export function getFinaleMapsUrl(nextPlace: FinaleNextPlace) {
+export function getFinaleMapsUrl(nextPlace: PlaceCardData) {
   return nextPlace.mapPoint
     ? getMapPointUrl(nextPlace.mapPoint)
-    : getMapsSearchUrl(`${nextPlace.name}, ${nextPlace.address}`);
+    : getMapsSearchUrl(
+        nextPlace.mapsQuery ?? `${nextPlace.name}, ${nextPlace.address}`
+      );
 }
 
 /** Predmety, ktoré dávali staršie verzie hry a finále ich nahradilo. */

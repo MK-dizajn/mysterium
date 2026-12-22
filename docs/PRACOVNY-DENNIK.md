@@ -7501,3 +7501,72 @@ po obnovení samostatne: c1, d2, e5, e5:reduced : TEST: všetko OK
 **Testy:** Node 47 zo 47 OK. V prehliadači nič, kód hry sa nemenil.
 
 - Krokov od poslednej celej série: 0 z 6 (nové počítadlo; posledná celá séria 64 zo 64 po kroku 1b).
+
+## 22. 12. 2026 – Podkrok 1c: kapitola II, úvod (Tiene starého Prešporka)
+
+**Čo sa zmenilo pre hráča:**
+- **Menu:** dlaždica „Kapitola II“, nadpis „Stratený denník starého pátrača“, podnadpis „Tiene starého Prešporka“, „🔒 Uzamknutá“, „Zadať kód“. Kapitola III ostáva „Čoskoro“.
+- **Odomknutie:**
+  - Kapitola II má zatiaľ iba zástupný odtlačok kódu, ku ktorému nikto nepozná kód. Skutočný kód vznikne pri predaji (nový riadok v KONTROLA-PRED-VYDANIM).
+  - Na vývojovom serveri ju odomkne `?dev-odomknut=1`, v testoch skúšobný kód (odtlačok sa v skriptoch hry vymení ako pri K2).
+- **Priebeh:**
+  1. úvod „Kapitola II“ / „Tiene starého Prešporka“ / „Pokračovať“,
+  2. „Strážca sa vracia“ so schváleným textom a „Prevziať dosku“ (miesto pre video a hlas je v dátach, zatiaľ prázdne),
+  3. hláška „Pribudlo do Inventára: Tieňová doska I“ s obrázkom dosky a „Ísť k divadlu“,
+  4. karta „Ďalšie miesto“ s názvom a adresou divadla a „Otvoriť v mapách“, bez popisu cesty a času; pod ňou „Späť do menu“.
+- **Menu po návrate:** kapitola II je „Rozohraná · 0 bodov“, „Pokračovať“ a „Začať odznova“. „Mám kód časti“ sa ukazuje iba pri kapitole s kódmi častí, teda dnes iba pri kapitole I.
+- **Inventár:** „Tieňová doska I“ s malým obrázkom, popis „Mosadz, studená na dotyk. Výrez ešte nič nehovorí.“
+  - „Prezrieť“: zväčšenie tlačidlami „−/+“, ťuknutím a štipnutím, posúvanie ťahom, bez otáčania.
+  - Obrázok je zástupná mosadz podľa schváleného náhľadu (`docs/nahlady/tienova-doska-nahlad.svg`, rímske „I“ ostáva).
+- **F5 na každom kroku** vráti hráča na ten istý krok. Krok je uložený v príznakoch uloženia kapitoly II.
+- **Lišta hry:** doska sa nepočíta ako artefakt. V kapitole I sú artefakty odmeny scén a predmety (kľúče, útržky) sú v Inventári, rovnako je to teraz aj tu. Lišta ukazuje 0 bodov, Inventár 1 a Artefakty 0 z 0.
+
+**Poistky pre kapitolu bez scén:**
+- Oprava uloženia doteraz považovala kapitolu bez scén za dohranú; po F5 by sa ukázal koniec. Teraz kapitola bez scén ostáva vždy na úvode (`engine/prologue.ts`, `repairGameProgress`).
+- Hra už nepočíta s tým, že každá kapitola má scénu. Bez scény ukáže úvod kapitoly alebo menu, nikdy obrazovku úlohy.
+
+**Súbory:**
+- Nové:
+  - `data/chapter-two.ts`, `engine/prologue.ts`,
+  - `components/screens/ChapterPrologueScreen.tsx`, `components/items/ZoomPanViewer.tsx`, `components/items/ShadowPlateArt.tsx`,
+  - `docs/nahlady/tienova-doska-nahlad.svg`, presunutý z dočasného priečinka Windows,
+  - testy `tests/node/kap2-test.mjs` (52 kontrol) a `tests/browser/kap2-browser.mjs`.
+- Upravené:
+  - `types/game.ts`, `app/page.tsx`, `engine/gameProgress.ts`, `engine/codeNotebook.ts`, `engine/finale.ts`, `engine/index.ts`,
+  - `components/finale/NextPlaceCard.tsx` (popis cesty nepovinný), `components/screens/InventoryScreen.tsx`, `components/screens/ChapterMenuScreen.tsx`,
+  - `data/chapters-catalog.ts`, `data/mysterium-game.ts`, `data/unlock-codes.ts`,
+  - testy K1, S1 (Node aj prehliadač), K2 a zoznamy testov, README (48 Node testov, 66 behov série),
+  - `docs/MECHANIKY-SUPIS.md`, `docs/KONTROLA-PRED-VYDANIM.md` (3 nové riadky: kód kapitoly II, zástupný obrázok a médiá Strážcu, bod pri vchode divadla).
+- **`data/chapter-one/` sa nezmenil.** Overuje to test kap2.
+
+**Testy:**
+- Typecheck OK. Lint zmenených súborov bez nálezu.
+- **Node: 48 zo 48 OK** (pribudol kap2).
+- **V prehliadači:**
+  - kap2: oba režimy OK; 360 aj 320 px, F5 na každom kroku, Prezrieť, karta, menu, „Začať odznova“, obe kapitoly vedľa seba, poškodené uloženie kapitoly II,
+  - O3, O9, S1, K3: oba režimy OK,
+  - K2: OK. Prvý beh mal v oboch režimoch 2 chyby v teste: dlaždica sa zobrazuje veľkými písmenami („KAPITOLA II“). Po oprave testu K2 OK (jeden režim).
+- **Celá séria sa nespúšťala.** Podľa pravidla by zmena štartu kapitoly a opravy uloženia patrila k väčšiemu zásahu, ale Miloš ju odložil až po scéne 1 kapitoly II.
+
+**Chyby a poznámky počas práce:**
+- Test kap2 v prvom behu: 7 chýb, všetky v teste, nie v hre.
+  - Malé nadpisy („Kapitola II“, „Adresa“) sú na obrazovke veľkými písmenami; test porovnával zobrazený text.
+  - Ťah prstom som skúšal umelými udalosťami, ktoré prehliadač pri zachytení ťahu odmietne. Nahradené skutočným ťahom cez prehliadač. Opravené, potom oba režimy OK.
+- Prvá verzia testu kap2 mala v kontrole „bez otáčania“ chybu: slovo „return“ obsahuje „turn“. Opravené.
+- Tri súbory so slovenským textom som upravil krátkym skriptom cez node, nie nástrojom Edit: `data/chapters-catalog.ts`, `data/mysterium-game.ts`, `tests/README.md`. Diakritika je overená, bez chybných znakov. Ďalej iba Write/Edit.
+- **Mobil:** `?dev-odomknut=1` funguje iba na vývojovom serveri (`npm run dev`), ten však telefón cez Wi-Fi blokuje (známy problém z 21. 11.). Na testovacom serveri pre mobil (`npm run test:server`) sa kapitola II zatiaľ odomknúť nedá. Navrhnuté riešenie čaká na Milošovo rozhodnutie.
+
+**Server:** zastavený, žiadne procesy nebežia.
+
+- Krokov od poslednej celej série: 1 z 6 (celá séria odložená po scéne 1 kapitoly II).
+
+## 22. 12. 2026 – Doplnenie pravidla testovania
+
+**Rozhodnutie Miloša**, zapísané v `docs/PRAVIDLA-TESTOVANIA.md`:
+- **Cielené testy v prehliadači sa spúšťajú v jednom režime** (s animáciami). V oboch režimoch iba vtedy, keď sa v kroku menil vzhľad, animácia alebo vypínanie animácií.
+- **Počas dlhého behu** Claude nič nekontroluje opakovane; výsledok si pozrie raz na konci.
+- **Nová scéna kapitoly II:** stačí typecheck, lint, Node testy a jeden nový test priechodu scény. S1 iba vtedy, ak sa menilo menu alebo ukladanie.
+
+Test O10 kontroluje aj toto doplnenie (3 nové kontroly), Node 48 zo 48 OK. Cielené testy podkroku 1c bežali ešte v oboch režimoch; krok pridal nové obrazovky, teda menil vzhľad.
+
+- Krokov od poslednej celej série: 1 z 6.

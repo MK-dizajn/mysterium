@@ -87,12 +87,15 @@ mangleOn = null;
 check("záloha: pri ďalšom spustení sa zapíše správne", E.ensureChaptersBackup() === true && store.get(BACKUP) === raws[0][1]);
 
 // 4) ukazovateľ poslednej hranej kapitoly: chýba / poškodený / neexistujúca kapitola = kapitola I
-for (const [name, value] of [["chýba", null], ["poškodený (nie JSON)", "{{"], ["iná verzia", JSON.stringify({ version: 2, chapterId: CH2 })], ["bez id", JSON.stringify({ version: 1 })], ["číslo namiesto id", JSON.stringify({ version: 1, chapterId: 2 })], ["neexistujúca kapitola", JSON.stringify({ version: 1, chapterId: "bratislava-chapter-9" })], ["kapitola z katalógu bez obsahu", JSON.stringify({ version: 1, chapterId: "bratislava-chapter-2" })]]) {
+for (const [name, value] of [["chýba", null], ["poškodený (nie JSON)", "{{"], ["iná verzia", JSON.stringify({ version: 2, chapterId: CH2 })], ["bez id", JSON.stringify({ version: 1 })], ["číslo namiesto id", JSON.stringify({ version: 1, chapterId: 2 })], ["neexistujúca kapitola", JSON.stringify({ version: 1, chapterId: "bratislava-chapter-9" })], ["kapitola z katalógu bez obsahu (III)", JSON.stringify({ version: 1, chapterId: "bratislava-chapter-3" })]]) {
   reset(value === null ? {} : { [ACTIVE]: value });
   check(`ukazovateľ ${name}: platí kapitola I`, E.getActiveChapterId(game2) === ch1.id && E.getActiveChapterId(game) === ch1.id);
 }
 reset({ [ACTIVE]: JSON.stringify({ version: 1, chapterId: CH2 }) });
 check("ukazovateľ na skúšobnú kapitolu 2: platí kapitola 2 (v hre s ňou), v dnešnej hre kapitola I", E.getActiveChapterId(game2) === CH2 && E.getActiveChapterId(game) === ch1.id);
+// Od kroku 1c má hra skutočnú kapitolu II (iba úvod).
+reset({ [ACTIVE]: JSON.stringify({ version: 1, chapterId: game.chapters[1]?.id }) });
+check("ukazovateľ na kapitolu II (úvod, krok 1c): v dnešnej hre platí kapitola II", game.chapters[1]?.id === "bratislava-chapter-2" && E.getActiveChapterId(game) === "bratislava-chapter-2");
 
 // 5) bezpečné prepnutie: zápis, overenie, až potom ukazovateľ; kapitola I sa nezapisuje
 const start2 = { ...E.createNewGameState(), currentChapterIndex: 1, screen: "intro" };

@@ -32,7 +32,12 @@ import {
 import { applyDevUnlock } from "../lib/devUnlock";
 import { chaptersCatalog } from "../data/chapters-catalog";
 import { ChapterMenuScreen } from "../components/screens/ChapterMenuScreen";
+import { ChapterPrologueScreen } from "../components/screens/ChapterPrologueScreen";
 import {
+  finishPrologueIntro,
+  getPrologueStep,
+  openProloguePlace,
+  receivePrologueItem,
   applyDialogueChoiceActions,
   applyGameActions,
   clearGameState,
@@ -70,6 +75,7 @@ import type {
   Artifact,
   ChapterCatalogEntry,
   GameScreen,
+  Scene,
   UnlockCode,
 } from "../types/game";
 
@@ -140,13 +146,14 @@ export default function Home() {
     mysteriumGame.chapters[gameState.currentChapterIndex] ??
     fallbackChapter;
 
-  const currentScene =
+  // Kapitola bez scén (kapitola II zatiaľ iba s úvodom) nemá aktuálnu scénu.
+  const currentScene: Scene | undefined =
     currentChapter.scenes[gameState.currentSceneIndex] ??
     currentChapter.scenes[0];
 
   const totalArtifacts = countChapterArtifacts(currentChapter);
 
-  const sceneCodeItemId = getSceneCodeItemId(currentScene);
+  const sceneCodeItemId = currentScene ? getSceneCodeItemId(currentScene) : null;
 
   const sceneCodeItem = sceneCodeItemId
     ? getCodeItemInfo(currentChapter, gameState, sceneCodeItemId)
@@ -301,7 +308,7 @@ export default function Home() {
   }
 
   function openNpcDialogue(npcId: string) {
-    const npc = currentScene.npcs?.find(
+    const npc = currentScene?.npcs?.find(
       (item) => item.id === npcId
     );
 
@@ -346,6 +353,75 @@ export default function Home() {
           artifact={unlockedArtifact}
           onComplete={() => setUnlockedArtifact(null)}
         />
+      );
+    }
+
+    // Inventár, zápisník kódov, Artefakty a úlohy (aj v kapitole bez scén).
+    if (
+      gameState.screen === "inventory" ||
+      gameState.screen === "artifacts" ||
+      gameState.screen === "quests"
+    ) {
+      return (
+        <CollectionFlow
+          gameState={gameState}
+          chapter={currentChapter}
+          onBack={closeCollection}
+          onOpenArtifact={openArtifact}
+          onInspectItem={setInspectedItemId}
+        />
+      );
+    }
+
+    // Kapitola bez scén: iba jej úvod (kapitola II, krok 1c), inak menu.
+    if (!currentScene) {
+      const prologue = currentChapter.prologue;
+
+      if (!prologue || gameState.screen === "landing") {
+        return renderMenu();
+      }
+
+      const step = getPrologueStep(gameState);
+      const prologueScreen = (
+        <ChapterPrologueScreen
+          prologue={prologue}
+          step={step}
+          onFinishIntro={() => setGameState(finishPrologueIntro)}
+          onReceiveItem={() =>
+            setGameState((currentState) =>
+              receivePrologueItem(currentChapter, currentState)
+            )
+          }
+          onOpenPlace={() =>
+            setGameState((currentState) =>
+              openProloguePlace(currentChapter, currentState)
+            )
+          }
+          onBackToMenu={() => {
+            // Uloženie ostane na karte (obrazovka „landing“ sa neukladá),
+            // v menu je kapitola „Rozohraná“.
+            resetSessionScreens();
+            setMenuView({ view: "chapters" });
+            updateGameScreen("landing");
+          }}
+        />
+      );
+
+      // Úvodná obrazovka bez lišty; od Strážcu lišta s Inventárom.
+      if (step === "intro") {
+        return prologueScreen;
+      }
+
+      return (
+        <GameLayout
+          gameState={gameState}
+          totalArtifacts={totalArtifacts}
+          onOpenInventory={openInventory}
+          onOpenArtifacts={openArtifacts}
+          onOpenQuests={openQuests}
+        >
+          {prologueScreen}
+        </GameLayout>
       );
     }
 
@@ -431,20 +507,23 @@ export default function Home() {
         );
       }
 
-      return (
-        <IntroScreen
-          // Po odomknutí kódom „Vydaj sa…“ odomknutého aktu, inak začiatok kapitoly.
-          arrival={
-            currentChapter.acts.find(
-              (act) => act.id === gameState.currentActId
-            )?.arrival ?? currentChapter.arrival
-          }
-          // Bod zastávky, ku ktorej „Vydaj sa…“ vedie (prvá scéna aktu).
-          mapPoint={currentScene.mapPoint}
-          showFallbackText={isIntroVideoUnavailable}
-          onContinue={() => updateGameScreen("puzzle")}
-        />
-      );
+      // Po odomknutí kódom „Vydaj sa…“ odomknutého aktu, inak začiatok kapitoly.
+      const arrival =
+        currentChapter.acts.find((act) => act.id === gameState.currentActId)
+          ?.arrival ?? currentChapter.arrival;
+
+      // Kapitola bez „Vydaj sa…“ ide rovno na prvú úlohu.
+      if (arrival) {
+        return (
+          <IntroScreen
+            arrival={arrival}
+            // Bod zastávky, ku ktorej „Vydaj sa…“ vedie (prvá scéna aktu).
+            mapPoint={currentScene.mapPoint}
+            showFallbackText={isIntroVideoUnavailable}
+            onContinue={() => updateGameScreen("puzzle")}
+          />
+        );
+      }
     }
 
     if (gameState.screen === "puzzle") {
@@ -742,22 +821,11 @@ export default function Home() {
       );
     }
 
-    if (
-      gameState.screen === "inventory" ||
-      gameState.screen === "artifacts" ||
-      gameState.screen === "quests"
-    ) {
-      return (
-        <CollectionFlow
-          gameState={gameState}
-          chapter={currentChapter}
-          onBack={closeCollection}
-          onOpenArtifact={openArtifact}
-          onInspectItem={setInspectedItemId}
-        />
-      );
-    }
+    return renderMenu();
+  }
 
+  /** Úvodná obrazovka, menu kapitol alebo obrazovka kódu. */
+  function renderMenu() {
     if (menuView.view === "code") {
       return (
         <UnlockCodeScreen
@@ -803,6 +871,9 @@ export default function Home() {
           unlockedChapterIds={unlockedChapterIds}
           savedChapters={savedChapters}
           notice={chapterMenuNotice}
+          partCodeChapterIds={unlockCodes
+            .filter((code) => code.target.actId)
+            .map((code) => code.target.chapterId)}
           onEnterCode={(chapter) =>
             setMenuView({ view: "code", returnTo: "chapters", chapter })
           }

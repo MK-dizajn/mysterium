@@ -8,9 +8,12 @@ Schválené 21. 11. 2026, **nové pravidlo 22. 12. 2026** (rozhodnutie Miloša).
 2. Kontrola typov (`npx tsc --noEmit`).
 3. Lint: v upravených súboroch žiadny nový problém.
 4. Všetky Node testy (`tests\run-node.ps1`).
-5. V prehliadači **iba cielené testy** toho, čoho sa krok dotkol (tabuľka nižšie). Testy s režimom bez animácií bežia v oboch režimoch. Pri spustení testovacieho servera vznikne aj hotová verzia hry (build).
-6. **Test S1** (`s1`, `s1:reduced`), ak sa menilo menu kapitol alebo štart kapitol.
-7. Záznam v denníku (`docs/PRACOVNY-DENNIK.md`), aj s chybami, a commit iba dotknutých súborov. Žiadny push.
+5. V prehliadači **iba cielené testy** toho, čoho sa krok dotkol (tabuľka nižšie). Pri spustení testovacieho servera vznikne aj hotová verzia hry (build).
+   - **Jeden režim** (s animáciami), napríklad `o3`, nie `o3:reduced` (doplnenie 22. 12. 2026).
+   - **Oba režimy** iba vtedy, keď sa v kroku menil vzhľad, animácia alebo vypínanie animácií.
+6. **Test S1** (`s1`), ak sa menilo menu kapitol alebo štart kapitol.
+7. Počas dlhého behu testov Claude nič nekontroluje opakovane; výsledok si pozrie raz na konci.
+8. Záznam v denníku (`docs/PRACOVNY-DENNIK.md`), aj s chybami, a commit iba dotknutých súborov. Žiadny push.
 
 **Vždy povinné** (sú súčasťou všetkých Node testov alebo sa spúšťajú pri dotknutej časti):
 - strážny test O19 a testy nápovedí (pravidlo „hráč sa nikdy nezasekne“: každá úloha končí nápovedou s odpoveďou alebo „Preskočiť (−10 bodov)“),
@@ -20,6 +23,14 @@ Schválené 21. 11. 2026, **nové pravidlo 22. 12. 2026** (rozhodnutie Miloša).
 - všetky Node testy.
 
 **Nová scéna alebo nová mini hra = vždy nový základný test priechodu** (scénu alebo mini hru sa dá prejsť od začiatku do konca, aj po F5).
+
+**Nová scéna kapitoly II** (doplnenie 22. 12. 2026) – stačí:
+- typecheck,
+- lint,
+- Node testy,
+- jeden nový test priechodu scény v prehliadači.
+
+S1 iba vtedy, ak sa menilo menu alebo ukladanie.
 
 ## Celá séria v prehliadači
 

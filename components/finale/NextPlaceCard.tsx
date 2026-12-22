@@ -1,9 +1,9 @@
 import type { ReactNode, Ref } from "react";
 import { getFinaleMapsUrl } from "../../engine";
-import type { FinaleNextPlace } from "../../types/game";
+import type { PlaceCardData } from "../../types/game";
 
 type NextPlaceCardProps = {
-  nextPlace: FinaleNextPlace;
+  nextPlace: PlaceCardData;
   /** Nadpis karty – po správnej odpovedi naň prejde zameranie. */
   titleRef?: Ref<HTMLHeadingElement>;
   titleId: string;
@@ -61,12 +61,17 @@ export function NextPlaceCard({
         {nextPlace.mapsButtonLabel}
       </a>
 
-      <h3 className="mt-6 text-xs font-bold uppercase tracking-[0.2em] text-amber-300/80">
-        {nextPlace.directionsLabel}
-      </h3>
-      <p className="mt-1 text-[16px] leading-normal text-slate-100">
-        {nextPlace.directions}
-      </p>
+      {/* Popis cesty je nepovinný (karta divadla v kapitole II ho nemá). */}
+      {nextPlace.directions && (
+        <>
+          <h3 className="mt-6 text-xs font-bold uppercase tracking-[0.2em] text-amber-300/80">
+            {nextPlace.directionsLabel}
+          </h3>
+          <p className="mt-1 text-[16px] leading-normal text-slate-100">
+            {nextPlace.directions}
+          </p>
+        </>
+      )}
 
       {children && <div className="mt-6">{children}</div>}
     </section>
