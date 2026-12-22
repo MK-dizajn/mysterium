@@ -1,5 +1,6 @@
-// Test kroku 2a (22. 12. 2026): kapitola II, scéna 1 „Svetlá na javisku“ (bez mini hry – tá je krok 2b).
-// Karta „Som pri divadle“ → pátračova poznámka → úloha (nápovedy, zlá odpoveď, poznámka pri lešení)
+// Test krokov 2a a 2b (22. 12. 2026): kapitola II, scéna 1 „Svetlá na javisku“.
+// Karta „Som pri divadle“ → pátračova poznámka → mini hra (štítky k pásmam priečelia, nápovedy zadarmo,
+// preskočenie −10 bodov z bodov za úlohu, pre čítačku bez pokuty) → úloha (nápovedy, zlá odpoveď, poznámka pri lešení)
 // → história až po vyriešení → symbol masky v Zápisníku symbolov a pokojný obrázok → dočasná karta.
 // Odpoveď úlohy sa v teste nepíše: berie sa z dát (acceptedAnswers) a kontroluje sa, že pred
 // vyriešením nie je v žiadnom texte, kresbe ani názve súboru.
@@ -26,6 +27,15 @@ check("úloha: otázka", pz.question === "Koľko medailónov s bustami zdobí pr
 check("nápovedy 1 a 2 podľa zadania, 3 nápovedy", pz.hints.length === 3 && pz.hints[0] === "Pozri sa nad balkón, nie dole k vchodom." && pz.hints[1] === "Zrátaj aj tie na zaoblených bokoch priečelia.");
 check("zlá odpoveď a poznámka pri lešení", pz.wrongText === "Pozri sa na priečelie ešte raz." && pz.fieldNote === "Ak ti niečo zakrýva pohľad, postav sa bližšie k fontáne.");
 check("dočasná karta po scéne 1", ch2.upcoming?.title === "Ďalšia zastávka: Ganymedova fontána – pripravujeme" && ch2.upcoming.backLabel === "Späť do menu");
+const mg = scene.minigame, spec = mg?.spec;
+check("mini hra: „Svetlá na javisku“ (stageLights), príznaky hotovo a preskočené", mg?.id === "kap2-divadlo-svetla" && mg.title === "Svetlá na javisku" && spec?.type === "stageLights" && Boolean(mg.doneFlagId) && Boolean(mg.skippedFlagId) && mg.doneFlagId !== mg.skippedFlagId);
+check("mini hra: úvod podľa zadania", spec.intro === "Priraď každý štítok k časti priečelia. Potiahni ho, alebo ťukni na štítok a potom na pásmo.");
+check("mini hra: zlé pásmo, všetko svieti, „Pokračovať“", spec.wrongText === "Sem to nepatrí. Skús iné pásmo." && spec.solvedText === "Priečelie svieti. Teraz sa na budovu pozri naozaj, tentoraz bez štítkov." && spec.continueLabel === "Pokračovať");
+check("mini hra: 3 nápovedy podľa zadania", JSON.stringify(spec.hints) === JSON.stringify(["Začni tým, čo poznáš z pohľadu zdola: vchody sú úplne dole.", "Súsošie stojí na samom vrchu budovy, balkón je tesne nad vchodmi.", "Zhora nadol: súsošie, nápis, medailóny, balkón, vchody."]));
+check("mini hra: 5 štítkov podľa zadania, každé pásmo raz", JSON.stringify(spec.labels.map(l => l.text)) === JSON.stringify(["Nápis", "Súsošie na streche", "Medailóny s bustami", "Balkón", "Vchody"]) && JSON.stringify(spec.labels.map(l => l.zone).sort()) === JSON.stringify([...E.STAGE_LIGHTS_ZONES].sort()));
+check("mini hra: štítky sedia s pásmami (Nápis → nápis, Súsošie → súsošie, …)", spec.labels.every(l => l.text.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").startsWith(l.zone.slice(0, 3).replace("sud", "sus"))));
+check("mini hra: pásma pre čítačku neutrálne podľa polohy, bez čísel (rozhodnutie Miloša)", JSON.stringify(spec.zoneNames) === JSON.stringify(["Najvyššie pásmo", "Druhé pásmo zhora", "Prostredné pásmo", "Druhé pásmo zdola", "Najnižšie pásmo"]) && !spec.zoneNames.some(n => /\d/.test(n)));
+check("mini hra: pre čítačku preskočenie bez pokuty", spec.accessibleFreeSkip === true);
 check("odmena: symbol divadelnej masky, pokojný obrázok priečelia", scene.symbolReward?.id === "divadelna-maska" && scene.symbolReward.title === "Divadelná maska" && scene.symbolReward.art === "theatreMask" && scene.symbolReward.notice === "Do Zápisníka symbolov pribudol symbol: divadelná maska" && scene.solvedImage?.art === "stageLights" && Boolean(scene.solvedImage.alt));
 
 // 2) odpoveď (z dát) – číslom aj slovom, iba tie
@@ -51,6 +61,7 @@ const beforeSolve = [
   ...Object.values(p.intro), p.guardian.title, p.guardian.text, p.guardian.continueLabel, p.item.title, p.item.description, p.item.view.alt, p.itemNotice, p.goLabel, ...Object.values(p.place).filter(v => typeof v === "string"), p.arriveLabel, p.backLabel,
   scene.location, scene.title, scene.cinematicText, scene.opening.eyebrow, scene.opening.continueLabel, pz.question, pz.fieldNote, pz.wrongText, pz.hints[0], pz.hints[1],
   scene.symbolReward.title, scene.symbolReward.notice, scene.symbolReward.alt, scene.solvedImage.alt, ch2.upcoming.title, ch2.upcoming.backLabel,
+  mg.eyebrow, mg.title, spec.intro, ...spec.hints, ...spec.labels.map(l => l.text), ...spec.zoneNames, spec.artLabel, spec.wrongText, spec.solvedText, spec.continueLabel, spec.skipText,
 ];
 const leaked = beforeSolve.filter(leaks);
 check("odpoveď (číslo ani slovo) nie je v textoch pred vyriešením", leaked.length === 0, leaked.join(" | ").slice(0, 120));
@@ -63,7 +74,7 @@ const repeats4 = h => { const w = words(h); for (let i = 0; i + 4 <= w.length; i
 check("nápovedy neopakujú 4 a viac slov z úlohy po sebe", !pz.hints.some(repeats4));
 
 // kresby a súbory
-const art = read("components/chapter-two/StageLightsShapes.tsx") + read("components/chapter-two/StageLightsArt.tsx") + read("components/chapter-two/TheatreMaskArt.tsx");
+const art = read("components/chapter-two/StageLightsShapes.tsx") + read("components/chapter-two/StageLightsArt.tsx") + read("components/chapter-two/TheatreMaskArt.tsx") + read("components/minigames/StageLightsGame.tsx") + read("components/screens/SceneMiniGameScreen.tsx");
 check("kresby bez textu a bez odpovede slovom", !/<text|<tspan/.test(art) && !wordRe.test(plain(art)));
 const svg = read("docs/nahlady/snd-priecelie-silueta.svg");
 const zonesInSvg = [...svg.matchAll(/<g id="zone-([a-z]+)"/g)].map(m => m[1]);
@@ -105,6 +116,30 @@ const after = E.continueAfterHistory(solved0, ch2);
 check("„Pokračovať“ po histórii: koniec hotových scén (dočasná karta)", after.screen === "finish");
 check("F5 na dočasnej karte: ostane, symbol ostane", E.repairGameProgress(game, after) === after && E.getFoundSymbols(ch2, after).length === 1);
 
+// 4b) mini hra (engine)
+const Z = E.STAGE_LIGHTS_ZONES;
+check("pásma zhora nadol ako v kresbe", JSON.stringify(Z) === JSON.stringify(["sudosie", "napis", "medailony", "balkon", "vchody"]));
+check("začiatok: všetko tmavé; uložený stav: iba rôzne pásma 0–4 vzostupne", JSON.stringify(E.createStageLightsState()) === "[]" && E.isValidStageLightsState([0, 4]) && !E.isValidStageLightsState([4, 0]) && !E.isValidStageLightsState([1, 1]) && !E.isValidStageLightsState([5]) && !E.isValidStageLightsState("x") && !E.isValidStageLightsState([0, 1, 2, 3, 4, 0]));
+check("správny štítok rozsvieti pásmo, zlý nič nezmení", JSON.stringify(E.placeStageLabel([], "vchody", 4)) === "[4]" && JSON.stringify(E.placeStageLabel([4], "sudosie", 0)) === "[0,4]" && JSON.stringify(E.placeStageLabel([], "balkon", 0)) === "[]" && JSON.stringify(E.placeStageLabel([4], "vchody", 4)) === "[4]");
+let lit = [];
+for (const z of ["napis", "vchody", "sudosie", "balkon"]) lit = E.placeStageLabel(lit, z, Z.indexOf(z));
+check("všetko svieti až po piatom pásme", !E.isStageLightsSolved(lit) && E.isStageLightsSolved(E.placeStageLabel(lit, "medailony", 2)) && JSON.stringify(E.getLitStageZones([0, 4])) === JSON.stringify(["sudosie", "vchody"]));
+const atGame = { ...s, flags: { ...s.flags, [scene.opening.seenFlagId]: true } };
+check("po poznámke: mini hra ešte nie je hotová (úloha počká)", !E.isSceneMiniGameDone(atGame, scene) && E.isSceneMiniGameDone(atGame, game.chapters[0].scenes[0]));
+const saved = E.setMinigameState(atGame, mg.id, { hintsRead: 3, values: [0, 4] });
+check("F5 uprostred hry: stav (pásma, nápovedy) ostane, oprava ho nemení", JSON.stringify(E.getSceneMiniGameState(E.repairGameProgress(game, saved), scene)) === JSON.stringify({ hintsRead: 3, values: [0, 4] }) && saved.score === atGame.score);
+const done = E.completeSceneMiniGame(saved, scene, { skipped: false });
+check("vyriešená mini hra: hotová, bez pokuty, body bez zmeny", E.isSceneMiniGameDone(done, scene) && E.getSceneMiniGamePenalty(done, scene) === 0 && done.score === saved.score);
+check("vyriešená mini hra + úloha po 3 nápovedách: 80 bodov", E.solvePuzzle(E.revealHint(E.revealHint(E.revealHint(done, scene), scene), scene), scene, ch2.quests).score === 80);
+const paid = E.completeSceneMiniGame(atGame, scene, { skipped: true });
+check("preskočená mini hra (−10): hotová, pokuta sa zapamätá", E.isSceneMiniGameDone(paid, scene) && paid.flags[mg.skippedFlagId] === true && E.getSceneMiniGamePenalty(paid, scene) === 10);
+check("preskočená mini hra: úloha bez nápovedí 90 bodov, po 3 nápovedách 70", E.solvePuzzle(paid, scene, ch2.quests).score === 90 && E.solvePuzzle(E.revealHint(E.revealHint(E.revealHint(paid, scene), scene), scene), scene, ch2.quests).score === 70);
+check("preskočená mini hra aj pri 0 bodoch na začiatku kapitoly: pokuta sa nestratí", paid.score === 0 && E.solvePuzzle(paid, scene, ch2.quests).score === 90);
+const free = E.completeSceneMiniGame(atGame, scene, { skipped: true, free: true });
+check("čítačka: preskočenie bez pokuty (100 bodov)", E.isSceneMiniGameDone(free, scene) && !free.flags[mg.skippedFlagId] && E.solvePuzzle(free, scene, ch2.quests).score === 100);
+check("hotová mini hra sa druhým dokončením nezmení", E.completeSceneMiniGame(done, scene, { skipped: true }) === done);
+check("kapitola I: úloha bez mini hry scény, body bez zmeny", E.getSceneMiniGamePenalty({ ...E.createNewGameState(), flags: { [mg.skippedFlagId]: true } }, game.chapters[0].scenes[0]) === 0);
+
 // 5) obrazovky
 const page = read("app/page.tsx"), puzzle = read("components/screens/PuzzleScreen.tsx"), history = read("components/screens/HistoryScreen.tsx"), inv = read("components/screens/InventoryScreen.tsx"), menu = read("components/screens/ChapterMenuScreen.tsx"), flow = read("components/game/PuzzleFlow.tsx"), prologueScreen = read("components/screens/ChapterPrologueScreen.tsx"), css = read("app/globals.css");
 check("karta: „Som pri …“ iba keď kapitola má scény", /onArrive=\{\s*currentScene/.test(page) && /onArrive && prologue\.arriveLabel/.test(prologueScreen));
@@ -113,6 +148,14 @@ check("úloha: vlastný text zlej odpovede, poznámka pod úlohou, bez prázdneh
 check("história: obrázok, symbol; artefakt a ďalšia stopa iba ak sú", history.includes("data-solved-image") && history.includes("data-symbol-reward") && /\{scene\.artifact && \(/.test(history) && /scene\.nextReflection \|\| clue \|\| scene\.route/.test(history));
 check("Inventár: Zápisník symbolov iba s nájdenými, Zápisník kódov iba so zámkami", /symbols\.length > 0 && <SymbolNotebook/.test(inv) && /codeNotebook\.length > 0 && <CodeNotebook/.test(inv));
 check("dočasná karta namiesto záveru; menu „Rozohraná“, nie „Dokončená“", page.includes("<ChapterUpcomingScreen") && /unfinishedChapterIds=\{mysteriumGame\.chapters[\s\S]{0,80}chapter\.upcoming/.test(page) && /!unfinishedChapterIds\.includes\(chapter\.id\)/.test(menu));
+const mgGame = read("components/minigames/StageLightsGame.tsx"), shell = read("components/minigames/MiniGame.tsx"), mgScreen = read("components/screens/SceneMiniGameScreen.tsx"), sm = read("lib/soundManager.ts");
+check("poradie: úvodná obrazovka → mini hra → úloha", /seenFlagId\]\s*\?[\s\S]*<SceneOpeningScreen[\s\S]*sceneMiniGame && !isSceneMiniGameDone\(gameState, scene\)\s*\?[\s\S]*<SceneMiniGameScreen[\s\S]*<PuzzleScreen/.test(flow));
+check("mini hra scény: spoločný rám (nápovedy, preskočenie, čítačka) bez číslice a schránky", mgScreen.includes("<MiniGame") && !/digit=/.test(mgScreen) && /digit\?: string/.test(shell) && /if \(digit === undefined\) \{\s*onComplete\(nextResult\)/.test(shell) && /spec\.type === "stageLights"\s*\?\s*spec\.skipText/.test(shell));
+check("rozsvietené priečelie: bez nápovedy a preskočenia, iba „Pokračovať“", /isBoardDone = spec\.type === "stageLights" && isStageLightsSolved\(values\)/.test(shell) && /isBoardDone \? null/.test(shell));
+check("hra: potiahnutie aj ťuknutie štítok + pásmo, vybraný štítok aria-pressed, pásma ako tlačidlá", /setPointerCapture/.test(mgGame) && /elementFromPoint/.test(mgGame) && /aria-pressed=\{selected === label\.zone\}/.test(mgGame) && /data-stage-target=\{index\}/.test(mgGame) && /onClick=\{\(\) => tapZone\(index\)\}/.test(mgGame) && /touch-none/.test(mgGame));
+check("hra: zlé pásmo – zvuk a vibrácia; správne – zvuk pásma, na konci celé priečelie", /soundManager\.play\("minigame-wrong"\);\s*vibrate\(HAPTIC\.wrong\)/.test(mgGame) && /soundManager\.play\("stage-zone-lit"\)/.test(mgGame) && /soundManager\.play\("stage-all-lit"\)/.test(mgGame));
+check("zvuky mini hry sú iba pripravené miesta (ready: false)", /"stage-zone-lit": \{[^}]*ready: false/.test(sm) && /"stage-all-lit": \{[^}]*ready: false/.test(sm) && /`stage-zone-lit\.mp3`[^\n]*chýba/.test(read("docs/ZOZNAM-ZVUKOV.md")));
+check("vibrácia iba kde ju prehliadač vie (Android áno, iPhone nie)", /typeof navigator\.vibrate !== "function"/.test(read("lib/haptics.ts")));
 check("rozsvietenie: trieda „lit“, pri vypnutých animáciách bez prechodu", /\.stage-art \.stage-zone\.lit \.zone/.test(css) && /prefers-reduced-motion[^{]*\{\s*\.stage-art \.zone,\s*\.stage-art \.zs\s*\{\s*transition: none/.test(css));
 
 // 6) dokumenty

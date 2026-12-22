@@ -7754,3 +7754,65 @@ Odpoveď úlohy dodal Miloš počas kódovania. Prvé dve správy obsahovali iba
 **Server:** dočasný server zastavený. Vývojový server pre telefón beží ďalej.
 
 - Krokov od poslednej celej série: 4 z 6.
+
+**Commit:** `993d54a` (bez pushu).
+
+## 22. 12. 2026 – Krok 2b: mini hra „Svetlá na javisku“ (kapitola II, scéna 1)
+
+**Rozhodnutie Miloša pred kódovaním:** schválené mená pásiem „Pásmo 1, najvyššie“ … obsahovali v poslednom mene číslicu, ktorá je zároveň odpoveďou úlohy, a čítačka by ju prečítala pred úlohou. Miloš rozhodol o menách bez čísel: Najvyššie pásmo, Druhé pásmo zhora, Prostredné pásmo, Druhé pásmo zdola, Najnižšie pásmo.
+
+**Čo pribudlo:**
+- **Mini hra scény** (nie predmetu), medzi pátračovou poznámkou a otázkou:
+  - `minigame` v scéne, nový typ `stageLights` (`types/game.ts`),
+  - logika `engine/minigames/stageLights.ts`,
+  - obrazovka `components/screens/SceneMiniGameScreen.tsx`,
+  - hracia plocha `components/minigames/StageLightsGame.tsx`,
+  - poradie v `components/game/PuzzleFlow.tsx`.
+- **Spoločný rám `MiniGame.tsx`:**
+  - číslica a tajná schránka sú nepovinné, bez číslice sa po hre hneď pokračuje,
+  - text v potvrdení preskočenia podľa hry,
+  - po rozsvietení všetkého ostane iba „Pokračovať“.
+  - Mini hry kapitoly I sa nezmenili (overené testami nižšie).
+- **Hra:**
+  - Ovládanie: štítok sa potiahne na pásmo, alebo sa ťukne na štítok a potom na pásmo. Ťahaný štítok ide s prstom.
+  - Kresba: výrez strednej budovy zo siluety, aby boli pásma dosť vysoké na ťuknutie (aspoň 44 px aj na 320 px).
+  - Správne pásmo: rozsvieti sa (bez prechodu pri vypnutých animáciách) a čítačka ho oznámi.
+  - Zlé pásmo: text zo zadania, zvuk `minigame-wrong`, vibrácia.
+  - Ťuknutie na pásmo bez štítka: „Najprv ťukni na štítok.“ (krátky pokyn, nebol v zadaní).
+- **Nápovedy a preskočenie:**
+  - nápovedy v hre zadarmo (texty od Miloša),
+  - „Preskočiť (−10 bodov)“ po troch nápovedách alebo po 2 minútach, v potvrdení text „Pokračuješ rovno k úlohe, ale z bodov za ňu sa strhne 10 bodov.“ (doplnený, nebol v zadaní),
+  - pre čítačku „Preskočiť bez pokuty“.
+- **Body pri preskočení:** pokuta sa strhne až z bodov za úlohu (príznak `kap2_divadlo_svetla_preskocene`). Na začiatku kapitoly II má hráč 0 bodov a okamžitá pokuta by sa stratila. Úloha po preskočení dáva 90 bodov, po troch nápovedách 70.
+- **F5:**
+  - rozsvietené pásma a nápovedy ostanú (`minigameState`),
+  - hotová hra (`kap2_divadlo_svetla_hotove`) sa už neukáže.
+- **Zvuky:**
+  - `stage-zone-lit` a `stage-all-lit` sú iba pripravené miesta (`ready: false`),
+  - zapísané v `docs/ZOZNAM-ZVUKOV.md` (hra má teraz 26 zvukov).
+  - Vibrácia je iba tam, kde ju prehliadač vie (Android).
+- **Odpoveď úlohy:** v mini hre (štítky, nápovedy, mená pásiem, texty pre čítačku, názvy súborov) nie je číslicou ani slovom. Overuje to Node test aj test v prehliadači.
+- **Dokumenty:** `MECHANIKY-SUPIS` (nová časť o mini hre), `KONTROLA` (zvuky a ťahanie na Androide aj iPhone), `ZOZNAM-ZVUKOV`.
+- `data/chapter-one/` sa nemenil.
+
+**Testy:**
+- typecheck OK, lint zmenených súborov OK.
+  - Lint celého priečinka hlási 10 starších chýb v súboroch truhlice, ktorých som sa nedotkol.
+- **Node: 49 z 49 OK.**
+  - `kap2s1-test` má 78 kontrol: texty a nápovedy hry, mená pásiem bez čísel, rozsvietenie, uložený stav, body 80, 90, 70 a 100, poradie obrazoviek, zvuky.
+  - `o14-test` je upravený na 26 zvukov. V prvom behu zlyhal, lebo zvukov pribudlo, opravené.
+- **Prehliadač** (hotová verzia na dočasnom porte 3100):
+  - `kap2s1` v oboch režimoch OK:
+    - nápovedy, zlé pásmo, ťuknutie, ťahanie prstom a F5,
+    - rozsvietené priečelie a úloha za 80 bodov,
+    - na 320 px preskočenie (90 bodov), pre čítačku bez pokuty (100 bodov).
+  - Prvý beh mal chyby (všetko ostatné boli iba následky):
+    - v hre sa po zlom pásme neukázal pokyn „Najprv ťukni na štítok.“, opravené,
+    - v teste bolo ťahanie pod hornou lištou hry a kontrola tlačidiel bola zle zapísaná, opravené.
+  - Mini hry kapitoly I: N1, O15, O16, O18, O20 OK (jeden režim).
+  - O19 OK, test nápovedí O1 OK (jeden režim).
+- Celú sériu som nespúšťal.
+
+**Server:** dočasný server zastavený. Vývojový server pre telefón beží ďalej.
+
+- Krokov od poslednej celej série: 5 z 6.

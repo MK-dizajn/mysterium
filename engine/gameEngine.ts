@@ -14,6 +14,7 @@ import {
   isChapterFinished,
 } from "./gameProgress";
 import { calculatePuzzleScore } from "./gameScoring";
+import { getSceneMiniGamePenalty } from "./minigames/stageLights";
 import { runSceneEvents } from "./events";
 import { startFinale } from "./finale";
 
@@ -206,7 +207,11 @@ export function solvePuzzle(
   }
 
   const hintsUsed = getHintsUsed(gameState, scene);
-  const score = calculatePuzzleScore(hintsUsed);
+  // Preskočená mini hra scény (s pokutou) sa strhne z bodov za úlohu.
+  const score = Math.max(
+    0,
+    calculatePuzzleScore(hintsUsed) - getSceneMiniGamePenalty(gameState, scene)
+  );
 
   let nextState = addScore(gameState, score);
 

@@ -60,7 +60,7 @@ export const chapterTwo: Chapter = {
      * Scéna 1 – Svetlá na javisku (krok 2a, 22. 12. 2026): pátračova poznámka,
      * úloha s nápovedami, história miesta až po správnej odpovedi, symbol
      * masky do Zápisníka symbolov a pokojný obrázok rozsvieteného priečelia.
-     * Mini hra „Svetlá na javisku“ pribudne v kroku 2b (medzi poznámkou a úlohou).
+     * Mini hra „Svetlá na javisku“ (krok 2b) je medzi poznámkou a úlohou.
      * Odpoveď je iba v acceptedAnswers, v 3. nápovede a v histórii (tá sa
      * ukáže až po vyriešení). Video a hlas scény pribudnú neskôr.
      */
@@ -77,6 +77,46 @@ export const chapterTwo: Chapter = {
         eyebrow: "Pátračova poznámka",
         continueLabel: "Pokračovať",
         seenFlagId: "kap2_divadlo_poznamka_precitana",
+      },
+      // Mini hra (krok 2b): štítky k pásmam priečelia, potom otázka.
+      // Mená pásiem pre čítačku sú bez čísel (rozhodnutie Miloša, 22. 12. 2026).
+      minigame: {
+        id: "kap2-divadlo-svetla",
+        eyebrow: "Historická budova SND",
+        title: "Svetlá na javisku",
+        doneFlagId: "kap2_divadlo_svetla_hotove",
+        skippedFlagId: "kap2_divadlo_svetla_preskocene",
+        spec: {
+          type: "stageLights",
+          intro:
+            "Priraď každý štítok k časti priečelia. Potiahni ho, alebo ťukni na štítok a potom na pásmo.",
+          hints: [
+            "Začni tým, čo poznáš z pohľadu zdola: vchody sú úplne dole.",
+            "Súsošie stojí na samom vrchu budovy, balkón je tesne nad vchodmi.",
+            "Zhora nadol: súsošie, nápis, medailóny, balkón, vchody.",
+          ],
+          accessibleFreeSkip: true,
+          labels: [
+            { zone: "napis", text: "Nápis" },
+            { zone: "sudosie", text: "Súsošie na streche" },
+            { zone: "medailony", text: "Medailóny s bustami" },
+            { zone: "balkon", text: "Balkón" },
+            { zone: "vchody", text: "Vchody" },
+          ],
+          zoneNames: [
+            "Najvyššie pásmo",
+            "Druhé pásmo zhora",
+            "Prostredné pásmo",
+            "Druhé pásmo zdola",
+            "Najnižšie pásmo",
+          ],
+          artLabel: "Tmavá silueta priečelia divadla, pásma zhora nadol.",
+          wrongText: "Sem to nepatrí. Skús iné pásmo.",
+          solvedText:
+            "Priečelie svieti. Teraz sa na budovu pozri naozaj, tentoraz bez štítkov.",
+          continueLabel: "Pokračovať",
+          skipText: "Pokračuješ rovno k úlohe, ale z bodov za ňu sa strhne 10 bodov.",
+        },
       },
       investigation: {
         objective: "Koľko medailónov s bustami zdobí priečelie?",

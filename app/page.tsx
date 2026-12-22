@@ -64,6 +64,7 @@ import {
   leaveFinalePlace,
   markCodeDigitFound,
   setMinigameState,
+  completeSceneMiniGame,
   skipCodeDigit,
   markFinalePhotoAssembled,
   openFinaleChest,
@@ -572,6 +573,20 @@ export default function Home() {
           onRevealHint={() => {
             setGameState((currentState) =>
               revealHint(currentState, currentScene)
+            );
+          }}
+          onMiniGameStateChange={(state) => {
+            const minigameId = currentScene.minigame?.id;
+
+            if (minigameId) {
+              setGameState((currentState) =>
+                setMinigameState(currentState, minigameId, state)
+              );
+            }
+          }}
+          onMiniGameComplete={(result) => {
+            setGameState((currentState) =>
+              completeSceneMiniGame(currentState, currentScene, result)
             );
           }}
           onSolved={() => {

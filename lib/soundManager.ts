@@ -19,6 +19,9 @@ export type SoundId =
   // Tajný atrament (scéna 5): praskanie plameňa (slučka) a obrátenie mapy.
   | "candle-flame"
   | "paper-flip"
+  // Svetlá na javisku (kapitola II, scéna 1): pásmo sa rozsvieti, celé priečelie.
+  | "stage-zone-lit"
+  | "stage-all-lit"
   // Zámky truhlice (úprava 4, krok T2).
   | "chest-dial-click"
   | "chest-lock-open"
@@ -88,6 +91,9 @@ const sounds: Record<SoundId, SoundConfig> = {
   // Plameň je slučka počas ťahania sviečky (startLoop/stopLoop): stíši ho hlas aj video.
   "candle-flame": { src: "/sounds/candle-flame.mp3", volume: 0.3, loop: true },
   "paper-flip": { src: "/sounds/paper-flip.mp3", volume: 0.4 },
+  // Kapitola II, scéna 1 (22. 12. 2026): iba pripravené miesta, súbory ešte nie sú.
+  "stage-zone-lit": { src: "/sounds/stage-zone-lit.mp3", volume: 0.5, ready: false },
+  "stage-all-lit": { src: "/sounds/stage-all-lit.mp3", volume: 0.6, ready: false },
   // Truhlica vo finále (3D aj 2D).
   "chest-dial-click": { src: "/sounds/chest-dial-click.mp3", volume: 0.4 },
   "chest-lock-open": { src: "/sounds/chest-lock-open.mp3", volume: 0.7 },

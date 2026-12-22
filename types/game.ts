@@ -209,7 +209,46 @@ export type MiniGameSpec = {
       /** Oznámenia, keď sa objaví čiara a keď vzor (bez číslice). */
       stageTexts: [string, string];
     }
+  | {
+      /**
+       * Svetlá na javisku (kapitola II, scéna 1): tmavá silueta priečelia a štítky
+       * s časťami budovy. Hráč priradí štítok k pásmu (potiahnutím, alebo ťuknutím
+       * na štítok a potom na pásmo); správne pásmo sa rozsvieti. Číslicu nedáva.
+       */
+      type: "stageLights";
+      /** Štítky v poradí, v akom ich hráč vidí; zone = pásmo, kam štítok patrí. */
+      labels: { zone: StageLightsZone; text: string }[];
+      /** Mená pásiem zhora nadol pre čítačku (neutrálne podľa polohy, bez čísel). */
+      zoneNames: [string, string, string, string, string];
+      /** Popis kresby pre čítačku. */
+      artLabel: string;
+      /** Text pri zlom pásme. */
+      wrongText: string;
+      /** Text po rozsvietení všetkých pásiem. */
+      solvedText: string;
+      /** Tlačidlo po rozsvietení (pokračuje k úlohe). */
+      continueLabel: string;
+      /** Text v potvrdení „Preskočiť“ (číslicu táto hra nedáva). */
+      skipText: string;
+    }
 );
+
+/** Pásma priečelia divadla zhora nadol (kapitola II, scéna 1). */
+export type StageLightsZone = "sudosie" | "napis" | "medailony" | "balkon" | "vchody";
+
+/**
+ * Mini hra scény pred úlohou (nie na predmete): po úvodnej obrazovke, pred otázkou.
+ * Stav sa ukladá v minigameState pod id; doneFlagId = hra skončila (vyriešená alebo
+ * preskočená), skippedFlagId = preskočená s pokutou (strhne sa pri vyriešení úlohy).
+ */
+export type SceneMiniGame = {
+  id: string;
+  eyebrow: string;
+  title: string;
+  spec: MiniGameSpec;
+  doneFlagId: string;
+  skippedFlagId: string;
+};
 
 /**
  * Uložený stav jednej mini hry (prečítané nápovedy a nastavenie: číselníky,
@@ -515,6 +554,8 @@ export type Scene = {
    * nepotvrdí, úloha sa neukáže; nad úlohou sa text potom už neopakuje.
    */
   opening?: SceneOpening;
+  /** Mini hra po úvodnej obrazovke, pred otázkou (bez číslice). */
+  minigame?: SceneMiniGame;
 
   investigation?: Investigation;
   detectiveNote?: DetectiveNote;

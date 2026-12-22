@@ -9,10 +9,13 @@ import {
   createScalesState,
   createSecretInkState,
   createSlidingPuzzleState,
+  createStageLightsState,
   isValidCryptexState,
   isValidScalesState,
   isValidSecretInkState,
   isValidSlidingState,
+  isValidStageLightsState,
+  isStageLightsSolved,
 } from "../../engine";
 import { soundManager } from "../../lib/soundManager";
 import { ActionButton } from "../ui/ActionButton";
@@ -21,11 +24,13 @@ import { DateDialsGame } from "./DateDialsGame";
 import { ScalesGame } from "./ScalesGame";
 import { SecretInkGame } from "./SecretInkGame";
 import { SlidingPuzzleGame } from "./SlidingPuzzleGame";
+import { StageLightsGame } from "./StageLightsGame";
 import { SecretCompartment, type CompartmentToothArt } from "./SecretCompartment";
 
 type MiniGameProps = {
   spec: MiniGameSpec;
-  digit: string;
+  /** Číslica v tajnej schránke; bez nej (mini hra scény) sa po hre hneď pokračuje. */
+  digit?: string;
   /** Zub kľúča, ktorý leží v tajnej schránke (ak predmet je zub). */
   tooth?: CompartmentToothArt;
   introId: string;
@@ -59,6 +64,11 @@ function getInitialValues(spec: MiniGameSpec, saved?: number[]) {
   if (spec.type === "secretInk") {
     // Poškodený uložený stav: mapa líce hore, nič zohriate.
     return isValidSecretInkState(saved) ? saved : createSecretInkState();
+  }
+
+  if (spec.type === "stageLights") {
+    // Poškodený uložený stav: všetky pásma tmavé.
+    return isValidStageLightsState(saved) ? saved : createStageLightsState();
   }
 
   return saved ?? createDateDialsState(spec);
@@ -121,11 +131,17 @@ export function MiniGame({
   }
 
   function finish(nextResult: { skipped: boolean; free?: boolean }) {
+    // Bez číslice (mini hra scény) nie je schránka: hneď ďalej.
+    if (digit === undefined) {
+      onComplete(nextResult);
+      return;
+    }
+
     setResult(nextResult);
     setPhase("opening");
   }
 
-  if (phase === "opening") {
+  if (phase === "opening" && digit !== undefined) {
     return (
       <SecretCompartment
         digit={digit}
@@ -139,6 +155,8 @@ export function MiniGame({
   }
 
   const canSkip = hintsRead >= 3 || isSkipTimeUp;
+  // Svetlá na javisku: všetko svieti, ostáva iba „Pokračovať“ (bez nápovedy a preskočenia).
+  const isBoardDone = spec.type === "stageLights" && isStageLightsSolved(values);
 
   return (
     <div data-minigame className="w-full" onPointerDown={registerActivity} onKeyDown={registerActivity}>
@@ -209,6 +227,18 @@ export function MiniGame({
         />
       )}
 
+      {phase === "play" && spec.type === "stageLights" && (
+        <StageLightsGame
+          spec={spec}
+          values={values}
+          onChange={(next) => {
+            setValues(next);
+            save({ values: next });
+          }}
+          onSolved={() => finish({ skipped: false })}
+        />
+      )}
+
       <div aria-live="polite" className="w-full">
         {spec.hints.slice(0, hintsRead).map((hint, index) => (
           <p
@@ -219,20 +249,22 @@ export function MiniGame({
             {hint}
           </p>
         ))}
-        {isHintOffered && hintsRead < 3 && phase === "play" && (
+        {isHintOffered && hintsRead < 3 && phase === "play" && !isBoardDone && (
           <p className="mt-3 text-sm italic text-amber-100/80">
             Potrebuješ pomoc? Ťukni na „Nápoveda“.
           </p>
         )}
       </div>
 
-      {phase === "confirmSkip" ? (
+      {isBoardDone ? null : phase === "confirmSkip" ? (
         <div role="alertdialog" aria-labelledby="minigame-skip-title" className="mt-4 rounded-2xl border border-amber-300/30 bg-slate-900 p-4">
           <p id="minigame-skip-title" className="font-bold text-amber-100">
             Preskočiť túto hru?
           </p>
           <p className="mt-1 text-sm leading-6 text-slate-300">
-            {`Číslicu dostaneš, ale strhne sa ${SKIP_PENALTY} bodov.`}
+            {spec.type === "stageLights"
+              ? spec.skipText
+              : `Číslicu dostaneš, ale strhne sa ${SKIP_PENALTY} bodov.`}
           </p>
           <div className="mt-3 flex flex-col gap-3">
             <ActionButton variant="danger" onClick={() => finish({ skipped: true })}>

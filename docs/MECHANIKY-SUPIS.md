@@ -236,7 +236,7 @@ Stav k 20. 11. 2026. Dokument opisuje, čo hra **robí dnes**. Návrh zmien je v
 - **Prechod z úvodu:** karta „Ďalšie miesto“ má od kroku 2a tlačidlo „Som pri divadle“ (`arriveLabel`). Úvod kapitoly trvá, kým ho hráč neťukne (príznak `prologue_arrived`, `engine/prologue.ts`: `isPrologueActive`, `arriveAtFirstScene`). Dovtedy oprava uloženia nechá hráča na úvode.
 - **Priebeh:**
   1. „Pátračova poznámka“: názov scény a text, tlačidlo „Pokračovať“ (`components/screens/SceneOpeningScreen.tsx`, pole `opening`; po ťuknutí príznak, F5 sa k poznámke nevráti).
-  2. (krok 2b) mini hra „Svetlá na javisku“.
+  2. Mini hra „Svetlá na javisku“ (krok 2b, pozri nižšie).
   3. Úloha s otázkou, stále viditeľnou poznámkou pri lešení (`fieldNote`) a vlastným textom zlej odpovede (`wrongText`). Nad úlohou sa poznámka už neopakuje, citát „Hlas pátrača“ sa pri prázdnom texte nezobrazí.
      - Nápovedy −5, −5 a −10 bodov, tretia „Ukázať odpoveď“. Hráč potom odpoveď ešte napíše ako v kapitole I.
      - Odpoveď prijme číslom aj slovom (bez ohľadu na veľké písmená a diakritiku).
@@ -251,6 +251,33 @@ Stav k 20. 11. 2026. Dokument opisuje, čo hra **robí dnes**. Návrh zmien je v
   - Má 5 pásiem zhora nadol: súsošie, nápis, medailóny, balkón, vchody. Rozsvietené pásmo má triedu `lit`, pri vypnutých animáciách bez prechodu.
   - Pásmo medailónov je iba pás a nápis je prázdny, kresba nemá text.
   - Maska je zástupná kresba v kóde (`TheatreMaskArt.tsx`).
+
+#### Mini hra „Svetlá na javisku“ (krok 2b, 22. 12. 2026)
+
+- **Kde:** po pátračovej poznámke, pred otázkou. Je to mini hra scény (`minigame` v scéne, typ `stageLights`), nie predmetu, a nedáva číslicu.
+  - Kód: `components/minigames/StageLightsGame.tsx`, `components/screens/SceneMiniGameScreen.tsx`, `engine/minigames/stageLights.ts`.
+  - Používa spoločný rám mini hier `MiniGame.tsx`. Číslica a tajná schránka sú v ňom od kroku 2b nepovinné. Bez číslice sa po hre hneď pokračuje.
+- **Hra:**
+  - Hore je 5 štítkov: Nápis, Súsošie na streche, Medailóny s bustami, Balkón, Vchody. Pod nimi je tmavá silueta strednej budovy s piatimi pásmami.
+  - Štítok sa dá potiahnuť prstom (alebo myšou) na pásmo, alebo sa ťukne na štítok a potom na pásmo. Druhý spôsob funguje aj s klávesnicou a čítačkou.
+  - Správne pásmo sa rozsvieti (trieda `lit`, pri vypnutých animáciách bez prechodu) a štítok zmizne.
+  - Zlé pásmo: „Sem to nepatrí. Skús iné pásmo.“, štítok ostane, krátky zvuk `minigame-wrong` a vibrácia.
+  - Ťuknutie na pásmo bez vybraného štítka: „Najprv ťukni na štítok.“
+  - Keď svietia všetky pásma: „Priečelie svieti. Teraz sa na budovu pozri naozaj, tentoraz bez štítkov.“ a „Pokračovať“, potom otázka.
+- **Čítačka:**
+  - Pásma majú iba mená podľa polohy, bez čísel (rozhodnutie Miloša): Najvyššie pásmo, Druhé pásmo zhora, Prostredné pásmo, Druhé pásmo zdola, Najnižšie pásmo.
+  - Číslo by prezradilo odpoveď úlohy, preto tam nie je.
+  - Po rozsvietení čítačka oznámi napríklad „Najnižšie pásmo svieti: Vchody.“
+- **Nápovedy:** v hre zadarmo, tri stupne podľa zadania.
+- **Preskočenie:**
+  - „Preskočiť (−10 bodov)“ je dostupné po troch nápovedách alebo po 2 minútach.
+  - Pokuta sa strhne z bodov za úlohu pri jej vyriešení (príznak `kap2_divadlo_svetla_preskocene`). Na začiatku kapitoly má hráč 0 bodov, takže okamžitá pokuta by sa stratila.
+  - Body za úlohu: bez nápovedí 90, po troch nápovedách 70.
+  - Pre čítačku je „Preskočiť bez pokuty“.
+- **Uloženie:** rozsvietené pásma a prečítané nápovedy sa ukladajú (`minigameState`), F5 pokračuje. Hotová hra má príznak `kap2_divadlo_svetla_hotove`, po F5 sa už neukáže.
+- **Zvuky a vibrácia:**
+  - `stage-zone-lit` (pásmo) a `stage-all-lit` (celé priečelie) sú iba pripravené miesta (`ready: false`, `docs/ZOZNAM-ZVUKOV.md`).
+  - Vibrácia je iba tam, kde ju prehliadač vie (Android áno, iPhone nie).
 
 ### Testy
 
