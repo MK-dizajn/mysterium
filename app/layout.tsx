@@ -40,9 +40,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
+    // suppressHydrationWarning iba na <html>: prehliadač alebo aplikácia v telefóne
+    // pridáva vlastné atribúty (napríklad __gcrremoteframetoken), ktoré v kóde nie sú.
     <html
       lang="sk"
       className={`${geistSans.variable} ${geistMono.variable} ${patrickHand.variable} ${sourceSerif.variable} h-full antialiased`}
+      suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col">{children}</body>
     </html>

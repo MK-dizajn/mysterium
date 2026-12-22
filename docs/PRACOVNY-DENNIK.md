@@ -7601,3 +7601,19 @@ Test O10 kontroluje aj toto doplnenie (3 nové kontroly), Node 48 zo 48 OK. Ciel
 **Server:** zastavený, žiadne procesy nebežia.
 
 - Krokov od poslednej celej série: 1 z 6 (nastavenie vývojového servera sa nepočíta ako krok hry).
+
+## 22. 12. 2026 – Hlásenie o hydratácii na mobile (suppressHydrationWarning na <html>)
+
+**Čo sa stalo:** Pri skúške kapitoly II na mobile (vývojový server cez Wi-Fi, `.env.local` vytvorený a overený, git ho nevidí) sa ukázalo hlásenie o hydratácii. Na značke `<html>` pribudol atribút `__gcrremoteframetoken`, ktorý v kóde nie je. Pridáva ho prehliadač alebo aplikácia v telefóne.
+
+**Zmena:** v `app/layout.tsx` má iba značka `<html>` atribút `suppressHydrationWarning`, s krátkou poznámkou prečo. Iné prvky sa nemenili. Pre hráča sa nič nemení; React iba nehlási rozdiel v atribútoch samotnej značky `<html>`.
+
+**Overenie (podľa pokynu, bez ďalších testov):**
+- typecheck OK,
+- lint `app/layout.tsx` OK,
+- build OK,
+- vývojový server pre telefón počas toho bežal ďalej a odpovedal.
+
+**Server:** vývojový server beží pre Milošovu skúšku na mobile; zastaví sa (`npm run stop`), keď Miloš napíše, že skončil.
+
+- Krokov od poslednej celej série: 1 z 6.
