@@ -1,4 +1,9 @@
 @import "tailwindcss";
+/* Kapitola II, scéna 1 – farby a rozsvietenie siluety priečelia (vygenerované zo SVG v docs/nahlady). */
+@import "../components/chapter-two/stage-lights.css";
+
+/* Tailwind nečíta priečinok docs (návrhy a SVG; pri čítaní SVG server pre mobil spadol). */
+@source not "../docs";
 
 :root {
   --background: #ffffff;
@@ -2285,41 +2290,3 @@ body {
   }
 }
 
-/*
- * Kapitola II, scéna 1 – silueta priečelia (components/chapter-two/StageLightsArt.tsx).
- * Pásmo sa rozsvieti triedou „lit“ (farby zo siluety); pri vypnutých animáciách bez prechodu.
- */
-.stage-art .zone {
-  fill: #3b352c;
-  transition: fill 0.6s;
-}
-
-.stage-art .stage-zone.lit .zone {
-  fill: #f6e7b4;
-}
-
-.stage-art .zs {
-  fill: none;
-  stroke: #3b352c;
-  stroke-width: 4;
-  stroke-linecap: round;
-  transition: stroke 0.6s;
-}
-
-.stage-art .stage-zone.lit .zs {
-  stroke: #f6e7b4;
-}
-
-.stage-art .zd {
-  fill: none;
-  stroke: #1f1c18;
-  stroke-opacity: 0.55;
-  stroke-width: 1.2;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .stage-art .zone,
-  .stage-art .zs {
-    transition: none;
-  }
-}

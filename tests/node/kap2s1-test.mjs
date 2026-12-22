@@ -162,7 +162,23 @@ check("hra: potiahnutie aj ťuknutie štítok + pásmo, vybraný štítok aria-p
 check("hra: zlé pásmo – zvuk a vibrácia; správne – zvuk pásma, na konci celé priečelie", /soundManager\.play\("minigame-wrong"\);\s*vibrate\(HAPTIC\.wrong\)/.test(mgGame) && /soundManager\.play\("stage-zone-lit"\)/.test(mgGame) && /soundManager\.play\("stage-all-lit"\)/.test(mgGame));
 check("zvuky mini hry sú iba pripravené miesta (ready: false)", /"stage-zone-lit": \{[^}]*ready: false/.test(sm) && /"stage-all-lit": \{[^}]*ready: false/.test(sm) && /`stage-zone-lit\.mp3`[^\n]*chýba/.test(read("docs/ZOZNAM-ZVUKOV.md")));
 check("vibrácia iba kde ju prehliadač vie (Android áno, iPhone nie)", /typeof navigator\.vibrate !== "function"/.test(read("lib/haptics.ts")));
-check("rozsvietenie: trieda „lit“, pri vypnutých animáciách bez prechodu", /\.stage-art \.stage-zone\.lit \.zone/.test(css) && /prefers-reduced-motion[^{]*\{\s*\.stage-art \.zone,\s*\.stage-art \.zs\s*\{\s*transition: none/.test(css));
+// Od 22. 12. 2026 (nová silueta s farbami cez CSS premenné): štýly sa generujú zo <style> v SVG
+// do components/chapter-two/stage-lights.css; farby sa tu porovnávajú priamo so SVG.
+const stageCss = read("components/chapter-two/stage-lights.css");
+const svgStyle = svg.match(/<style>([\s\S]*?)<\/style>/)?.[1] ?? "";
+const varsOf = block => Object.fromEntries([...(block ?? "").matchAll(/--([a-z0-9]+):\s*([^;}\s]+)/g)].map(m => [m[1], m[2]]));
+const svgDark = varsOf(svgStyle.match(/(?:^|\n)svg\{([^}]*)\}/)?.[1]), svgAll = varsOf(svgStyle.match(/svg\.all-lit\{([^}]*)\}/)?.[1]);
+const cssDark = varsOf(stageCss.match(/\n\.stage-art \{([^}]*)\}/)?.[1]), cssAll = varsOf(stageCss.match(/\.stage-art\.all-lit \{([^}]*)\}/)?.[1]);
+check("štýly priečelia: pripojené v globals.css, staré krémové pravidlá preč, Tailwind nečíta docs", /@import "\.\.\/components\/chapter-two\/stage-lights\.css";/.test(css) && /@source not "\.\.\/docs";/.test(css) && !/f6e7b4|stage-zone\.lit/.test(css));
+check("štýly priečelia: každé pravidlo iba pre .stage-art (neovplyvní iné obrázky)", [...stageCss.replace(/\/\*[\s\S]*?\*\//g, "").replace(/@media[^{]*\{/g, "").matchAll(/([^{}]+)\{[^{}]*\}/g)].every(m => m[1].split(",").every(s => s.trim().startsWith(".stage-art"))));
+check("štýly priečelia: tmavé aj all-lit premenné rovnaké ako v SVG", Object.keys(svgDark).length > 10 && JSON.stringify(cssDark) === JSON.stringify(svgDark) && Object.keys(svgAll).length > 10 && JSON.stringify(cssAll) === JSON.stringify(svgAll));
+const zoneLitSvg = z => svgStyle.match(new RegExp(`#zone-${z}\\.lit[^{]*\\{--zone:([^}]+)\\}`))?.[1];
+const zoneLitCss = z => stageCss.match(new RegExp(`\\[data-stage-zone="${z}"\\]\\.lit[^{]*\\{\\s*--zone:([^;]+);`))?.[1];
+check("štýly priečelia: farba každého rozsvieteného pásma ako v SVG", ["sudosie", "napis", "medailony", "balkon", "vchody"].every(z => zoneLitSvg(z) && zoneLitSvg(z) === zoneLitCss(z)));
+check("štýly priečelia: prechod 0,8 s, pri vypnutých animáciách bez prechodu", /\.stage-art path,[\s\S]*?\{\s*transition:fill \.8s ease,stroke \.8s ease;/.test(stageCss) && /prefers-reduced-motion: reduce\) \{\s*\.stage-art path,[\s\S]*?transition:none;/.test(stageCss));
+const usedVars = new Set([...shapes.matchAll(/var\(--([a-z0-9]+)\)/g)].map(m => m[1]));
+check("kresba: bez pevných farieb a bez <use>, každá premenná má tmavú aj all-lit hodnotu", !/ (fill|stroke)="#/.test(shapes) && !/<use|<defs|\sid="/.test(shapes) && usedVars.size > 10 && [...usedVars].every(v => v in cssDark && (v === "zone" || v in cssAll)));
+check("koreň kresby dostane „all-lit“, keď svietia všetky pásma (mini hra aj História)", /isAllLit = STAGE_ZONES\.every\(isLit\)/.test(read("components/chapter-two/StageLightsArt.tsx")) && /`stage-art\$\{isAllLit \? " all-lit" : ""\}/.test(read("components/chapter-two/StageLightsArt.tsx")));
 
 // 6) dokumenty
 const media = read("docs/MEDIA-LICENCIE.md"), kontrola = read("docs/KONTROLA-PRED-VYDANIM.md");

@@ -1,0 +1,158 @@
+/*
+ * Generated from docs/nahlady/snd-priecelie-silueta.svg (its <style>, limited to .stage-art).
+ * Do not edit by hand. Zones light up with class "lit" on [data-stage-zone]; when all are lit,
+ * class "all-lit" on the svg lights the rest of the building. Transition off for reduced motion.
+ */
+.stage-art {
+  --c14110e:#14110e;
+  --c14120e:#14120e;
+  --c15120f:#15120f;
+  --c15130f:#15130f;
+  --c16130f:#16130f;
+  --c1a1712:#1a1712;
+  --c1b1814:#1b1814;
+  --c1d2a1c:#1d2a1c;
+  --c1f1b16:#1f1b16;
+  --c1f1c18:#1f1c18;
+  --c211d17:#211d17;
+  --c221e18:#221e18;
+  --c25272b:#25272b;
+  --c26221c:#26221c;
+  --c27221b:#27221b;
+  --c29241d:#29241d;
+  --c2a251e:#2a251e;
+  --c2a261f:#2a261f;
+  --c2a2620:#2a2620;
+  --c2c2720:#2c2720;
+  --c2d2923:#2d2923;
+  --c2f2a22:#2f2a22;
+  --c33302a:#33302a;
+  --c34302a:#34302a;
+  --c34373c:#34373c;
+  --c35302a:#35302a;
+  --c3a342b:#3a342b;
+  --c3a3d42:#3a3d42;
+  --c3f392f:#3f392f;
+  --c443e34:#443e34;
+  --c6a2f26:#6a2f26;
+  --c7a3a2a:#7a3a2a;
+  --c7a6a42:#7a6a42;
+  --zone:#3b352c;
+}
+
+.stage-art.all-lit {
+  --c14110e:#5a4a38;
+  --c14120e:#5b5951;
+  --c15120f:#2b3240;
+  --c15130f:#15130f;
+  --c16130f:#3a2f28;
+  --c1a1712:#8a8f98;
+  --c1b1814:#6a5a42;
+  --c1d2a1c:#1d2a1c;
+  --c1f1b16:#d8c690;
+  --c1f1c18:#1f1c18;
+  --c211d17:#b8987a;
+  --c221e18:#4a3a2c;
+  --c25272b:#a3abb6;
+  --c26221c:#a79e86;
+  --c27221b:#e4d2a0;
+  --c29241d:#ead9a8;
+  --c2a251e:#c9b684;
+  --c2a261f:#a98c68;
+  --c2a2620:#8a7552;
+  --c2c2720:#e6d5a2;
+  --c2d2923:#efe4c4;
+  --c2f2a22:#ece2c2;
+  --c33302a:#d9c99a;
+  --c34302a:#d9c99a;
+  --c34373c:#7d8590;
+  --c35302a:#f1e7cb;
+  --c3a342b:#f2e9cf;
+  --c3a3d42:#7f8791;
+  --c3f392f:#cdbb8c;
+  --c443e34:#f2e9cf;
+  --c6a2f26:#6a2f26;
+  --c7a3a2a:#7a3a2a;
+  --c7a6a42:#ffdf8a;
+}
+
+.stage-art .zone {
+  fill:var(--zone);
+}
+
+.stage-art .zs {
+  fill:none;
+  stroke-width:4;
+  stroke-linecap:round;
+  stroke:var(--zone);
+}
+
+.stage-art .zd {
+  fill:none;
+  stroke:#1f1c18;
+  stroke-opacity:.55;
+  stroke-width:1.2;
+}
+
+.stage-art [data-stage-zone="sudosie"] {
+  --zone:#3b352c;
+}
+
+.stage-art [data-stage-zone="sudosie"].lit,
+.stage-art [data-stage-zone="sudosie"] .lit {
+  --zone:#cfc6ad;
+}
+
+.stage-art [data-stage-zone="napis"] {
+  --zone:#3b352c;
+}
+
+.stage-art [data-stage-zone="napis"].lit,
+.stage-art [data-stage-zone="napis"] .lit {
+  --zone:#f1e4b8;
+}
+
+.stage-art [data-stage-zone="medailony"] {
+  --zone:#3b352c;
+}
+
+.stage-art [data-stage-zone="medailony"].lit,
+.stage-art [data-stage-zone="medailony"] .lit {
+  --zone:#f3ead0;
+}
+
+.stage-art [data-stage-zone="balkon"] {
+  --zone:#3b352c;
+}
+
+.stage-art [data-stage-zone="balkon"].lit,
+.stage-art [data-stage-zone="balkon"] .lit {
+  --zone:#f6efd9;
+}
+
+.stage-art [data-stage-zone="vchody"] {
+  --zone:#3b352c;
+}
+
+.stage-art [data-stage-zone="vchody"].lit,
+.stage-art [data-stage-zone="vchody"] .lit {
+  --zone:#e3b963;
+}
+
+.stage-art path,
+.stage-art rect,
+.stage-art circle,
+.stage-art polygon,
+.stage-art ellipse {
+  transition:fill .8s ease,stroke .8s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage-art path,
+  .stage-art rect,
+  .stage-art circle,
+  .stage-art polygon,
+  .stage-art ellipse {
+    transition:none;
+  }
+}

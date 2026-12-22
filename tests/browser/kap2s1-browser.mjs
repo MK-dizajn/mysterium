@@ -5,10 +5,12 @@
 // „Preskočiť“ bez pokuty, pre čítačku hneď) → história → rozsvietené priečelie a symbol masky
 // → Zápisník symbolov v Inventári → dočasná karta „pripravujeme“ → menu „Rozohraná“. F5 na každom kroku.
 // Odpoveď sa berie z fixtures a kontroluje sa, že pred vyriešením nie je na obrazovke.
+// Od 22. 12. 2026 aj skutočné farby tvarov (getComputedStyle) pred priradením, po prvom priradení,
+// po rozsvietení všetkého (all-lit) a v Histórii; očakávané farby sa čítajú zo SVG v docs/nahlady.
 const FX = await import("../tools/fixtures.mjs");
 const [, , appUrl, outDir, label, , variant = "3d"] = process.argv;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const { writeFileSync } = await import("node:fs");
+const { writeFileSync, readFileSync } = await import("node:fs");
 for (let i = 0; i < 40; i++) { try { await (await fetch(`http://127.0.0.1:9333/json/version`)).json(); break; } catch { await sleep(250); } }
 const target = await (await fetch(`http://127.0.0.1:9333/json/new?about:blank`, { method: "PUT" })).json();
 const ws = new WebSocket(target.webSocketDebuggerUrl); await new Promise(r => ws.addEventListener("open", r));
@@ -64,6 +66,34 @@ const game = () => evaluate(`(() => { const g = document.querySelector('[data-sc
 const tapLabel = zone => clickSel(`[data-stage-label="${zone}"]`, 300);
 const tapZone = zone => clickSel(`[data-stage-target="${ZONES.indexOf(zone)}"]`, 700);
 const mgSaved = async () => (await saved())?.minigameState?.[MG];
+
+// Skutočné farby (getComputedStyle), nie iba trieda. Očakávané hodnoty sa čítajú priamo zo SVG
+// v docs/nahlady (tmavé premenné, all-lit premenné a farba rozsvieteného pásma).
+const SVG_STYLE = readFileSync(new URL("../../docs/nahlady/snd-priecelie-silueta.svg", import.meta.url), "utf8").match(/<style>([\s\S]*?)<\/style>/)?.[1] ?? "";
+const hexRgb = h => { h = h.replace("#", ""); if (h.length === 3) h = [...h].map(c => c + c).join(""); const n = parseInt(h, 16); return `rgb(${n >> 16}, ${(n >> 8) & 255}, ${n & 255})`; };
+const varsOf = block => Object.fromEntries([...(block ?? "").matchAll(/--([a-z0-9]+):\s*(#[0-9a-f]{3,6})/gi)].map(m => [m[1], hexRgb(m[2])]));
+const DARK = varsOf(SVG_STYLE.match(/(?:^|\n)svg\{([^}]*)\}/)?.[1]);
+const ALL_LIT = { ...DARK, ...varsOf(SVG_STYLE.match(/svg\.all-lit\{([^}]*)\}/)?.[1]) };
+const ZONE_LIT = Object.fromEntries(ZONES.map(z => [z, hexRgb(SVG_STYLE.match(new RegExp(`#zone-${z}\\.lit[^{]*\\{--zone:(#[0-9a-f]{3,6})`, "i"))?.[1] ?? "#000")]));
+check("SVG: tmavé, all-lit a rozsvietené farby pásiem sa dajú prečítať", Object.keys(DARK).length > 10 && Object.keys(ALL_LIT).length === Object.keys(DARK).length && Boolean(DARK.zone) && ZONES.every(z => ZONE_LIT[z] !== "rgb(0, 0, 0)" && ZONE_LIT[z] !== DARK.zone));
+// v stránke: farby tvarov pásiem (.zone výplň, .zs ťah) a všetkých tvarov s premennou v style (budova)
+const colorsJs = root => `(() => { const a = document.querySelector(${JSON.stringify(root)}); if (!a) return null; const zones = {}; for (const g of a.querySelectorAll('[data-stage-zone]')) zones[g.dataset.stageZone] = [...g.querySelectorAll('.zone')].map(e => getComputedStyle(e).fill).concat([...g.querySelectorAll('.zs')].map(e => getComputedStyle(e).stroke)); const building = []; for (const e of a.querySelectorAll('[style]')) for (const p of ['fill', 'stroke']) { const v = e.style[p].match(/^var\\(--([a-z0-9]+)\\)$/); if (v) building.push([p, v[1], getComputedStyle(e)[p]]); } return { zones, building, allLit: a.classList.contains('all-lit'), medals: a.querySelectorAll('[data-stage-zone="medailony"] .zone').length }; })()`;
+const MG_ART = "[data-scene-minigame] [data-stage-art]", HISTORY_ART = "[data-solved-image] [data-stage-art]";
+const colors = root => evaluate(colorsJs(root));
+// porovnanie: pásma v zozname „lit“ majú svoju farbu, ostatné tmavú; budova tmavá alebo all-lit
+const colorErrors = (c, litZones, allLit) => {
+  if (!c) return ["kresba chýba"];
+  const bad = [];
+  for (const z of ZONES) { const want = litZones.includes(z) ? ZONE_LIT[z] : DARK.zone; (c.zones[z] ?? []).forEach((f, i) => { if (f !== want) bad.push(`${z}[${i}] ${f} ≠ ${want}`); }); if (!(c.zones[z] ?? []).length) bad.push(`${z}: bez tvarov`); }
+  const pal = allLit ? ALL_LIT : DARK;
+  for (const [p, v, f] of c.building) if (f !== pal[v]) bad.push(`${p} --${v} ${f} ≠ ${pal[v]}`);
+  if (c.building.length < 100) bad.push(`budova: iba ${c.building.length} tvarov`);
+  if (c.allLit !== allLit) bad.push(`all-lit ${c.allLit}`);
+  return bad;
+};
+// ťuknutie na pásmo a hneď (po prekreslení, v tom istom okamihu) prečítané farby
+const tapZoneAndRead = zone => evaluate(`(async () => { const b = document.querySelector('[data-stage-target="${ZONES.indexOf(zone)}"]'); b.scrollIntoView({ block: 'center' }); b.click(); await new Promise(r => setTimeout(r, 0)); return ${colorsJs(MG_ART)}; })()`);
+const transitionOk = t => reduced ? (t ?? "1").split(",").every(x => parseFloat(x) <= 0.01) : (t ?? "").split(",").every(x => x.trim() === "0.8s");
 async function dragLabel(zone, targetZone) {
   const a = await evaluate(`(() => { const e = document.querySelector('[data-stage-label="${zone}"]'); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`);
   const b = await evaluate(`(() => { const r = document.querySelector('[data-stage-target="${ZONES.indexOf(targetZone)}"]').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`);
@@ -139,6 +169,8 @@ check("mini hra: nadpis, úvod, 5 štítkov v poradí, 5 pásiem s menami bez č
 check("mini hra: medailóny s bustami v kresbe (toľko, koľko je odpoveď)", await evaluate(`document.querySelectorAll('[data-scene-minigame] [data-stage-zone="medailony"] > g').length`) === Number(DIGIT));
 check("mini hra: „Nápoveda“ áno, „Preskočiť“ ešte nie, pre čítačku „Preskočiť bez pokuty“", await evaluate(`!!${btn("Nápoveda")} && !${btn("Preskočiť")}`) && await evaluate(`document.querySelector('[data-free-skip]')?.textContent.trim() === 'Preskočiť bez pokuty (pre čítačku obrazovky)'`));
 check("mini hra: kresba pre čítačku, rozloženie", await evaluate(`document.querySelector('[data-scene-minigame] [data-stage-art]').getAttribute('aria-label')`) === "Tmavá silueta priečelia divadla, pásma zhora nadol." && await layoutOk(360));
+let c = await colors(MG_ART), cErr = colorErrors(c, [], false);
+check("farby pred priradením: všetky pásma (aj každý tvar medailónov) a celá budova tmavé", cErr.length === 0 && c.medals > 0, cErr.slice(0, 3).join(" | "));
 await shot("3-minihra");
 check("F5 na mini hre: znova mini hra (nie História)", await reloadAndContinue() && !!(await game()) && !(await bodyText()).includes("Nové mestské divadlo"));
 
@@ -159,10 +191,16 @@ check("pásmo bez vybraného štítka: „Najprv ťukni na štítok.“, nič ne
 // ťuknutie: štítok, potom pásmo
 await tapLabel("vchody");
 check("vybraný štítok: aria-pressed", await evaluate(`document.querySelector('[data-stage-label="vchody"]').getAttribute('aria-pressed') === 'true'`));
-await tapZone("vchody");
+const cNow = await tapZoneAndRead("vchody");
+const vchodyFinal = (cNow?.zones.vchody ?? []).every(f => f === ZONE_LIT.vchody);
+check(reduced ? "vypnuté animácie: farba pásma je hneď po ťuknutí konečná (bez prechodu)" : "animácie: hneď po ťuknutí farba pásma ešte nie je konečná (prechod beží)", reduced ? vchodyFinal : !vchodyFinal, JSON.stringify(cNow?.zones.vchody?.slice(0, 2)));
+await sleep(1200);
 g = await game();
 check("ťuknutie štítok + pásmo: najnižšie pásmo svieti, štítok zmizol, oznámenie pre čítačku", JSON.stringify(g.lit) === JSON.stringify(["vchody"]) && !g.labels.includes("Vchody") && (await bodyText()).includes("Najnižšie pásmo svieti: Vchody.") && g.targets[4] === "Najnižšie pásmo, svieti: Vchody");
-check(reduced ? "vypnuté animácie: pásmo sa rozsvieti bez prechodu" : "pásmo sa rozsvieti s prechodom 0,6 s", reduced ? parseFloat(g.transition ?? "1") <= 0.01 : g.transition === "0.6s", g.transition);
+check(reduced ? "vypnuté animácie: pásmo sa rozsvieti bez prechodu" : "pásmo sa rozsvieti s prechodom 0,8 s", transitionOk(g.transition), g.transition);
+c = await colors(MG_ART); cErr = colorErrors(c, ["vchody"], false);
+check("farby po prvom priradení: vchody vo farbe zo SVG, ostatné pásma (aj medailóny) a budova tmavé", cErr.length === 0, cErr.slice(0, 3).join(" | "));
+await shot("farba-1-prve-pasmo");
 
 // potiahnutie
 const ghost = await dragLabel("sudosie", "sudosie");
@@ -177,6 +215,9 @@ for (const z of ["napis", "medailony", "balkon"]) { await tapLabel(z); await tap
 g = await game();
 check("všetko svieti: „Priečelie svieti. Každá jeho časť má svoje miesto.“, „Pokračovať“, bez nápovedy a preskočenia", g.lit.length === 5 && g.solved === "Priečelie svieti. Každá jeho časť má svoje miesto." && g.labels.length === 0 && JSON.stringify(await labels()) === JSON.stringify(["Pokračovať"]), JSON.stringify({ g, labels: await labels() }));
 check("všetko svieti: História ešte nie, rozloženie", !(await bodyText()).includes("Nové mestské divadlo") && await layoutOk(360));
+await sleep(1200);
+c = await colors(MG_ART); cErr = colorErrors(c, ZONES, true);
+check("farby po rozsvietení všetkého: každé pásmo (aj medailóny) vo svojej farbe, koreň „all-lit“, budova vo farbách all-lit", cErr.length === 0 && c.medals > 0, cErr.slice(0, 3).join(" | "));
 await shot("5-minihra-svieti");
 check("F5 po rozsvietení: znova rozsvietené priečelie s „Pokračovať“", await reloadAndContinue() && (await game())?.lit.length === 5);
 
@@ -187,7 +228,13 @@ text = await bodyText();
 check("po mini hre: História miesta, príznak hotovo, body bez zmeny (80)", sH?.screen === "history" && sH.flags.kap2_divadlo_svetla_hotove === true && sH.score === 80 && !(await game()) && text.includes("Nové mestské divadlo v Prešporku otvorili 22. septembra 1886.") && text.includes(` ${WORD} búst`));
 const lit = await evaluate(`(() => { const a = document.querySelector('[data-solved-image] [data-stage-art]'); if (!a) return null; const z = [...a.querySelectorAll('[data-stage-zone]')]; return { zones: z.map(g => g.dataset.stageZone), lit: z.every(g => g.classList.contains('lit')), label: a.getAttribute('aria-label'), text: a.querySelectorAll('text').length, transition: getComputedStyle(a.querySelector('.zone')).transitionDuration }; })()`);
 check("pokojný obrázok: rozsvietené priečelie (5 pásiem), popis pre čítačku, bez textu a čísel", lit?.zones.length === 5 && lit.lit && lit.label === "Rozsvietené priečelie divadla" && lit.text === 0, JSON.stringify(lit));
-check(reduced ? "vypnuté animácie: rozsvietenie bez prechodu" : "rozsvietenie s prechodom 0,6 s", reduced ? parseFloat(lit?.transition ?? "1") <= 0.01 : lit?.transition === "0.6s", lit?.transition);
+check(reduced ? "vypnuté animácie: rozsvietenie bez prechodu" : "rozsvietenie s prechodom 0,8 s", transitionOk(lit?.transition), lit?.transition);
+await sleep(1000);
+c = await colors(HISTORY_ART); cErr = colorErrors(c, ZONES, true);
+check("farby v Histórii: všetky pásma (aj medailóny) vo svojich farbách, budova vo farbách all-lit", cErr.length === 0 && c.medals > 0, cErr.slice(0, 3).join(" | "));
+await evaluate(`document.querySelector(${JSON.stringify(HISTORY_ART)})?.scrollIntoView({ block: 'center' }); true`); await sleep(400);
+await shot("farba-3-historia-priecelie");
+await evaluate(`window.scrollTo(0, 0); true`); await sleep(300);
 check("symbol: „Do Zápisníka symbolov pribudol symbol: divadelná maska“ s kresbou masky", await evaluate(`(() => { const s = document.querySelector('[data-symbol-reward="divadelna-maska"]'); return !!s && s.textContent.trim() === 'Do Zápisníka symbolov pribudol symbol: divadelná maska' && !!s.querySelector('[data-symbol-art="theatreMask"]'); })()`));
 check("história: bez karty artefaktu a bez „Ďalšej stopy“, rozloženie", !text.includes("Získaný artefakt") && !text.includes("Ďalšia stopa") && await layoutOk(360));
 await shot("6-historia");

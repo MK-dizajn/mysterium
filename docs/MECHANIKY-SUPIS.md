@@ -248,7 +248,14 @@ Stav k 20. 11. 2026. Dokument opisuje, čo hra **robí dnes**. Návrh zmien je v
   - Symbol sa neukladá zvlášť, odvodí sa z vyriešenej úlohy scény so `symbolReward`. F5 ho preto nestratí.
 - **Menu:** kapitola s `upcoming` ostáva po dočasnej karte „Rozohraná“, nikdy „Dokončená“. „Pokračovať“ otvorí znova dočasnú kartu.
 - **Kresba priečelia** (`components/chapter-two/StageLightsArt.tsx` a vygenerované `StageLightsShapes.tsx` zo siluety `docs/nahlady/snd-priecelie-silueta.svg`):
-  - Má 5 pásiem zhora nadol: súsošie, nápis, medailóny, balkón, vchody. Rozsvietené pásmo má triedu `lit`, pri vypnutých animáciách bez prechodu.
+  - Má 5 pásiem zhora nadol: súsošie, nápis, medailóny, balkón, vchody. Rozsvietené pásmo má triedu `lit` a dostane svoju farbu zo SVG.
+  - Od 22. 12. 2026 sú farby budovy CSS premenné. Keď svietia všetky pásma, koreň kresby dostane triedu `all-lit` a rozsvieti sa aj zvyšok budovy v skutočných farbách. Platí to na konci mini hry aj v Histórii.
+  - Prechod farieb trvá 0,8 s. Pri vypnutých animáciách prechod nie je a farba sa zmení hneď.
+  - Štýly sa generujú zo `<style>` v SVG do `components/chapter-two/stage-lights.css` (pripojené v `app/globals.css`). Všetky pravidlá platia iba pre `.stage-art`.
+  - Generátor je pomocný skript mimo projektu. Pri zmene SVG treba znova vygenerovať `StageLightsShapes.tsx` aj `stage-lights.css`, ručne sa neupravujú.
+  - Tyč sochy (`.zs`) má zo staršej siluety doplnený tvar čiary: bez výplne, hrúbka 4, oblé konce. Nové SVG má pri nej iba farbu.
+  - Tailwind nečíta priečinok `docs` (`@source not "../docs"` v `app/globals.css`). Server pre mobil predtým pri čítaní SVG z `docs/nahlady` spadol a posielal starý vzhľad bez svetiel.
+  - Test `kap2s1` v prehliadači kontroluje skutočnú farbu každého tvaru (`getComputedStyle`) v oboch režimoch. Kontroluje stav pred priradením, po prvom priradení, po rozsvietení všetkého a v Histórii. Očakávané farby číta priamo zo SVG.
   - Od kroku 2c (nová silueta) sú v pásme medailónov jednotlivé medailóny s bustami. Kresba sa preto ukáže až po vyriešení úlohy (mini hra a História), pred ním nie je v stránke vôbec. Nápis je prázdny, kresba nemá text.
   - Maska je zástupná kresba v kóde (`TheatreMaskArt.tsx`).
 

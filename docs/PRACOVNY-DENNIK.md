@@ -7867,3 +7867,66 @@ Odpoveď úlohy dodal Miloš počas kódovania. Prvé dve správy obsahovali iba
 **Server:** dočasný server zastavený. Vývojový server pre telefón beží ďalej.
 
 - Krokov od poslednej celej série: 6 z 6 (ďalej celá séria, spustí ju Miloš).
+
+## 22. 12. 2026 – Priečelie svieti v skutočných farbách budovy (kapitola II, scéna 1)
+
+**Zadanie:**
+- Miloš: na mobile nič nesvietilo.
+- Silueta `docs/nahlady/snd-priecelie-silueta.svg` je prepísaná:
+  - farby sú CSS premenné,
+  - pásmo sa rozsvieti triedou `lit`,
+  - keď svietia všetky pásma, trieda `all-lit` na koreni rozsvieti celú budovu,
+  - prechod trvá 0,8 s, pri vypnutých animáciách nie je,
+  - prvok `<use>` už nemá, krídla a lampy sú rozpísané.
+- Návrh schválil celý.
+
+**Príčina, prečo na mobile nič nesvietilo:**
+- Server pre mobil počas tohto rozhovoru dvakrát spadol (chyba Turbopacku). Tailwind pri skladaní `app/globals.css` čítal SVG z `docs/nahlady` práve vo chvíli, keď bol súbor otvorený inde.
+- Server potom posielal starý súbor štýlov bez pravidiel priečelia, takže všetky tvary boli čierne.
+- Ten starý súbor sa uložil do cache servera (`.next/dev/cache`). Nepomohol ani reštart, pomohlo až zmazanie cache (Next ju vytvorí znova).
+- V hotovej verzii (build) svietenie fungovalo. Podozrenie s triedou `lit` iba na skupine `<g>` sa nepotvrdilo.
+
+**Zmeny:**
+- **Generátor** (pomocný skript mimo projektu):
+  - z SVG vytvorí `components/chapter-two/StageLightsShapes.tsx` (farby ako premenné v `style`, bez pevných farieb, bez `id`, bez textu a metadát),
+  - vytvorí aj nový súbor `components/chapter-two/stage-lights.css` so štýlmi zo SVG, všetky obmedzené na `.stage-art`, aby neovplyvnili iné obrázky,
+  - zastaví sa pri neznámom pravidle, `<use>` alebo premennej bez farby.
+  - Tyči sochy (`.zs`) som nechal tvar čiary zo staršej siluety (bez výplne, hrúbka 4, oblé konce). Nové SVG má pri nej iba farbu a bez toho by bola čierna plocha.
+- **`components/chapter-two/StageLightsArt.tsx`:** trieda `all-lit` na koreni, keď svietia všetky pásma (koniec mini hry aj História). Zastaraný komentár o medailónoch som opravil.
+- **`app/globals.css`:**
+  - staré pravidlá (krémová farba, 0,6 s) som odstránil,
+  - pripojil som `stage-lights.css`,
+  - pridal som `@source not "../docs";`, takže Tailwind priečinok `docs` nečíta.
+- **Dokumenty:** `MECHANIKY-SUPIS`, `MEDIA-LICENCIE` (poznámka pri siluete).
+- `data/chapter-one/` ani dáta kapitoly II sa nemenili.
+
+**Testy:**
+- typecheck OK, lint zmenených súborov OK.
+- **Node: 49 z 49 OK.** V `kap2s1-test` pribudlo:
+  - štýly pripojené, staré pravidlá preč, Tailwind nečíta `docs`,
+  - každé pravidlo platí iba pre `.stage-art`,
+  - tmavé aj all-lit premenné a farby pásiem sú rovnaké ako v SVG,
+  - prechod 0,8 s a vypnutie pri vypnutých animáciách,
+  - kresba bez pevných farieb a bez `<use>`,
+  - `all-lit` na koreni.
+- **Prehliadač `kap2s1`, skutočná farba každého tvaru (`getComputedStyle`), očakávané farby číta priamo zo SVG:**
+  - pred priradením je všetko tmavé, aj každý tvar medailónov,
+  - po prvom priradení majú vchody svoju farbu a ostatné ostanú tmavé,
+  - po rozsvietení všetkého majú všetky pásma svoju farbu a celá budova farby all-lit,
+  - to isté v Histórii,
+  - s animáciami je farba hneď po ťuknutí ešte na začiatku prechodu, bez animácií je hneď konečná.
+- **Výsledky behov:**
+  - hotová verzia (port 3100), oba režimy: OK,
+  - `kap2`: OK,
+  - server pre mobil po reštarte (so starou cache): 6 chýb, všetko čierne – nový test chybu zachytil,
+  - server pre mobil po zmazaní cache, oba režimy: OK, bez pádu servera.
+- Celú sériu som nespúšťal (spustí ju Miloš).
+
+**Snímky** (`%LOCALAPPDATA%\mysterium-tests\shots`):
+- `farby-farba-1-prve-pasmo.png`,
+- `farby-5-minihra-svieti.png`,
+- `farby-farba-3-historia-priecelie.png`.
+
+**Server:** dočasný server zastavený. Server pre mobil je reštartovaný s čistou cache a beží.
+
+- Krokov od poslednej celej série: 7 z 6 (celá séria je na rade, spustí ju Miloš).
