@@ -7570,3 +7570,34 @@ po obnovení samostatne: c1, d2, e5, e5:reduced : TEST: všetko OK
 Test O10 kontroluje aj toto doplnenie (3 nové kontroly), Node 48 zo 48 OK. Cielené testy podkroku 1c bežali ešte v oboch režimoch; krok pridal nové obrazovky, teda menil vzhľad.
 
 - Krokov od poslednej celej série: 1 z 6.
+
+## 22. 12. 2026 – Vývojový server na telefóne (allowedDevOrigins)
+
+**Prečo:** `?dev-odomknut=1` funguje iba na vývojovom serveri. Next.js 16 ten server z telefónu blokoval (adresa počítača v domácej sieti nebola povolená), takže kapitolu II na mobile nebolo ako odomknúť.
+
+**Riešenie (podmienky Miloša):**
+- **IP adresa nie je v projekte.** Číta sa z lokálneho súboru `.env.local`: premenná `MYSTERIUM_TELEFON_ADRESY`, adresy oddelené čiarkou, povolené iba čísla IPv4.
+  - Súbor do Gitu nejde, `.gitignore` má `.env*`. Overené príkazom `git check-ignore`.
+  - Vzor pre domácu sieť (napríklad `192.168.*.*`) dokumentácia Next.js 16 (`allowedDevOrigins.md`) neuvádza, ukazuje vzory iba pre názvy domén. Preto som ho nepoužil.
+  - Next načíta `.env.local` skôr ako `next.config.ts`; overené v `node_modules/next/dist/server/config.js`.
+- **Iba vývojový server:** `next.config.ts` je teraz funkcia podľa fázy (podľa dokumentácie, `PHASE_DEVELOPMENT_SERVER`). Pri builde a hotovej verzii vracia doterajšiu konfiguráciu bez zmeny.
+- **Žiadny nový spôsob odomknutia.** `lib/devUnlock.ts` sa nemenil a v hotovej verzii ostáva vypustený.
+- **`npm run dev`** (`scripts/dev.mjs`) pri štarte vypíše adresu pre telefón. Ak adresa počítača v `.env.local` chýba, upozorní na to a odkáže na návod.
+- **Návod pre Miloša krok za krokom:** `docs/MOBIL-VYVOJOVY-SERVER.md`.
+
+**Overenie:**
+- Typecheck OK, lint (`next.config.ts`, `scripts/dev.mjs`) OK, Node 48 zo 48 OK.
+- **Build** s nastavenou adresou v prostredí OK:
+  - `allowedDevOrigins` ani adresa nie sú v hotovej verzii (`.next/required-server-files.json`),
+  - v skriptoch pre prehliadač (`.next/static`) nie je „dev-odomknut“ (výskyt iba v serverovom mapovacom súbore `.map`, ten sa do prehliadača neposiela).
+- **Vývojový server s povolenou adresou:**
+  - súbor servera s hlavičkou z povolenej adresy: odpoveď 200,
+  - z inej adresy: 403 (blokované).
+  - Server hneď zastavený.
+- Celá séria ani testy v prehliadači sa nespúšťali (hra sa nemenila).
+
+**Súbory:** `next.config.ts`, `scripts/dev.mjs`, `docs/MOBIL-VYVOJOVY-SERVER.md` (nový), denník. Súbor `.env.local` som nevytváral, ten si Miloš nastaví podľa návodu.
+
+**Server:** zastavený, žiadne procesy nebežia.
+
+- Krokov od poslednej celej série: 1 z 6 (nastavenie vývojového servera sa nepočíta ako krok hry).
