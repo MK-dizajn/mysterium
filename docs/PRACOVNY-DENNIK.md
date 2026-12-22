@@ -7484,3 +7484,20 @@ po obnovení samostatne: c1, d2, e5, e5:reduced : TEST: všetko OK
 **Server:** zastavený, žiadne procesy nebežia.
 
 - Krokov od poslednej celej série: 0 z 3 (celá séria prebehla po zmene).
+
+## 22. 12. 2026 – Nové pravidlo testovania (22. 12. 2026)
+
+**Pre hráča sa nič nemení.** Iba dokumenty a test pravidiel.
+
+**Rozhodnutie Miloša** (podkrok 1b prijatý). Celé znenie je v `docs/PRAVIDLA-TESTOVANIA.md`:
+- **Po každom kroku:** typecheck, lint, Node testy, cielené testy v prehliadači len na to, čoho sa krok dotkol, a test S1, ak sa menilo menu alebo štart kapitol.
+- **Celá séria (asi 80 minút)** iba pri väčšom zásahu (ukladanie, štart kapitoly, herné jadro, zdieľaný rámec mini hier M0, bodovanie, nápovede), pred pushom pre testerov a na konci kapitoly II a III. Počítadlo krokov od poslednej celej série sa posúva z 3 na 6.
+- **Celú sériu Claude nespúšťa sám.** Ak je potrebná, napíše to Milošovi, ten ju spustí skriptom `tests\run-series.ps1` a pošle iba súhrn. Počas dlhých behov Claude nič nekontroluje a nečaká.
+- **Nová scéna alebo mini hra = vždy nový základný test priechodu.** Strážne testy (O19, testy nápovedí) a Node testy ostávajú povinné.
+- V tabuľke častí hry pribudol riadok „Menu kapitol, štart kapitol, uloženie po kapitolách → S1, K2“.
+
+**Súbory:** `docs/PRAVIDLA-TESTOVANIA.md` (prepísaný, tabuľka ostala), `tests/node/o10-test.mjs` (kontroluje nové znenie pravidiel; staré podmienky „každý tretí krok“ a „z 3“ nahradené novými), denník.
+
+**Testy:** Node 47 zo 47 OK. V prehliadači nič, kód hry sa nemenil.
+
+- Krokov od poslednej celej série: 0 z 6 (nové počítadlo; posledná celá séria 64 zo 64 po kroku 1b).
