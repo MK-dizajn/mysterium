@@ -4,6 +4,7 @@ import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 import type { CodeNotebookLock } from "../../engine";
 import type {
   ChapterGuidance,
+  CodeSymbol,
   DetectiveNote as DetectiveNoteData,
   FinalePhoto,
   InventoryItem,
@@ -20,6 +21,7 @@ import {
 import { ActionButton } from "../ui/ActionButton";
 import { BackBar } from "../ui/BackBar";
 import { CodeNotebook } from "../ui/CodeNotebook";
+import { SymbolNotebook } from "../ui/SymbolNotebook";
 import { DetectiveNote } from "../ui/DetectiveNote";
 import { DetectiveIcon } from "../ui/MysteriumIcons";
 import { ScreenContainer } from "../ui/ScreenContainer";
@@ -40,6 +42,8 @@ type InventoryScreenProps = {
   onInspectItem: (itemId: string) => void;
   /** Historická fotografia kapitoly: útržky sa ukážu ako skutočné kúsky. */
   photo?: FinalePhoto;
+  /** Nájdené symboly (kapitola II); prázdne = bez Zápisníka symbolov. */
+  symbols?: CodeSymbol[];
   onBack: () => void;
 };
 
@@ -122,6 +126,7 @@ export function InventoryScreen({
   getDetectiveNote,
   onInspectItem,
   photo,
+  symbols = [],
   onBack,
 }: InventoryScreenProps) {
   const [openNote, setOpenNote] = useState<DetectiveNoteData | null>(null);
@@ -153,7 +158,9 @@ export function InventoryScreen({
   return (
     <ScreenContainer className="flex flex-col">
       <StoryCard label="Nájdené predmety" title="Inventár">
-        <CodeNotebook locks={codeNotebook} />
+        {/* Zápisník kódov iba v kapitole so zámkami; v kapitole II Zápisník symbolov. */}
+        {codeNotebook.length > 0 && <CodeNotebook locks={codeNotebook} />}
+        {symbols.length > 0 && <SymbolNotebook symbols={symbols} />}
 
         {sortedInventory.length === 0 ? (
           <SectionCard

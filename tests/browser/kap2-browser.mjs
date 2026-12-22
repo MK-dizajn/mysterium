@@ -166,7 +166,8 @@ for (const [W, H] of [[360, 740], [320, 568]]) {
   check(`${S}: karta – „Ďalšie miesto“, názov a adresa z dát, „Otvoriť v mapách“`, card?.h1 === "Ďalšie miesto" && card.text.includes(PLACE_NAME) && card.text.includes(PLACE_ADDRESS) && card.text.includes("Adresa") && card.link === "Otvoriť v mapách" && card.target === "_blank", JSON.stringify(card?.h1));
   check(`${S}: karta – odkaz do máp podľa názvu, adresy a mesta`, card?.href === `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(MAPS_QUERY)}`);
   check(`${S}: karta – bez popisu cesty a bez riadka s časom`, !card?.text.includes("Ako sa tam dostaneš") && !/\b\d+\s*min/.test(card?.text ?? "") && !/hodin/.test(card?.text ?? ""));
-  check(`${S}: karta – pod ňou „Späť do menu“`, JSON.stringify(card?.buttons) === JSON.stringify(["Späť do menu"]));
+  // od kroku 2a aj „Som pri divadle“ (začne scénu 1, podrobne kap2s1)
+  check(`${S}: karta – pod ňou „Som pri divadle“ a „Späť do menu“`, JSON.stringify(card?.buttons) === JSON.stringify(["Som pri divadle", "Späť do menu"]), JSON.stringify(card?.buttons));
   check(`${S}: karta – rozloženie`, await layoutOk(W));
   if (W === 360) await shot("6-karta");
   check(`${S}: F5 na karte – znova karta`, await reloadAndContinue() && await step() === "place");

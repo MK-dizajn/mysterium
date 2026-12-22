@@ -45,6 +45,11 @@ writeFileSync(
         .filter((item) => item.minigame?.type === "dateDials")
         .map((item) => [item.id, item.minigame.dials.map((dial) => dial.answer)])
     ),
+    // kapitola II (od kroku 2a): odpovede a nápovedy úloh podľa id scény
+    chapterTwo: {
+      answers: Object.fromEntries((game.chapters[1]?.scenes ?? []).map((scene) => [scene.id, scene.puzzle.acceptedAnswers ?? []])),
+      hints: Object.fromEntries((game.chapters[1]?.scenes ?? []).map((scene) => [scene.id, scene.puzzle.hints ?? []])),
+    },
   })
 );
 console.log(`fixtures: ${Object.keys(lockCodes).length} zámky, ${Object.keys(answers).length} úloh`);

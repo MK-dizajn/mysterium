@@ -15,6 +15,8 @@ type ChapterPrologueScreenProps = {
   onFinishIntro: () => void;
   onReceiveItem: () => void;
   onOpenPlace: () => void;
+  /** „Som pri …“ na karte (iba keď kapitola už má scény). */
+  onArrive?: () => void;
   onBackToMenu: () => void;
 };
 
@@ -35,6 +37,7 @@ export function ChapterPrologueScreen({
   onFinishIntro,
   onReceiveItem,
   onOpenPlace,
+  onArrive,
   onBackToMenu,
 }: ChapterPrologueScreenProps) {
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -171,13 +174,21 @@ export function ChapterPrologueScreen({
           titleId="prologue-place-title"
           isMainHeading
         >
-          <ActionButton
-            variant="secondary"
-            onClick={onBackToMenu}
-            className={STILL_BUTTON}
-          >
-            {prologue.backLabel}
-          </ActionButton>
+          {/* Kapitola so scénami: „Som pri …“ začne prvú scénu. */}
+          <div className="flex flex-col gap-3">
+            {onArrive && prologue.arriveLabel && (
+              <ActionButton onClick={onArrive} className={STILL_BUTTON}>
+                {prologue.arriveLabel}
+              </ActionButton>
+            )}
+            <ActionButton
+              variant="secondary"
+              onClick={onBackToMenu}
+              className={STILL_BUTTON}
+            >
+              {prologue.backLabel}
+            </ActionButton>
+          </div>
         </NextPlaceCard>
       </div>
     </ScreenContainer>

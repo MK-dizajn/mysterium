@@ -25,7 +25,8 @@ const p = ch2?.prologue;
 
 // 1) kapitola II v hre a v menu
 check("hra: kapitoly I a II (v tomto poradí)", game.chapters.length === 2 && ch1.id === "bratislava-chapter-1" && ch2?.id === "bratislava-chapter-2");
-check("kapitola II: bez scén, aktov a úloh; má úvod", ch2.scenes.length === 0 && ch2.acts.length === 0 && ch2.quests.length === 0 && Boolean(p) && !ch2.arrival && !ch2.introVideo && !ch2.finale);
+// Od kroku 2a (22. 12. 2026) má kapitola II scénu 1; úvod ostáva pred ňou (podrobne kap2s1-test).
+check("kapitola II: úvod, scény od kroku 2a, bez aktov a úloh", ch2.scenes.length >= 1 && ch2.acts.length === 0 && ch2.quests.length === 0 && Boolean(p) && !ch2.arrival && !ch2.introVideo && !ch2.finale);
 const k2 = catalog.find(c => c.id === ch2.id);
 check("menu: nadpis „Stratený denník starého pátrača“, podnadpis „Tiene starého Prešporka“, dostupná, bez trasy", k2?.title === "Stratený denník starého pátrača" && k2.subtitle === "Tiene starého Prešporka" && k2.status === "available" && k2.number === "II" && !k2.route);
 check("kapitola III ostáva „Čoskoro“", catalog[2]?.status === "comingSoon");
@@ -90,7 +91,7 @@ check("KONTROLA-PRED-VYDANIM: skutočný kód kapitoly II pred predajom", /kapit
 
 // 7) obrazovky a kód hry
 const page = read("app/page.tsx"), screen = read("components/screens/ChapterPrologueScreen.tsx"), inv = read("components/screens/InventoryScreen.tsx"), zoom = read("components/items/ZoomPanViewer.tsx"), card = read("components/finale/NextPlaceCard.tsx"), menu = read("components/screens/ChapterMenuScreen.tsx");
-check("page: bez scény sa nepoužije scéna (poistka), úvod kapitoly II", /const currentScene: Scene \| undefined/.test(page) && /if \(!currentScene\)/.test(page) && page.includes("<ChapterPrologueScreen"));
+check("page: bez scény sa nepoužije scéna (poistka), úvod kapitoly II aj pred „Som pri …“", /const currentScene: Scene \| undefined/.test(page) && /if \(!currentScene \|\| isPrologueActive\(currentChapter, gameState\)\)/.test(page) && page.includes("<ChapterPrologueScreen"));
 check("page: „Späť do menu“ – menu kapitol, obrazovka landing (neukladá sa)", /onBackToMenu=\{\(\) => \{[\s\S]{0,300}setMenuView\(\{ view: "chapters" \}\)[\s\S]{0,80}updateGameScreen\("landing"\)/.test(page));
 check("obrazovka úvodu: štyri kroky, karta s nadpisom h1 a tlačidlom späť", ["intro", "guardian", "received", "place"].every(s => screen.includes(`"${s}"`)) && screen.includes("isMainHeading") && screen.includes("onBackToMenu"));
 check("Inventár: „Prezrieť“ pre kreslený predmet, okno so zväčšením", inv.includes("inventory-view-") && inv.includes("<ZoomPanViewer"));

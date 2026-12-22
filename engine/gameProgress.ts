@@ -7,7 +7,7 @@ import type {
   Scene,
 } from "../types/game";
 import { evaluateConditions } from "./conditions";
-import { repairPrologueState } from "./prologue";
+import { isPrologueActive, repairPrologueState } from "./prologue";
 
 export function getPuzzleSolvedFlagId(scene: Scene) {
   return `puzzle-solved-${scene.id}`;
@@ -115,9 +115,9 @@ export function repairGameProgress(
   const chapterIndex = isChapterValid ? gameState.currentChapterIndex : 0;
   const chapter = game.chapters[chapterIndex];
 
-  // Kapitola bez scén (zatiaľ iba úvod, kapitola II): ostane na úvode,
-  // nikdy sa nepovažuje za dohranú.
-  if (isChapterValid && chapter.scenes.length === 0) {
+  // Kapitola v úvode (bez scén, alebo pred „Som pri …“, kapitola II):
+  // ostane na úvode, nikdy sa nepovažuje za dohranú.
+  if (isChapterValid && isPrologueActive(chapter, gameState)) {
     return repairPrologueState(gameState);
   }
 

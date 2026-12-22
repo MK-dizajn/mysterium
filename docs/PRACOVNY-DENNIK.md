@@ -7664,3 +7664,61 @@ Test O10 kontroluje aj toto doplnenie (3 nové kontroly), Node 48 zo 48 OK. Ciel
 **Server:** dočasný server na porte 3100 je zastavený. Vývojový server pre telefón beží ďalej, kým Miloš nenapíše, že skončil.
 
 - Krokov od poslednej celej série: 2 z 6.
+
+**Doplnenie po commite:** poistka „data/chapter-one bez zmeny“ v `kap2-test` po commite prešla, Node testy 48 z 48.
+
+## 22. 12. 2026 – Krok 2a: kapitola II, scéna 1 „Svetlá na javisku“ (bez mini hry)
+
+**Zadanie (Miloš schválil návrh a odpovede 1 až 6):**
+- názov „Svetlá na javisku“, úvodný text = pátračova poznámka,
+- Zápisník symbolov iba s nájdenými symbolmi,
+- dočasná karta „Ďalšia zastávka: Ganymedova fontána – pripravujeme“,
+- po „Ukázať odpoveď“ hráč odpoveď ešte napíše a história sa ukáže až po správnej odpovedi,
+- 100 bodov, bez artefaktu, odmena symbol masky.
+
+Odpoveď úlohy dodal Miloš počas kódovania. Prvé dve správy obsahovali iba zástupné značky namiesto čísla, preto som sa opýtal znova a nič som neodhadoval. Odpoveď je iba v dátach, nie v dokumentoch ani v denníku.
+
+**Čo pribudlo:**
+- **Dáta** (`data/chapter-two.ts`):
+  - scéna 1: poznámka, otázka, nápovedy, text zlej odpovede, poznámka pri lešení, história, symbol masky a pokojný obrázok,
+  - tlačidlo „Som pri divadle“ na karte,
+  - dočasná karta `upcoming`.
+- **Typy** (`types/game.ts`):
+  - scéna: `opening`, `symbolReward`, `solvedImage`; artefakt je nepovinný,
+  - úloha: `wrongText`, `fieldNote`,
+  - úvod kapitoly: `arriveLabel`; kapitola: `upcoming`.
+  - Kapitola I sa tým nemení, má artefakt všade.
+- **Logika hry (engine):**
+  - `prologue.ts`: `isPrologueActive`, `arriveAtFirstScene`, príznak `prologue_arrived`,
+  - `gameProgress.ts`: kapitola v úvode ostane na úvode aj so scénami,
+  - `codeNotebook.ts`: `getFoundSymbols`. Symbol sa neukladá zvlášť, odvodí sa z vyriešenej úlohy, takže formát uloženia sa nemení.
+- **Obrazovky:**
+  - nové `SceneOpeningScreen` (poznámka), `ChapterUpcomingScreen` (dočasná karta), `SymbolNotebook` (Inventár),
+  - nové kresby `components/chapter-two/`: `StageLightsArt` a `StageLightsShapes` (vygenerované zo siluety bez nadpisu, popisu a značky C2PA) a `TheatreMaskArt` (zástupná maska),
+  - upravené: úloha (text zlej odpovede, poznámka pod úlohou, poznámka sa neopakuje, bez prázdneho citátu), história (obrázok, symbol; artefakt a „Ďalšia stopa“ iba ak sú), Inventár (Zápisník kódov iba so zámkami), karta úvodu („Som pri divadle“), menu (kapitola s `upcoming` ostáva „Rozohraná“), `app/page.tsx`, `app/globals.css` (trieda `lit`, pri vypnutých animáciách bez prechodu).
+- **Dokumenty:**
+  - `MEDIA-LICENCIE`: silueta podľa značky C2PA od Claude (Anthropic), **NEOVERENÉ**; maska je kresba v kóde.
+  - `KONTROLA`: hlas, video, maska a dočasná karta scény 1; licencia siluety; bod na mape aj pre scénu 1.
+  - `MECHANIKY-SUPIS`: nová časť o scéne 1.
+- **`data/chapter-one/` sa nemenil.**
+
+**Testy:**
+- typecheck OK, lint zmenených súborov OK.
+- **Node: 49 z 49 OK.**
+  - Nový `kap2s1-test`: texty podľa zadania, odpoveď číslom aj slovom a nič iné, 3. nápoveda prezradí odpoveď, nápovedy neopakujú 4 slová z úlohy.
+  - Odpoveď nie je v žiadnom texte pred vyriešením, v kresbách ani v názvoch súborov. Pásmo medailónov je jeden tvar.
+  - Ďalej priebeh v engine (karta, scéna, 80 a 100 bodov, symbol, dočasná karta, F5), obrazovky a dokumenty.
+  - `kap2-test`: 2 kontroly upravené (kapitola II už má scénu, úvod aj pred „Som pri …“).
+  - Pri prvom behu zlyhala v novom teste jedna kontrola: slovo „metadata“ našla v úvodnom komentári súboru. Opravené, kontrola teraz ignoruje komentáre.
+- **Testovacie údaje:** `tests/tools/gen-fixtures.mjs` a `fixtures.mjs` vedia odpovede a nápovedy kapitoly II, testy v prehliadači ich nemajú zapísané. Nový test je zapísaný v `run-node.ps1` a v `run-series.ps1` (kap2s1 v oboch režimoch).
+- **Prehliadač** (hotová verzia na dočasnom porte 3100, server pre telefón bežal ďalej; po testoch som dočasný server zastavil):
+  - nový `kap2s1` v oboch režimoch OK: karta, poznámka, úloha, zlá odpoveď, 3 nápovedy, odpoveď slovom, história, obrázok, symbol, Inventár, dočasná karta, menu „Rozohraná“, F5 na každom kroku, 320 px a odpoveď číslom za 100 bodov.
+  - Prvý beh mal 2 chyby v teste: nadpis zobrazený veľkými písmenami a skrátený prechod 0,00001 s pri vypnutých animáciách. Opravené.
+  - `kap2` OK (karta má „Som pri divadle“), `S1` OK.
+- Snímky obrazoviek som pozrel: poznámka, úloha, história s rozsvieteným priečelím.
+- Celú sériu som nespúšťal (podľa Miloša po scéne 3 alebo pred posielaním testerom).
+- Preskočenie patrí k mini hre a pribudne v kroku 2b.
+
+**Server:** dočasný server zastavený. Vývojový server pre telefón beží ďalej, kým Miloš nenapíše, že skončil.
+
+- Krokov od poslednej celej série: 3 z 6.

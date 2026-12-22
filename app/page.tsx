@@ -33,9 +33,12 @@ import { applyDevUnlock } from "../lib/devUnlock";
 import { chaptersCatalog } from "../data/chapters-catalog";
 import { ChapterMenuScreen } from "../components/screens/ChapterMenuScreen";
 import { ChapterPrologueScreen } from "../components/screens/ChapterPrologueScreen";
+import { ChapterUpcomingScreen } from "../components/screens/ChapterUpcomingScreen";
 import {
+  arriveAtFirstScene,
   finishPrologueIntro,
   getPrologueStep,
+  isPrologueActive,
   openProloguePlace,
   receivePrologueItem,
   applyDialogueChoiceActions,
@@ -373,8 +376,8 @@ export default function Home() {
       );
     }
 
-    // Kapitola bez scén: iba jej úvod (kapitola II, krok 1c), inak menu.
-    if (!currentScene) {
+    // Úvod kapitoly (kapitola II): bez scén vždy, so scénami do „Som pri …“.
+    if (!currentScene || isPrologueActive(currentChapter, gameState)) {
       const prologue = currentChapter.prologue;
 
       if (!prologue || gameState.screen === "landing") {
@@ -396,6 +399,14 @@ export default function Home() {
             setGameState((currentState) =>
               openProloguePlace(currentChapter, currentState)
             )
+          }
+          onArrive={
+            currentScene
+              ? () =>
+                  setGameState((currentState) =>
+                    arriveAtFirstScene(currentChapter, currentState)
+                  )
+              : undefined
           }
           onBackToMenu={() => {
             // Uloženie ostane na karte (obrazovka „landing“ sa neukladá),
@@ -817,6 +828,17 @@ export default function Home() {
               onRestart={() => startNewGame(currentChapter.id)}
             />
           )}
+          {/* Kapitola ešte nie je celá (kapitola II): dočasná karta namiesto záveru. */}
+          {!currentChapter.finale && currentChapter.upcoming && (
+            <ChapterUpcomingScreen
+              upcoming={currentChapter.upcoming}
+              onBackToMenu={() => {
+                resetSessionScreens();
+                setMenuView({ view: "chapters" });
+                updateGameScreen("landing");
+              }}
+            />
+          )}
         </GameLayout>
       );
     }
@@ -874,6 +896,9 @@ export default function Home() {
           partCodeChapterIds={unlockCodes
             .filter((code) => code.target.actId)
             .map((code) => code.target.chapterId)}
+          unfinishedChapterIds={mysteriumGame.chapters
+            .filter((chapter) => chapter.upcoming)
+            .map((chapter) => chapter.id)}
           onEnterCode={(chapter) =>
             setMenuView({ view: "code", returnTo: "chapters", chapter })
           }

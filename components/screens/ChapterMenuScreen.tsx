@@ -20,6 +20,11 @@ type ChapterMenuScreenProps = {
   notice?: string | null;
   /** Kapitoly, ktoré majú kódy častí (aktov); iba pri nich „Mám kód časti“. */
   partCodeChapterIds: string[];
+  /**
+   * Kapitoly, ktoré ešte nie sú celé (ďalšia scéna sa pripravuje): po poslednej
+   * hotovej scéne ostávajú „Rozohraná“, nikdy „Dokončená“.
+   */
+  unfinishedChapterIds?: string[];
   onEnterCode: (chapter: ChapterCatalogEntry) => void;
   /** „Mám kód časti“: kód aktu pri odomknutej kapitole. */
   onEnterPartCode: (chapter: ChapterCatalogEntry) => void;
@@ -49,6 +54,7 @@ export function ChapterMenuScreen({
   savedChapters,
   notice,
   partCodeChapterIds,
+  unfinishedChapterIds = [],
   onEnterCode,
   onEnterPartCode,
   onStart,
@@ -62,7 +68,9 @@ export function ChapterMenuScreen({
     if (!unlockedChapterIds.includes(chapter.id)) return "locked";
     const saved = savedChapters[chapter.id]?.state;
     if (saved) {
-      return saved.screen === "finish" ? "finished" : "inProgress";
+      return saved.screen === "finish" && !unfinishedChapterIds.includes(chapter.id)
+        ? "finished"
+        : "inProgress";
     }
     return "unlocked";
   }

@@ -9,6 +9,7 @@ import { getHintsUsed } from "../../engine";
 import { GameLayout } from "../layout/GameLayout";
 import { NoteHandoverScreen } from "../screens/NoteHandoverScreen";
 import { PuzzleScreen } from "../screens/PuzzleScreen";
+import { SceneOpeningScreen } from "../screens/SceneOpeningScreen";
 import { StoryVideoScreen } from "../screens/StoryVideoScreen";
 import { JournalReveal } from "../ui/JournalReveal";
 
@@ -67,6 +68,7 @@ export function PuzzleFlow({
   const shouldShowDetectiveNote =
     isDetectiveNoteUnlocked && isDetectiveNoteUnread;
 
+  const opening = scene.opening;
   const guardianVideo = scene.guardianVideo;
   // Súbor videa Strážcu chýba: ostane písaný rozhovor.
   const [isGuardianVideoUnavailable, setIsGuardianVideoUnavailable] =
@@ -155,6 +157,13 @@ export function PuzzleFlow({
           }
           onClose={noteHandover ? () => setIsNoteOpen(false) : undefined}
           closeLabel={noteHandover?.closeNoteLabel}
+        />
+      ) : opening && !gameState.flags[opening.seenFlagId] ? (
+        // Úvodná obrazovka scény (pátračova poznámka), príznak sa uloží ako pri zápise.
+        <SceneOpeningScreen
+          scene={scene}
+          opening={opening}
+          onContinue={() => onReadDetectiveNote(opening.seenFlagId)}
         />
       ) : (
         <PuzzleScreen

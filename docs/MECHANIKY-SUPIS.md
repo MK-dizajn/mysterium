@@ -230,6 +230,28 @@ Stav k 20. 11. 2026. Dokument opisuje, čo hra **robí dnes**. Návrh zmien je v
   - Kresba je zástupná: mosadz s tmavým výrezom bez tvaru a rímske „I“ (`components/items/ShadowPlateArt.tsx`, náhľad `docs/nahlady/tienova-doska-nahlad.svg`).
   - Predmet nemá číslicu kódu.
 
+### Kapitola II – scéna 1 „Svetlá na javisku“ (krok 2a, 22. 12. 2026)
+
+- **Dáta:** `data/chapter-two.ts`, prvá scéna (`scenes[0]`) a dočasná karta `upcoming`. Odpoveď úlohy je iba v `acceptedAnswers`, v 3. nápovede a v histórii (tá sa ukáže až po vyriešení).
+- **Prechod z úvodu:** karta „Ďalšie miesto“ má od kroku 2a tlačidlo „Som pri divadle“ (`arriveLabel`). Úvod kapitoly trvá, kým ho hráč neťukne (príznak `prologue_arrived`, `engine/prologue.ts`: `isPrologueActive`, `arriveAtFirstScene`). Dovtedy oprava uloženia nechá hráča na úvode.
+- **Priebeh:**
+  1. „Pátračova poznámka“: názov scény a text, tlačidlo „Pokračovať“ (`components/screens/SceneOpeningScreen.tsx`, pole `opening`; po ťuknutí príznak, F5 sa k poznámke nevráti).
+  2. (krok 2b) mini hra „Svetlá na javisku“.
+  3. Úloha s otázkou, stále viditeľnou poznámkou pri lešení (`fieldNote`) a vlastným textom zlej odpovede (`wrongText`). Nad úlohou sa poznámka už neopakuje, citát „Hlas pátrača“ sa pri prázdnom texte nezobrazí.
+     - Nápovedy −5, −5 a −10 bodov, tretia „Ukázať odpoveď“. Hráč potom odpoveď ešte napíše ako v kapitole I.
+     - Odpoveď prijme číslom aj slovom (bez ohľadu na veľké písmená a diakritiku).
+  4. História miesta: najprv pokojný obrázok rozsvieteného priečelia (`solvedImage`), potom text, potom hláška o symbole. Karta artefaktu a „Ďalšia stopa“ sa zobrazia, iba ak ich scéna má.
+  5. „Pokračovať“: dočasná karta „Ďalšia zastávka: Ganymedova fontána – pripravujeme“ a „Späť do menu“ (`components/screens/ChapterUpcomingScreen.tsx`).
+- **Body:** úloha 100 bodov bez artefaktu (po troch nápovedách 80).
+- **Zápisník symbolov** (`components/ui/SymbolNotebook.tsx`, `getFoundSymbols` v `engine/codeNotebook.ts`):
+  - V Inventári sú iba nájdené symboly, bez prázdnych miest. Zápisník kódov sa zobrazí iba v kapitole so zámkami.
+  - Symbol sa neukladá zvlášť, odvodí sa z vyriešenej úlohy scény so `symbolReward`. F5 ho preto nestratí.
+- **Menu:** kapitola s `upcoming` ostáva po dočasnej karte „Rozohraná“, nikdy „Dokončená“. „Pokračovať“ otvorí znova dočasnú kartu.
+- **Kresba priečelia** (`components/chapter-two/StageLightsArt.tsx` a vygenerované `StageLightsShapes.tsx` zo siluety `docs/nahlady/snd-priecelie-silueta.svg`):
+  - Má 5 pásiem zhora nadol: súsošie, nápis, medailóny, balkón, vchody. Rozsvietené pásmo má triedu `lit`, pri vypnutých animáciách bez prechodu.
+  - Pásmo medailónov je iba pás a nápis je prázdny, kresba nemá text.
+  - Maska je zástupná kresba v kóde (`TheatreMaskArt.tsx`).
+
 ### Testy
 
 - Node testy overujú dáta (číslice, poradie, nápovedy, časy, popisy pre čítačku) a celú kapitolu so skóre 1010.

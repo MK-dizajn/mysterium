@@ -77,6 +77,7 @@ export function PuzzleScreen({
       soundManager.play("minigame-wrong");
       setError(
         nearMiss?.message ??
+          scene.puzzle.wrongText ??
           "Táto odpoveď zatiaľ nesedí. Vráť sa pohľadom k detailu pred sebou a skús nájsť niečo, čo si si predtým nevšimol."
       );
       return;
@@ -116,22 +117,27 @@ export function PuzzleScreen({
           />
         )}
 
-        {/* Text ostáva vždy zobrazený, hlas rozprávača je na požiadanie. */}
-        <div className="flex items-start gap-3">
-          <p className="min-w-0 flex-1 text-amber-200">{scene.cinematicText}</p>
-          <VoiceButton src={scene.cinematicAudioSrc} />
-        </div>
+        {/* Text ostáva vždy zobrazený, hlas rozprávača je na požiadanie.
+            Scéna s úvodnou obrazovkou (opening) ho tu už neopakuje. */}
+        {!scene.opening && (
+          <div className="flex items-start gap-3">
+            <p className="min-w-0 flex-1 text-amber-200">{scene.cinematicText}</p>
+            <VoiceButton src={scene.cinematicAudioSrc} />
+          </div>
+        )}
 
         {/* Hlas pátrača ako krátky citát (bez veľkej karty), aby bola úloha bližšie. */}
-        <figure className="border-l-2 border-amber-300/50 pl-4">
-          <figcaption className="flex min-h-11 items-center justify-between gap-3 text-xs font-bold uppercase tracking-[0.22em] text-amber-300/80">
-            Hlas pátrača
-            <VoiceButton src={scene.voiceLineAudioSrc} />
-          </figcaption>
-          <blockquote className="mt-2 italic leading-normal text-slate-300">
-            „{scene.voiceLine}“
-          </blockquote>
-        </figure>
+        {scene.voiceLine && (
+          <figure className="border-l-2 border-amber-300/50 pl-4">
+            <figcaption className="flex min-h-11 items-center justify-between gap-3 text-xs font-bold uppercase tracking-[0.22em] text-amber-300/80">
+              Hlas pátrača
+              <VoiceButton src={scene.voiceLineAudioSrc} />
+            </figcaption>
+            <blockquote className="mt-2 italic leading-normal text-slate-300">
+              „{scene.voiceLine}“
+            </blockquote>
+          </figure>
+        )}
 
         <SectionCard
           icon={<SearchIcon className="h-9 w-9" />}
@@ -146,6 +152,16 @@ export function PuzzleScreen({
               </p>
             ))}
           </div>
+
+          {/* Poznámka pod úlohou, stále viditeľná a zadarmo (napríklad pri lešení). */}
+          {scene.puzzle.fieldNote && (
+            <p
+              data-field-note
+              className="mt-4 border-l-2 border-amber-300/50 pl-3 text-left text-sm italic leading-normal text-slate-300"
+            >
+              {scene.puzzle.fieldNote}
+            </p>
+          )}
         </SectionCard>
 
         <SectionCard

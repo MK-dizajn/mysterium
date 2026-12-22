@@ -1,13 +1,31 @@
 import type {
   ActId,
   Chapter,
+  CodeSymbol,
   GameState,
   InventoryItem,
   MiniGameSavedState,
   Scene,
 } from "../types/game";
 import { SKIP_PENALTY } from "./constants";
-import { getActLockEvidence } from "./gameProgress";
+import { getActLockEvidence, getPuzzleSolvedFlagId } from "./gameProgress";
+
+/**
+ * Zápisník symbolov (kapitola II): symboly scén, ktorých úlohu hráč
+ * vyriešil, v poradí scén. Nič nové sa neukladá – stačí príznak vyriešenej
+ * úlohy, takže F5 ani „Pokračovať“ symbol nestratia.
+ */
+export function getFoundSymbols(
+  chapter: Chapter,
+  gameState: GameState
+): CodeSymbol[] {
+  return chapter.scenes
+    .filter(
+      (scene) =>
+        scene.symbolReward && gameState.flags[getPuzzleSolvedFlagId(scene)]
+    )
+    .map((scene) => scene.symbolReward as CodeSymbol);
+}
 
 export type CodeNotebookSlot = {
   itemId: string;

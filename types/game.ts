@@ -292,6 +292,10 @@ export type Puzzle = {
 
   acceptedAnswers: string[];
   hints: string[];
+  /** Vlastný text pri zlej odpovedi (inak všeobecný). */
+  wrongText?: string;
+  /** Krátka poznámka pod úlohou, stále viditeľná a zadarmo (napríklad pri lešení). */
+  fieldNote?: string;
   /**
    * Známe nesprávne odpovede s vlastnou hláškou namiesto všeobecnej
    * (napríklad „Slavkovský mier“ – hráč je blízko, ale pomýlil si bitku s mierom).
@@ -501,9 +505,16 @@ export type Scene = {
   cinematicText: string;
   /** Hlas rozprávača k úvodnému odseku scény. */
   cinematicAudioSrc?: string;
+  /** Citát „Hlas pátrača“ nad úlohou; prázdny = bez citátu. */
   voiceLine: string;
   /** Nahratý „Hlas pátrača“. */
   voiceLineAudioSrc?: string;
+
+  /**
+   * Úvodná obrazovka scény (názov a cinematicText, tlačidlo). Kým ju hráč
+   * nepotvrdí, úloha sa neukáže; nad úlohou sa text potom už neopakuje.
+   */
+  opening?: SceneOpening;
 
   investigation?: Investigation;
   detectiveNote?: DetectiveNote;
@@ -513,8 +524,13 @@ export type Scene = {
 
   puzzle: Puzzle;
   history: CodexEntry;
-  artifact: Artifact;
-  /** Pátračova poznámka po vyriešení (nad vodidlom na ďalšie miesto). */
+  /** Artefakt za scénu (scéna kapitoly II môže byť bez artefaktu). */
+  artifact?: Artifact;
+  /** Symbol do Zápisníka symbolov za vyriešenú úlohu (kapitola II). */
+  symbolReward?: CodeSymbol;
+  /** Pokojný obrázok nad históriou po vyriešení (bez čísel). */
+  solvedImage?: SceneImage;
+  /** Pátračova poznámka po vyriešení (nad vodidlom na ďalšie miesto); prázdna = bez karty. */
   nextReflection: string;
   /** Cesta na ďalšie miesto pre „Ukáž cestu“ (bez úniku odpovede). */
   route?: string;
@@ -525,6 +541,34 @@ export type Scene = {
 
   dialogues?: Dialogue[];
   npcs?: Npc[];
+};
+
+/** Úvodná obrazovka scény (napríklad pátračova poznámka pred úlohou). */
+export type SceneOpening = {
+  /** Malý nadpis nad názvom scény („Pátračova poznámka“). */
+  eyebrow: string;
+  continueLabel: string;
+  /** Príznak v uložení: úvod je prečítaný (F5 sa k nemu nevráti). */
+  seenFlagId: string;
+};
+
+/** Symbol do Zápisníka symbolov (kapitola II). */
+export type CodeSymbol = {
+  id: string;
+  title: string;
+  /** Kresba symbolu v kóde. */
+  art: "theatreMask";
+  /** Popis kresby pre čítačku obrazovky. */
+  alt: string;
+  /** Hláška po získaní symbolu. */
+  notice: string;
+};
+
+/** Kreslený obrázok scény (v kóde, bez čísel). */
+export type SceneImage = {
+  art: "stageLights";
+  /** Popis obrázka pre čítačku obrazovky. */
+  alt: string;
 };
 
 export type ActEndingKind =
@@ -856,7 +900,18 @@ export type ChapterPrologue = {
   /** Tlačidlo, ktoré otvorí kartu miesta. */
   goLabel: string;
   place: PlaceCardData;
+  /**
+   * Tlačidlo na karte, keď kapitola už má scény („Som pri divadle“):
+   * úvod skončí a začne prvá scéna.
+   */
+  arriveLabel?: string;
   /** Tlačidlo pod kartou – späť do menu kapitol. */
+  backLabel: string;
+};
+
+/** Dočasná karta za poslednou hotovou scénou kapitoly (ďalšia sa pripravuje). */
+export type ChapterUpcoming = {
+  title: string;
   backLabel: string;
 };
 
@@ -868,8 +923,13 @@ export type Chapter = {
   introVideo?: ChapterIntroVideo;
   /** „Vydaj sa k …“ pred prvou scénou; kapitola s prológom ho nepotrebuje. */
   arrival?: ChapterArrival;
-  /** Úvod kapitoly, ktorá zatiaľ nemá scény (pozri ChapterPrologue). */
+  /** Úvod kapitoly pred prvou scénou (pozri ChapterPrologue). */
   prologue?: ChapterPrologue;
+  /**
+   * Kapitola ešte nie je celá: po poslednej hotovej scéne dočasná karta
+   * namiesto záveru; v menu ostáva „Rozohraná“.
+   */
+  upcoming?: ChapterUpcoming;
   quests: Quest[];
   acts: Act[];
   scenes: Scene[];

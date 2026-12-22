@@ -3,7 +3,7 @@ import type {
   Chapter,
   GameState,
 } from "../../types/game";
-import { getChapterItem, getCodeNotebook, getItemClue } from "../../engine";
+import { getChapterItem, getCodeNotebook, getFoundSymbols, getItemClue } from "../../engine";
 import { InventoryScreen } from "../screens/InventoryScreen";
 import { ArtifactsScreen } from "../screens/ArtifactsScreen";
 import { QuestScreen } from "../screens/QuestScreen";
@@ -38,6 +38,7 @@ export function CollectionFlow({
         }
         onInspectItem={onInspectItem}
         photo={chapter.finale?.photo}
+        symbols={getFoundSymbols(chapter, gameState)}
         onBack={onBack}
       />
     );

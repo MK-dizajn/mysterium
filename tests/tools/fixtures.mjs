@@ -22,6 +22,9 @@ export const anyLockCodeRegex = () =>
       .join("|")
   );
 
+/** Kapitola II: prijímané odpovede úlohy scény (podľa id scény). */
+export const chapterTwoAnswers = (sceneId) => fixtures.chapterTwo?.answers?.[sceneId] ?? [];
+
 /** Prvá prijímaná odpoveď úlohy scény (podľa id scény). */
 export const answerOf = (sceneId, index = 0) => fixtures.answers[sceneId][index];
 
