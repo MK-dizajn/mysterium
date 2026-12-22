@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Patrick_Hand, Source_Serif_4 } from "next/font/google";
+import { Dancing_Script, Geist, Geist_Mono, Patrick_Hand, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -18,6 +18,15 @@ const patrickHand = Patrick_Hand({
   weight: "400",
   subsets: ["latin", "latin-ext"],
   display: "swap",
+});
+
+/** Pátračova poznámka na rube fotografie (SIL Open Font License, uložené v projekte cez next/font). */
+const dancingScript = Dancing_Script({
+  variable: "--font-back-note",
+  weight: ["600"],
+  subsets: ["latin", "latin-ext"],
+  display: "swap",
+  preload: false,
 });
 
 /** Titulky vo videách – písmo s pätkami (SIL Open Font License, uložené v projekte cez next/font). */
@@ -44,7 +53,7 @@ export default function RootLayout({
     // pridáva vlastné atribúty (napríklad __gcrremoteframetoken), ktoré v kóde nie sú.
     <html
       lang="sk"
-      className={`${geistSans.variable} ${geistMono.variable} ${patrickHand.variable} ${sourceSerif.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${patrickHand.variable} ${sourceSerif.variable} ${dancingScript.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col">{children}</body>

@@ -7617,3 +7617,50 @@ Test O10 kontroluje aj toto doplnenie (3 nové kontroly), Node 48 zo 48 OK. Ciel
 **Server:** vývojový server beží pre Milošovu skúšku na mobile; zastaví sa (`npm run stop`), keď Miloš napíše, že skončil.
 
 - Krokov od poslednej celej série: 1 z 6.
+
+## 22. 12. 2026 – Nový vzhľad rubu fotografie (kapitola I, finále)
+
+**Zadanie (Miloš schválil):** písmo Dancing Script 600, postup 1 až 4. Úvodné riadky asi 16 px na telefóne, všetko nad 12 px. Papier z Gemini, zaoblené rohy a tmavšie okraje kódom. Celý riadok s miestom je iba na zloženej fotografii po otočení. V Inventári ho neukáže žiadny jednotlivý útržok (ani útržok z truhlice), ani v obsahu stránky, ani pre čítačku.
+
+**Postup:**
+1. **Najprv testy (pred zmenou vzhľadu):**
+   - O3 v prehliadači:
+     - čitateľnosť rubu: písmo, aspoň 12 px, úvodné riadky aspoň 15,5 px pri 360 a 13,5 px pri 320, text celý a na liste, nad prasklinami, bez prekryvu, kontrast voči papieru aspoň 4,5 : 1, text nie je skrytý pre čítačku;
+     - jeden list papiera z dát, zaoblené rohy, tmavšie okraje, 5 prasklín;
+     - v Inventári pri útržkoch 1 až 4 kúsok poznámky, ale nič z riadku s miestom v okne (obsah, atribúty, text).
+   - Node O3:
+     - bezpečný obdĺžnik zrušený,
+     - 5 prasklín po bodoch zrkadlových útržkov, nie po okraji,
+     - písmo cez next/font (latin-ext),
+     - papier WebP 1600 × 1200,
+     - licencie.
+   - Nový Node test pred zmenou správne hlásil chyby. Pritom som opravil chybu v samotnom teste (prázdna cesta k obrázku).
+2. **Písmo a text:**
+   - `app/layout.tsx`: Dancing Script 600, premenná `--font-back-note`.
+   - `FinalePhotoViewer.tsx`: úvodné riadky hore vľavo, „Miesto: …“ veľké v strede cez celý list (2 riadky), podpis malý dole vpravo.
+   - Pri prezretí jedného útržku (`hidePlace`) sa riadok s miestom vôbec nevykreslí.
+3. **Praskliny:**
+   - `photoPieces.ts`: `getBackPlaceBox` a `BACK_PLACE_PIECE` odstránené, nové `getBackSeams()` vracia 5 švov zrkadlovo, z tých istých bodov ako útržky.
+   - `PhotoPiece.tsx`: `PhotoBackArt` kreslí jeden list (papier, jemné zrno, tmavšie okraje, zaoblené rohy). Praskliny majú tieň, svetlý okraj a tenkú čiaru. Jemné zúbky sú iba pri kreslení, pevné.
+   - Rub jedného útržku: jeho roztrhnutý tvar z toho istého listu.
+   - Štyri odtiene kartónu (`BACK_TONES`) zrušené.
+4. **Papier a licencie:**
+   - `docs/nahlady/rub-papier-zdroj.jpg` zmenšený na `public/images/finale/rub-papier.webp` (1600 × 1200, 31 KB).
+   - V `data/chapter-one/finale.ts` je iba jeden nový riadok `backImageSrc` (podľa Milošovho povolenia), nič iné.
+   - Do `docs/MEDIA-LICENCIE.md` som zapísal papier (Gemini, **NEOVERENÉ**) a písmo Dancing Script (OFL 1.1).
+   - Do `docs/KONTROLA-PRED-VYDANIM.md` som pridal nový riadok: licencia papiera pred vydaním.
+   - Obrázky od Miloša premenované zo zdvojenej prípony: `docs/nahlady/rub-fotografie-ciel.jpg` a `docs/nahlady/rub-papier-zdroj.jpg` (oba sú naozaj JPEG).
+
+**Testy:**
+- typecheck OK, lint zmenených súborov OK.
+- **Node: 47 z 48 OK.** Chyba v `kap2-test` je poistka „data/chapter-one bez zmeny“. Hlási presne ten jeden povolený riadok `backImageSrc`. Porovnáva s posledným commitom, takže po commite prejde. Test som nemenil.
+- **O3 v prehliadači v oboch režimoch (menil sa vzhľad): všetko OK.**
+  - Prvý beh mal 1 chybu v teste: zaoblenie hľadal na nesprávnom obdĺžniku. Test som opravil, aby sledoval orezanie, ktoré list naozaj používa.
+  - Namerané pri 360: úvodné riadky 16,1 px, miesto 24,9 px, podpis 14,4 px; pri 320: 14,1 / 21,9 / 12,7 px. Kontrast 8,0 až 8,4 : 1.
+  - Snímky som pozrel: list papiera, praskliny po švoch, útržok 3 v Inventári bez riadku s miestom.
+- **Ako sa test spúšťal:** vývojový server pre Milošov telefón mal bežať ďalej a testovací server by ho zastavil. Preto som zostavil hotovú verziu a spustil ju dočasne na porte 3100 (`tests/run-browser.ps1 -Port 3100`). Po teste som ju hneď zastavil. Vývojový server bežal ďalej.
+- Celú sériu som nespúšťal. MECHANIKY-SUPIS rub fotografie neopisuje, preto bez zmeny.
+
+**Server:** dočasný server na porte 3100 je zastavený. Vývojový server pre telefón beží ďalej, kým Miloš nenapíše, že skončil.
+
+- Krokov od poslednej celej série: 2 z 6.

@@ -67,6 +67,7 @@ export const chapterOneFinale: ChapterFinale = {
     // alebo cesty, kód netreba meniť. Malá verzia je pre drobné zmenšeniny.
     imageSrc: "/images/finale/historicka-fotografia.webp",
     thumbnailSrc: "/images/finale/historicka-fotografia-mala.webp",
+    backImageSrc: "/images/finale/rub-papier.webp",
     imageAlt: "Stará sépiová fotografia mesta",
     fragmentIds: [
       "torn-photo-fragment-act-1",

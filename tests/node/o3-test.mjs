@@ -36,7 +36,7 @@ const SPOTS = [
 for (const [piece, name, spot] of SPOTS) check(`obrázok miesta: ${name} je na útržku ${piece + 1}`, inside(pieces[piece], onCard(spot)), JSON.stringify(onCard(spot).map(v => +v.toFixed(1))));
 const { createRequire } = await import("node:module");
 const sharp = createRequire(ROOT + "package.json")("sharp");
-const meta = async p => existsSync(ROOT + "public" + p) ? { ...(await sharp(ROOT + "public" + p).metadata()), bytes: readFileSync(ROOT + "public" + p).length } : null;
+const meta = async p => p && existsSync(ROOT + "public" + p) ? { ...(await sharp(ROOT + "public" + p).metadata()), bytes: readFileSync(ROOT + "public" + p).length } : null;
 const big = await meta(F.photo.imageSrc), small = await meta(F.photo.thumbnailSrc ?? "");
 check("veľký obrázok: WebP 1600 × 1200, najviac 450 KB", F.photo.imageSrc === "/images/finale/historicka-fotografia.webp" && big?.format === "webp" && big.width === 1600 && big.height === 1200 && big.bytes <= 450000, JSON.stringify(big && [big.format, big.width, big.height, big.bytes]));
 check("malá verzia: WebP 480 × 360, najviac 60 KB", F.photo.thumbnailSrc === "/images/finale/historicka-fotografia-mala.webp" && small?.format === "webp" && small.width === 480 && small.height === 360 && small.bytes <= 60000, JSON.stringify(small && [small.format, small.width, small.height, small.bytes]));
@@ -46,23 +46,28 @@ check("malé zmenšeniny útržkov používajú malú verziu", /thumbnailSrc/.te
 const mediaRow = read("docs/MEDIA-LICENCIE.md");
 check("MEDIA-LICENCIE: obrázok z Gemini, komerčné podmienky neoverené", /Gemini/.test(mediaRow) && /historicka-fotografia\.webp/.test(mediaRow) && /historicka-fotografia-mala\.webp/.test(mediaRow) && /NEOVERENÉ/.test(mediaRow));
 
-// ===== T3a: rub zo 4 útržkov (zrkadlovo), miesto mimo švov
+// ===== rub (od 22. 12. 2026 nový vzhľad): jeden list papiera s prasklinami po švoch útržkov
 check("rub: zrkadlový obrys útržku", /export function getMirroredPiecePath/.test(read("components/finale/PhotoPiece.tsx")));
-check("rub: bezpečné miesto pre „Miesto: …“ (getBackPlaceBox)", typeof P.getBackPlaceBox === "function");
-if (P.getBackPlaceBox) {
-  const box = P.getBackPlaceBox();
-  const mirrored = pieces[3].map(([x, y]) => [100 - x, y]);
-  const samples = [];
-  for (let y = box.top; y <= box.bottom; y += 1) for (let x = box.left; x <= box.right; x += 1) samples.push([x, y]);
-  check("miesto leží celé v rube útržku z truhlice (žiadny šev ho nepretína)", samples.every(p => inside(mirrored, p)), JSON.stringify(box));
-  check("miesto: dosť široké (aspoň 25 % šírky) a vysoké (aspoň 30 %)", box.right - box.left >= 25 && box.bottom - box.top >= 30, JSON.stringify(box));
-  check("miesto je pod švom hore (prvé riadky poznámky nad ním)", box.top >= 34);
+check("rub: bezpečný obdĺžnik v útržku z truhlice sa už nepoužíva (text smie ísť cez praskliny)", !("getBackPlaceBox" in P) && !("BACK_PLACE_PIECE" in P) && !/getBackPlaceBox|data-safe-box/.test(read("components/finale/FinalePhotoViewer.tsx")));
+check("rub: praskliny (getBackSeams)", typeof P.getBackSeams === "function");
+if (P.getBackSeams) {
+  const seams = P.getBackSeams();
+  const onBorder = ([x, y]) => x <= 0.01 || x >= 99.99 || y <= 0.01 || y >= 99.99;
+  const mirroredPoints = new Set(pieces.flatMap((_, i) => P.getMirroredPiecePoints(i)).map(p => p.join(",")));
+  check("rub: 5 prasklín, každá po rovnakých bodoch ako zrkadlové útržky (po otočení sedia na švy)", seams.length === 5 && seams.every(s => s.length >= 2 && s.every(p => mirroredPoints.has(p.join(",")))), String(seams.length));
+  check("rub: praskliny nevedú po okraji listu", seams.every(s => s.slice(0, -1).every((p, i) => !(onBorder(p) && onBorder(s[i + 1])))));
 }
-// Od 23. 11. 2026 znova rozloženie z kroku T3a (oprava 1 vrátená): ostatný text smie ísť cez roztrhnutia,
-// rozdeľovanie textu po kusoch (BACK_SLOTS) sa nepoužíva.
 check("rub: bez rozdeľovania textu po kusoch (oprava 1 vrátená)", !("BACK_SLOTS" in P) && !/BACK_SLOTS|data-back-line/.test(read("components/finale/FinalePhotoViewer.tsx")));
 const viewerSrc = read("components/finale/FinalePhotoViewer.tsx") + read("components/finale/PhotoPiece.tsx");
-check("rub: útržky s rôznym odtieňom kartónu, roztrhnutý okraj a tieň", /data-photo-back-piece/.test(viewerSrc) && /BACK_TONES/.test(viewerSrc) && /data-photo-back-torn-edge/.test(viewerSrc));
+check("rub: list s zaoblenými rohmi, tmavšie okraje, praskliny (tieň, svetlý okraj, čiara); útržok v Inventári s roztrhnutým okrajom", ["data-photo-back-sheet", "data-photo-back-corners", "data-photo-back-edge", "data-photo-back-crack", "data-crack-shadow", "data-crack-lip", "data-crack-core", "data-photo-back-piece", "data-photo-back-torn-edge"].every(a => viewerSrc.includes(a)));
+const layout = read("app/layout.tsx");
+check("písmo rubu: Dancing Script 600 cez next/font (aj slovenské znaky)", /Dancing_Script\(\{[\s\S]*?weight: \["?'?600/.test(layout) && /Dancing_Script\(\{[\s\S]*?latin-ext/.test(layout));
+check("rub v Inventári: riadok s miestom sa pri jednom útržku vôbec nevykreslí", /hidePlace|showPlace/.test(read("components/finale/FinalePhotoViewer.tsx")));
+// papier z Gemini (22. 12. 2026): jediný riadok v data/chapter-one/finale.ts
+const paper = await meta(F.photo.backImageSrc ?? "");
+check("papier rubu: WebP 1600 × 1200, najviac 400 KB, cesta iba v dátach", F.photo.backImageSrc === "/images/finale/rub-papier.webp" && paper?.format === "webp" && paper.width === 1600 && paper.height === 1200 && paper.bytes <= 400000 && !/rub-papier/.test(viewerSrc), JSON.stringify(paper && [paper.format, paper.width, paper.height, paper.bytes]));
+check("MEDIA-LICENCIE: papier rubu z Gemini, komerčné podmienky neoverené", /rub-papier\.webp[^\n]*Gemini[^\n]*NEOVERENÉ|rub-papier\.webp[^\n]*NEOVERENÉ[^\n]*Gemini/.test(mediaRow), "");
+check("KONTROLA: licencia papiera rubu pred vydaním", /rub-papier/.test(read("docs/KONTROLA-PRED-VYDANIM.md")));
 check("text poznámky v dátach bez zmeny", JSON.stringify(F.photo.backLines) === JSON.stringify(["Prešporok ukrýval viac než jeden kľúč.", `Tam, kde sa za oponou skrýva ${V.answersOf(9)[1]}, nájdeš ďalšiu stopu.`, `Miesto: ${V.place.name}`, "— pátrač"]));
 
 // dáta a výmena obrázka bez zmeny kódu

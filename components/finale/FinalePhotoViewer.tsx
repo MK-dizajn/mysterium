@@ -10,65 +10,62 @@ import {
 import type { FinalePhoto } from "../../types/game";
 import { ActionButton } from "../ui/ActionButton";
 import { getPieceViewBox, PHOTO_VIEW, PhotoBackArt, PhotoPieceArt } from "./PhotoPiece";
-import { getBackPlaceBox, PHOTO_PIECE_POINTS } from "./photoPieces";
+import { PHOTO_PIECE_POINTS } from "./photoPieces";
 
 /** Riadok s miestom na rube (spozná sa podľa začiatku „Miesto:“). */
 const PLACE_PREFIX = "Miesto:";
 
+/** Rukopis pátrača na rube (Dancing Script 600 z app/layout.tsx). */
+const NOTE_STYLE: CSSProperties = {
+  fontFamily: 'var(--font-back-note), "Segoe Script", cursive',
+  fontWeight: 600,
+  color: "#4a3524",
+};
+
 /**
  * Pátračova poznámka na rube v súradniciach celej fotografie (písmo
- * v cqw – rovnaká veľkosť voči kartónu aj pri prezretí jedného útržku):
- * prvé riadky hore cez celú šírku (nad švami), „Miesto: …“ po slovách
- * v bezpečnom obdĺžniku rubu útržku z truhlice, podpis dole vpravo.
+ * v cqw – rovnaká veľkosť voči listu aj pri prezretí jedného útržku):
+ * úvodné riadky hore vľavo (na telefóne asi 16 px), „Miesto: …“ veľké
+ * v strede cez celý list (smie ísť cez praskliny), podpis dole vpravo.
+ * hidePlace: rub jedného útržku (Inventár) – riadok s miestom sa vôbec
+ * nevykreslí (nie je v obsahu stránky ani pre čítačku). Celý ho hráč
+ * prečíta iba na zloženej fotografii po otočení.
  */
-function PhotoBackNote({ lines }: { lines: string[] }) {
+function PhotoBackNote({ lines, hidePlace }: { lines: string[]; hidePlace: boolean }) {
   const placeLine = lines.find((line) => line.startsWith(PLACE_PREFIX));
   const signature = lines.find((line) => line.startsWith("—"));
   const topLines = lines.filter((line) => line !== placeLine && line !== signature);
-  const box = getBackPlaceBox();
-  const noteClass = "font-serif italic text-[#3b2a12]";
 
   // Bez riadku „Miesto:“ (iná kapitola) – celá poznámka ako jeden blok.
   if (!placeLine) {
     return (
-      <div className={`absolute inset-0 flex flex-col justify-center gap-[2cqw] px-[6cqw] text-[4.2cqw] leading-[6.4cqw] ${noteClass}`}>
+      <div className="absolute inset-0 flex flex-col justify-center gap-[2cqw] px-[8cqw] text-[4.9cqw] leading-[1.32]" style={NOTE_STYLE}>
         {lines.map((line) => (
-          <p key={line}>{line}</p>
+          <p key={line} data-back-text="top">{line}</p>
         ))}
       </div>
     );
   }
 
-  const placeWords = [
-    PLACE_PREFIX,
-    ...placeLine.slice(PLACE_PREFIX.length).trim().split(/\s+/),
-  ];
-
   return (
     <>
-      <div className={`absolute inset-x-[6%] top-[6%] space-y-[1.5cqw] text-[4.1cqw] leading-[6cqw] ${noteClass}`}>
+      <div className="absolute left-[8%] right-[6%] top-[9%] text-[4.9cqw] leading-[1.32]" style={NOTE_STYLE}>
         {topLines.map((line) => (
-          <p key={line}>{line}</p>
+          <p key={line} data-back-text="top">{line}</p>
         ))}
       </div>
-      <p
-        data-back-place
-        data-safe-box={`${box.left},${box.right},${box.top},${box.bottom}`}
-        className={`absolute text-center text-[4.6cqw] font-bold leading-[6.4cqw] ${noteClass}`}
-        style={{
-          left: `${box.left}%`,
-          width: `${box.right - box.left}%`,
-          top: `${box.top}%`,
-        }}
-      >
-        {placeWords.map((word, index) => (
-          <span key={`${word}-${index}`} data-back-place-line className="block">
-            {word}
-          </span>
-        ))}
-      </p>
+      {!hidePlace && (
+        <p
+          data-back-place
+          data-back-text="place"
+          className="absolute inset-x-[8%] top-[44%] text-center text-[7.6cqw] leading-[1.15]"
+          style={NOTE_STYLE}
+        >
+          {placeLine}
+        </p>
+      )}
       {signature && (
-        <p className={`absolute bottom-[7%] right-[7%] text-[4.1cqw] ${noteClass}`}>
+        <p data-back-text="signature" className="absolute bottom-[8%] right-[8%] text-[4.4cqw] leading-[1.2]" style={NOTE_STYLE}>
           {signature}
         </p>
       )}
@@ -333,11 +330,8 @@ export function FinalePhotoViewer({
   const cropBox = isCropped ? getPieceViewBox(cropPieceIndex) : null;
   const croppedBack = isCropped ? getCroppedBack(cropPieceIndex) : null;
   const isAnimated = assembly === "animated";
-  // Rub: vždy celá fotografia (všetky útržky), pri prezretí jedného útržku iba on.
-  const backIndexes = isCropped
-    ? [cropPieceIndex]
-    : photo.fragmentIds.map((_id, index) => index);
-  const backNote = <PhotoBackNote lines={photo.backLines} />;
+  // Rub: vždy celý list, pri prezretí jedného útržku iba on (bez riadku s miestom).
+  const backNote = <PhotoBackNote lines={photo.backLines} hidePlace={isCropped} />;
 
   return (
     <>
@@ -424,9 +418,8 @@ export function FinalePhotoViewer({
           </div>
 
           {/*
-            Zadná strana z útržkov (zrkadlovo k prednej): roztrhnuté okraje,
-            odtiene kartónu, tieň v škárach. Poznámka je nad útržkami; riadok
-            s miestom leží celý v rube útržku z truhlice (žiadny šev ho nepretne).
+            Zadná strana: list papiera s prasklinami po švoch útržkov
+            (zrkadlovo k prednej). Poznámka je nad prasklinami.
           */}
           <div
             data-photo-back
@@ -434,7 +427,6 @@ export function FinalePhotoViewer({
             className="absolute inset-0 overflow-hidden rounded-md [backface-visibility:hidden] [transform:rotateY(180deg)]"
           >
             <PhotoBackArt
-              indexes={backIndexes}
               cropIndex={cropPieceIndex}
               backImageSrc={photo.backImageSrc}
               className="absolute inset-0 block h-full w-full"

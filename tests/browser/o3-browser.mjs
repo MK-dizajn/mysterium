@@ -30,13 +30,37 @@ const has = t => evaluate(`!!${btnExpr(t)}`);
 const text = () => evaluate(`document.body.innerText.replace(/\\s+/g, ' ')`);
 const waitFor = async (expr, ms = 8000) => { const s = Date.now(); while (Date.now() - s < ms) { if (await evaluate(expr)) return Date.now() - s; await sleep(100); } return -1; };
 const noHScroll = W => evaluate(`document.documentElement.scrollWidth <= ${W}`);
-// Rub (od 23. 11. 2026 znova podľa kroku T3a): prvé dva riadky a podpis smú ísť cez roztrhnutia;
-// kontroluje sa iba riadok s miestom (celý v strednom dolnom kuse, bez švu, čitateľný) a že text je celý.
-// (Obnovené 21. 12. 2026 z poslednej verzie testu; názov miesta z dát.)
+// Rub (od 22. 12. 2026 nový vzhľad): jeden list papiera s prasklinami po švoch útržkov, písmo
+// Dancing Script 600. Celý text (aj „Miesto: …“) je iba na zloženej fotografii po otočení –
+// smie ísť cez praskliny, ale musí byť celý, čitateľný a nad nimi. V Inventári rub jedného
+// útržku riadok s miestom neukáže vôbec (ani v obsahu stránky, ani pre čítačku). Názov miesta z dát.
 const BACK_PARTS = ["Prešporok ukrýval viac než jeden kľúč.", `Tam, kde sa za oponou skrýva ${FX.answersAt(9)[1]}, nájdeš ďalšiu stopu.`, "— pátrač"];
 const PLACE_WORDS = FX.finaleAnswer(0).split(" ");
 const backHasText = `(() => { const b = document.querySelector('[data-photo-back]'); if (!b) return false; const t = b.textContent.replace(/\\s+/g, ' '); return ${JSON.stringify(BACK_PARTS)}.every(p => t.includes(p)) && t.includes('Miesto:') && ${JSON.stringify(PLACE_WORDS)}.every(w => t.includes(w)); })()`;
-const pieceBackShowsNote = scope => `(() => { const b = ${scope}?.querySelector('[data-photo-back]'); const clip = b?.querySelector('[data-back-clip]'); return !!clip && clip.textContent.trim().length > 0; })()`;
+// Rub útržku v Inventári: kúsok poznámky (úvodné riadky alebo podpis), ale bez riadku s miestom –
+// nič z neho nie je v obsahu, v atribútoch ani v texte pre čítačku celého okna.
+const pieceBackNoPlace = scope => `(() => { const b = ${scope}?.querySelector('[data-photo-back]'); const clip = b?.querySelector('[data-back-clip]'); if (!clip) return { ok: false, why: 'bez výrezu' }; const t = clip.textContent.replace(/\\s+/g, ' '); const shows = ${JSON.stringify(BACK_PARTS)}.some(p => t.includes(p)); const dialog = b.closest('[role=dialog]') ?? document.body; const html = dialog.innerHTML; const all = dialog.textContent; const leak = html.includes('Miesto:') || all.includes('Miesto') || ${JSON.stringify(PLACE_WORDS)}.some(w => html.includes(w)) || !!b.querySelector('[data-back-place]'); return { ok: shows && !leak, shows, leak }; })()`;
+// Čitateľnosť textu na rube celej fotografie: písmo, veľkosť, celý text (nič neorezané, nič mimo
+// listu), bez prekryvu blokov, nad prasklinami (navrchu je text), kontrast voči papieru aspoň 4,5 : 1.
+const readability = `(async () => {
+  const b = document.querySelector('[data-photo-back]'); const br = b.getBoundingClientRect();
+  const els = [...b.querySelectorAll('[data-back-text]')];
+  const lum = ([r, g, bl]) => { const f = c => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(bl); };
+  const rgb = s => s.match(/\\d+(\\.\\d+)?/g).slice(0, 3).map(Number);
+  const src = b.querySelector('[data-photo-back-paper]')?.getAttribute('href');
+  let paper = null;
+  if (src) { const im = new Image(); im.src = src; await im.decode(); const c = document.createElement('canvas'); c.width = 400; c.height = 300; const x = c.getContext('2d'); x.drawImage(im, 0, 0, 400, 300); paper = x.getImageData(0, 0, 400, 300).data; }
+  const out = els.map(el => {
+    const r = el.getBoundingClientRect(); const cs = getComputedStyle(el);
+    let minL = 1;
+    if (paper) for (let sx = 0; sx < 8; sx++) for (let sy = 0; sy < 4; sy++) { const px = Math.floor(((r.left - br.left) + r.width * (sx + 0.5) / 8) / br.width * 400); const py = Math.floor(((r.top - br.top) + r.height * (sy + 0.5) / 4) / br.height * 300); const i = (Math.max(0, Math.min(299, py)) * 400 + Math.max(0, Math.min(399, px))) * 4; minL = Math.min(minL, lum([paper[i], paper[i + 1], paper[i + 2]])); }
+    const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    return { kind: el.dataset.backText, size: parseFloat(cs.fontSize), family: cs.fontFamily, weight: cs.fontWeight, rect: [r.left, r.top, r.right, r.bottom].map(Math.round), inside: r.left >= br.left - 0.5 && r.right <= br.right + 0.5 && r.top >= br.top - 0.5 && r.bottom <= br.bottom + 0.5, whole: el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1, onTop: !!hit && el.contains(hit), contrast: +((minL + 0.05) / (lum(rgb(cs.color)) + 0.05)).toFixed(2) };
+  });
+  const overlap = out.some((a, i) => out.some((c, j) => j > i && a.rect[0] < c.rect[2] && c.rect[0] < a.rect[2] && a.rect[1] < c.rect[3] && c.rect[1] < a.rect[3]));
+  return { out, overlap, paper: !!paper, hidden: !!b.querySelector('[aria-hidden=true] [data-back-text], [data-back-text][aria-hidden=true]') };
+})()`;
+const readOk = (r, W) => r.paper && !r.overlap && !r.hidden && r.out.length >= 4 && r.out.every(e => e.size >= 12 && e.inside && e.whole && e.onTop && e.contrast >= 4.5 && /Dancing/.test(e.family) && e.weight === "600") && r.out.filter(e => e.kind === "top").every(e => e.size >= (W >= 360 ? 15.5 : 13.5));
 // od O3b je fotografia vo WebP
 const IMG = "/images/finale/historicka-fotografia.webp";
 const IMG_SMALL = "/images/finale/historicka-fotografia-mala.webp";
@@ -93,7 +117,8 @@ const z = await evaluate(`${V}.querySelector('[data-photo-zoom]').style.transfor
 check("prezretie: „Priblížiť“ zväčší útržok", /scale\(1\.5\)/.test(z), z);
 await tap("Otočiť", reduced ? 200 : 900);
 check("prezretie: rub útržku – zrkadlový roztrhnutý kus s časťou poznámky", await evaluate(`(() => { const b = ${V}.querySelector('[data-photo-back]'); if (!b || b.getAttribute('aria-hidden') !== 'false') return false; const parts = b.querySelectorAll('[data-photo-back-piece]'); return parts.length === 1 && parts[0].dataset.photoBackPiece === '1' && !!parts[0].querySelector('[data-photo-back-torn-edge]') && !!b.querySelector('[data-back-clip]')?.style.clipPath; })()`) && (await text()).includes("Zadná strana fotografie"));
-check("prezretie kusu 1: rub ukazuje svoj kúsok poznámky (ako v T3a)", await evaluate(pieceBackShowsNote(V)));
+const nb1 = await evaluate(pieceBackNoPlace(V));
+check("prezretie kusu 1: rub ukazuje kúsok poznámky, ale riadok s miestom nie (ani pre čítačku)", nb1?.ok, JSON.stringify(nb1));
 await shot("3-prezretie-rub");
 check("bez posúvania do strany", await noHScroll(360));
 for (const type of ["keyDown", "keyUp"]) await send("Input.dispatchKeyEvent", { type, key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
@@ -132,20 +157,20 @@ if (reduced) {
 check("text z dát po zložení", (await text()).includes("Štyri útržky sa samy spojili."));
 await tap("Otočiť", reduced ? 200 : 900);
 check("rub celej fotografie: poznámka a „Miesto: (názov z dát)“", (await text()).includes(`Miesto: ${FX.finaleAnswer(0)}`) && await evaluate(`(() => { const b = document.querySelector('[data-photo-back]'); return !!b && !b.style.clipPath && !b.querySelector('[data-back-clip]')?.style.clipPath; })()`));
-const back = await evaluate(`(() => { const b = document.querySelector('[data-photo-back]'); const parts = [...b.querySelectorAll('[data-photo-back-piece]')]; return { n: parts.length, tones: new Set(parts.map(p => p.dataset.tone)).size, edges: parts.every(p => p.querySelector('[data-photo-back-torn-edge]')) }; })()`);
-check("rub zo 4 útržkov s rôznym odtieňom kartónu a roztrhnutými okrajmi", back.n === 4 && back.tones === 4 && back.edges, JSON.stringify(back));
-const placeFit = async () => evaluate(`(() => { const b = document.querySelector('[data-photo-back]').getBoundingClientRect(); const el = document.querySelector('[data-back-place]'); const [l, r, t, bo] = el.dataset.safeBox.split(',').map(Number); const box = { left: b.left + b.width * l / 100, right: b.left + b.width * r / 100, top: b.top + b.height * t / 100, bottom: b.top + b.height * bo / 100 }; const rects = [...el.querySelectorAll('[data-back-place-line]')].map(s => s.getBoundingClientRect()); return { ok: rects.length >= 3 && rects.every(x => x.left >= box.left - 0.5 && x.right <= box.right + 0.5 && x.top >= box.top - 0.5 && x.bottom <= box.bottom + 0.5), rects: rects.map(x => [Math.round(x.left), Math.round(x.right), Math.round(x.top), Math.round(x.bottom)]), box: [box.left, box.right, box.top, box.bottom].map(Math.round) }; })()`);
-const fit = await placeFit();
-check("„Miesto: …“ celé v rube útržku z truhlice – žiadny šev ho nepretína", fit.ok, JSON.stringify(fit));
-check("rub: celá poznámka (prvé dva riadky hore, miesto, podpis) – ostatný text smie ísť cez roztrhnutie", await evaluate(backHasText));
+const back = await evaluate(`(() => { const b = document.querySelector('[data-photo-back]'); const sheet = b.querySelector('[data-photo-back-sheet]'); const cracks = [...b.querySelectorAll('[data-photo-back-crack]')]; const paper = b.querySelector('[data-photo-back-paper]'); return { sheet: !!sheet, rounded: (() => { const ref = sheet?.querySelector('[data-photo-back-corners]')?.getAttribute('clip-path')?.match(/#([^)]+)/)?.[1]; return !!ref && Number(document.getElementById(ref)?.querySelector('rect')?.getAttribute('rx')) > 0; })(), edge: !!b.querySelector('[data-photo-back-edge]'), cracks: cracks.length, layers: cracks.every(c => c.querySelector('[data-crack-shadow]') && c.querySelector('[data-crack-lip]') && c.querySelector('[data-crack-core]')), paper: paper?.getAttribute('href') }; })()`);
+check("rub: jeden list papiera z dát, zaoblené rohy, tmavšie okraje, 5 prasklín (tieň, svetlý okraj, čiara)", back.sheet && back.rounded && back.edge && back.cracks === 5 && back.layers && back.paper === "/images/finale/rub-papier.webp", JSON.stringify(back));
+check("rub: celá poznámka (úvodné riadky, „Miesto: …“, podpis) – text smie ísť cez praskliny", await evaluate(backHasText));
+check("rub: „Miesto: …“ je jeden riadok textu v jednom bloku (nie rozdelený po útržkoch)", await evaluate(`(() => { const p = document.querySelectorAll('[data-photo-back] [data-back-place]'); return p.length === 1 && p[0].textContent.trim() === ${JSON.stringify("Miesto: " + FX.finaleAnswer(0))}; })()`));
+const r360 = await evaluate(readability);
+check("360: rub čitateľný – Dancing Script 600, všetko aspoň 12 px (úvodné riadky asi 16 px), celé, nad prasklinami, bez prekryvu, kontrast aspoň 4,5 : 1, pre čítačku", readOk(r360, 360), JSON.stringify(r360));
 await shot("6-rub");
 check("po otočení už nebliká", !(await evaluate(`${btnExpr("Otočiť")}.className.includes('animate-pulse')`)));
 for (const W of [320, 360]) {
   await send("Emulation.setDeviceMetricsOverride", { width: W, height: 740, deviceScaleFactor: 1, mobile: true });
   await sleep(300);
   check(`${W}: fotografia bez posúvania do strany`, await noHScroll(W));
-  const f = await placeFit();
-  check(`${W}: na rube „Miesto: …“ celé v jednom útržku a čitateľné (aspoň 12 px)`, f.ok && await evaluate(`parseFloat(getComputedStyle(document.querySelector('[data-back-place-line]')).fontSize) >= 12`), JSON.stringify(f));
+  const r = await evaluate(readability);
+  check(`${W}: na rube celý text čitateľný (aspoň 12 px, celé, nad prasklinami, kontrast aspoň 4,5 : 1)`, readOk(r, W), JSON.stringify(r.out.map(e => [e.kind, e.size, e.contrast, e.inside, e.whole, e.onTop])) + (r.overlap ? " prekryv" : ""));
 }
 await send("Page.reload"); await sleep(3000); await tap("Pokračovať", 2500);
 check("F5: fotografia hneď celá (bez opakovaného skladania)", await evaluate(ready));
@@ -158,7 +183,8 @@ for (const [n, title] of [[1, "Prvý útržok fotografie"], [2, "Druhý útržok
   const opened = await tapEl(`document.querySelector('button[aria-label="Prezrieť: ${title}"]')`, 800);
   if (!opened) { check(`Inventár: kus ${n} má „Prezrieť“`, false); continue; }
   await tap("Otočiť", reduced ? 200 : 900);
-  check(`Inventár, rub kusu ${n}: ukazuje svoj kúsok poznámky (ako v T3a)`, await evaluate(pieceBackShowsNote(V)));
+  const nb = await evaluate(pieceBackNoPlace(V));
+  check(`Inventár, rub kusu ${n}: kúsok poznámky bez riadku s miestom (ani v obsahu, ani pre čítačku)`, nb?.ok, JSON.stringify(nb));
   if (n === 3) await shot("7-rub-kusu-3");
   for (const type of ["keyDown", "keyUp"]) await send("Input.dispatchKeyEvent", { type, key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
   await sleep(400);
