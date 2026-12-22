@@ -76,7 +76,8 @@ function getInitialValues(spec: MiniGameSpec, saved?: number[]) {
 
 /**
  * Spoločný rám mini hry: úvod, hracia plocha, nápovedy v troch stupňoch,
- * „Preskočiť“ s pokutou (po troch nápovedách alebo po 2 minútach), tajná
+ * „Preskočiť“ s pokutou (po troch nápovedách alebo po 2 minútach; mini hra
+ * scény po vyriešení úlohy bez pokuty, `freeSkip`), tajná
  * schránka na konci. Stav (nápovedy, nastavenie) sa ukladá – po F5 pokračuje.
  */
 export function MiniGame({
@@ -288,7 +289,7 @@ export function MiniGame({
           )}
           {canSkip && (
             <ActionButton variant="secondary" onClick={() => setPhase("confirmSkip")}>
-              {`Preskočiť (−${SKIP_PENALTY} bodov)`}
+              {spec.freeSkip ? "Preskočiť" : `Preskočiť (−${SKIP_PENALTY} bodov)`}
             </ActionButton>
           )}
           {spec.accessibleFreeSkip && (

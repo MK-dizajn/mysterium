@@ -575,20 +575,6 @@ export default function Home() {
               revealHint(currentState, currentScene)
             );
           }}
-          onMiniGameStateChange={(state) => {
-            const minigameId = currentScene.minigame?.id;
-
-            if (minigameId) {
-              setGameState((currentState) =>
-                setMinigameState(currentState, minigameId, state)
-              );
-            }
-          }}
-          onMiniGameComplete={(result) => {
-            setGameState((currentState) =>
-              completeSceneMiniGame(currentState, currentScene, result)
-            );
-          }}
           onSolved={() => {
             setGameState((currentState) => {
               const nextState = solvePuzzle(
@@ -631,6 +617,20 @@ export default function Home() {
           onOpenInventory={openInventory}
           onOpenArtifacts={openArtifacts}
           onOpenQuests={openQuests}
+          onMiniGameStateChange={(state) => {
+            const minigameId = currentScene.minigame?.id;
+
+            if (minigameId) {
+              setGameState((currentState) =>
+                setMinigameState(currentState, minigameId, state)
+              );
+            }
+          }}
+          onMiniGameComplete={() => {
+            setGameState((currentState) =>
+              completeSceneMiniGame(currentState, currentScene)
+            );
+          }}
           onContinue={() => {
             setGameState((currentState) =>
               continueAfterHistory(

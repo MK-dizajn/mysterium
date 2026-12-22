@@ -251,10 +251,38 @@ export function StageLightsShapes({ zoneClass }: StageZoneShapesProps) {
       <polygon className="zone" points="494.0,128.0 495.1,132.2 498.9,130.1 496.8,133.9 501.0,135.0 496.8,136.1 498.9,139.9 495.1,137.8 494.0,142.0 492.9,137.8 489.1,139.9 491.2,136.1 487.0,135.0 491.2,133.9 489.1,130.1 492.9,132.2"/>
       <path d="M330 135 H470" fill="none" stroke="#1f1c18" strokeOpacity=".55" strokeWidth="9" strokeDasharray="6 3"/>
       </g>
+      <rect x="288" y="184" width="224" height="44" rx="3" fill="#2a2620" stroke="#3f392f" strokeWidth="1"/>
       <g data-stage-zone="medailony" className={zoneClass("medailony")}>
-      <rect className="zone" x="288" y="186" width="224" height="40" rx="3"/>
-      <rect className="zd" x="294" y="191" width="212" height="30"/>
-      <path className="zd" d="M294 206 H506"/>
+      <g transform="translate(300 206) scale(0.78 1)">
+      <circle className="zone" r="13.5"/>
+      <circle fill="#16130f" r="9.5"/>
+      <circle className="zone" cx="0" cy="-2.5" r="2.7"/>
+      <path className="zone" d="M-5.4 8.5 Q-5.4 1.7 0 0.8 Q5.4 1.7 5.4 8.5 Z"/>
+      </g>
+      <g transform="translate(349 206) scale(1.00 1)">
+      <circle className="zone" r="15.5"/>
+      <circle fill="#16130f" r="11.5"/>
+      <circle className="zone" cx="0" cy="-3.0" r="3.2"/>
+      <path className="zone" d="M-6.5 10.5 Q-6.5 2.0 0 1.0 Q6.5 2.0 6.5 10.5 Z"/>
+      </g>
+      <g transform="translate(400 206) scale(1.00 1)">
+      <circle className="zone" r="15.5"/>
+      <circle fill="#16130f" r="11.5"/>
+      <circle className="zone" cx="0" cy="-3.0" r="3.2"/>
+      <path className="zone" d="M-6.5 10.5 Q-6.5 2.0 0 1.0 Q6.5 2.0 6.5 10.5 Z"/>
+      </g>
+      <g transform="translate(451 206) scale(1.00 1)">
+      <circle className="zone" r="15.5"/>
+      <circle fill="#16130f" r="11.5"/>
+      <circle className="zone" cx="0" cy="-3.0" r="3.2"/>
+      <path className="zone" d="M-6.5 10.5 Q-6.5 2.0 0 1.0 Q6.5 2.0 6.5 10.5 Z"/>
+      </g>
+      <g transform="translate(500 206) scale(0.78 1)">
+      <circle className="zone" r="13.5"/>
+      <circle fill="#16130f" r="9.5"/>
+      <circle className="zone" cx="0" cy="-2.5" r="2.7"/>
+      <path className="zone" d="M-5.4 8.5 Q-5.4 1.7 0 0.8 Q5.4 1.7 5.4 8.5 Z"/>
+      </g>
       </g>
       <g data-stage-zone="balkon" className={zoneClass("balkon")}>
       <rect className="zone" x="262" y="364" width="276" height="10"/>

@@ -1,5 +1,4 @@
 import type { GameState, MiniGameSavedState, Scene, StageLightsZone } from "../../types/game";
-import { SKIP_PENALTY } from "../constants";
 
 /**
  * Svetlá na javisku (kapitola II, scéna 1): pásma priečelia zhora nadol.
@@ -61,7 +60,7 @@ export function getLitStageZones(values: number[]): StageLightsZone[] {
   return values.map((index) => STAGE_LIGHTS_ZONES[index]).filter(Boolean);
 }
 
-/* ===== Mini hra scény (pred úlohou) ===== */
+/* ===== Mini hra scény (po vyriešení úlohy, pred Históriou miesta) ===== */
 
 /** Je mini hra scény hotová (alebo scéna žiadnu nemá)? */
 export function isSceneMiniGameDone(gameState: GameState, scene: Scene) {
@@ -69,15 +68,10 @@ export function isSceneMiniGameDone(gameState: GameState, scene: Scene) {
 }
 
 /**
- * Mini hra scény skončila: vyriešená, alebo preskočená. Preskočenie s pokutou
- * si zapamätá príznak; pokuta sa strhne až z bodov za úlohu (na začiatku
- * kapitoly môže mať hráč 0 bodov). Bezplatné preskočenie (čítačka) bez pokuty.
+ * Mini hra scény skončila: vyriešená, alebo preskočená. Body nemení (odpoveď
+ * hráč už pozná, preto je preskočenie bez pokuty); uloží iba príznak.
  */
-export function completeSceneMiniGame(
-  gameState: GameState,
-  scene: Scene,
-  result: { skipped: boolean; free?: boolean }
-): GameState {
+export function completeSceneMiniGame(gameState: GameState, scene: Scene): GameState {
   const minigame = scene.minigame;
 
   if (!minigame || gameState.flags[minigame.doneFlagId]) {
@@ -86,17 +80,8 @@ export function completeSceneMiniGame(
 
   return {
     ...gameState,
-    flags: {
-      ...gameState.flags,
-      [minigame.doneFlagId]: true,
-      ...(result.skipped && !result.free ? { [minigame.skippedFlagId]: true } : {}),
-    },
+    flags: { ...gameState.flags, [minigame.doneFlagId]: true },
   };
-}
-
-/** Pokuta za preskočenú mini hru scény (strhne sa z bodov za úlohu). */
-export function getSceneMiniGamePenalty(gameState: GameState, scene: Scene) {
-  return scene.minigame && gameState.flags[scene.minigame.skippedFlagId] ? SKIP_PENALTY : 0;
 }
 
 /** Uložený stav mini hry scény. */

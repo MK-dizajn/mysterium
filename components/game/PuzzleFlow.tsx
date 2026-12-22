@@ -3,14 +3,12 @@ import type {
   ChapterGuidance,
   GameAction,
   GameState,
-  MiniGameSavedState,
   Scene,
 } from "../../types/game";
-import { getHintsUsed, getSceneMiniGameState, isSceneMiniGameDone } from "../../engine";
+import { getHintsUsed } from "../../engine";
 import { GameLayout } from "../layout/GameLayout";
 import { NoteHandoverScreen } from "../screens/NoteHandoverScreen";
 import { PuzzleScreen } from "../screens/PuzzleScreen";
-import { SceneMiniGameScreen } from "../screens/SceneMiniGameScreen";
 import { SceneOpeningScreen } from "../screens/SceneOpeningScreen";
 import { StoryVideoScreen } from "../screens/StoryVideoScreen";
 import { JournalReveal } from "../ui/JournalReveal";
@@ -31,8 +29,6 @@ type PuzzleFlowProps = {
   onReadDetectiveNote: (flagId: string) => void;
   onRevealHint: () => void;
   onSolved: () => void;
-  onMiniGameStateChange: (state: MiniGameSavedState) => void;
-  onMiniGameComplete: (result: { skipped: boolean; free?: boolean }) => void;
 };
 
 export function PuzzleFlow({
@@ -49,8 +45,6 @@ export function PuzzleFlow({
   onReadDetectiveNote,
   onRevealHint,
   onSolved,
-  onMiniGameStateChange,
-  onMiniGameComplete,
 }: PuzzleFlowProps) {
   const npcGate = scene.npcGate;
 
@@ -75,7 +69,6 @@ export function PuzzleFlow({
     isDetectiveNoteUnlocked && isDetectiveNoteUnread;
 
   const opening = scene.opening;
-  const sceneMiniGame = scene.minigame;
   const guardianVideo = scene.guardianVideo;
   // Súbor videa Strážcu chýba: ostane písaný rozhovor.
   const [isGuardianVideoUnavailable, setIsGuardianVideoUnavailable] =
@@ -171,14 +164,6 @@ export function PuzzleFlow({
           scene={scene}
           opening={opening}
           onContinue={() => onReadDetectiveNote(opening.seenFlagId)}
-        />
-      ) : sceneMiniGame && !isSceneMiniGameDone(gameState, scene) ? (
-        <SceneMiniGameScreen
-          key={sceneMiniGame.id}
-          minigame={sceneMiniGame}
-          savedState={getSceneMiniGameState(gameState, scene)}
-          onStateChange={onMiniGameStateChange}
-          onComplete={onMiniGameComplete}
         />
       ) : (
         <PuzzleScreen

@@ -7816,3 +7816,54 @@ Odpoveď úlohy dodal Miloš počas kódovania. Prvé dve správy obsahovali iba
 **Server:** dočasný server zastavený. Vývojový server pre telefón beží ďalej.
 
 - Krokov od poslednej celej série: 5 z 6.
+
+**Commit:** `0a36f9c` (bez pushu).
+
+## 22. 12. 2026 – Krok 2c: scéna 1 kapitoly II – mini hra až po úlohe, medailóny v siluete, preskočenie bez pokuty
+
+**Rozhodnutia Miloša:**
+- Nové poradie: pátračova poznámka → otázka (poznámka pri lešení, nápovedy, odpoveď) → mini hra „Svetlá na javisku“ → História miesta s rozsvieteným priečelím → symbol masky → ďalej ako doteraz.
+- Nová silueta (`docs/nahlady/snd-priecelie-silueta.svg`, prepísaná Milošom) má v pásme medailónov jednotlivé medailóny s bustami. Odpoveď už hráč pozná, preto môžu byť vidieť.
+- Medailóny ani celá kresba priečelia nesmú byť pred vyriešením úlohy v obsahu stránky (ani skryté, ani v popisoch pre čítačku).
+- Text po rozsvietení: „Priečelie svieti. Každá jeho časť má svoje miesto.“
+- Preskočenie mini hry bez pokuty, text v potvrdení „Pokračuješ rovno k histórii miesta.“
+- Pátračova poznámka ostáva nezmenená. Rozsvietené priečelie ostáva aj v Histórii.
+
+**Zmeny:**
+- **Poradie:**
+  - mini hra sa ukáže na obrazovke Histórie, kým nie je hotová (`components/game/HistoryFlow.tsx`, príznak `kap2_divadlo_svetla_hotove`, F5 bezpečné),
+  - `components/game/PuzzleFlow.tsx` je rovnaký ako pred krokom 2b,
+  - prepojenie v `app/page.tsx` sa presunulo k Histórii.
+- **Kresba:** `components/chapter-two/StageLightsShapes.tsx` znova vygenerovaná z novej siluety tým istým pomocným skriptom (bez textu a metadát, iba ASCII). Silueta má znova značku C2PA od Claude (Anthropic), zápis v `MEDIA-LICENCIE` platí ďalej.
+- **Preskočenie bez pokuty:**
+  - nová voľba `freeSkip` v spoločnom ráme mini hier: tlačidlo „Preskočiť“ (bez „−10 bodov“), dostupné po troch nápovedách alebo po 2 minútach,
+  - pre čítačku ostáva „Preskočiť bez pokuty“, dostupné hneď,
+  - mini hry kapitoly I sa nezmenili.
+- **Odstránené:**
+  - príznak `kap2_divadlo_svetla_preskocene`,
+  - funkcia `getSceneMiniGamePenalty`,
+  - strhávanie pokuty v `solvePuzzle`.
+  - `engine/gameEngine.ts` je rovnaký ako pred krokom 2b. Mini hra body nemení (úloha 100, po troch nápovedách 80).
+- **Dáta** (`data/chapter-two.ts`): nový text po rozsvietení, text preskočenia, `freeSkip`, bez príznaku pokuty.
+- **Dokumenty:** `MECHANIKY-SUPIS` (poradie, kresba s medailónmi, preskočenie).
+- `data/chapter-one/` sa nemenil.
+
+**Testy:**
+- typecheck OK, lint zmenených súborov OK.
+- **Node: 49 z 49 OK.** V `kap2s1-test` pribudlo:
+  - medailónov je v kresbe aj v SVG toľko, koľko je odpoveď v dátach (číslo sa v teste nepíše),
+  - kresbu priečelia používa iba História a mini hra, mini hru iba `HistoryFlow`,
+  - poradie obrazoviek, body bez pokuty a pokuta je z kódu preč.
+- **Prehliadač** (hotová verzia na dočasnom porte 3100), `kap2s1` v oboch režimoch OK:
+  - pred vyriešením (úloha, zlá odpoveď, nápovedy, F5) nie je kresba priečelia v stránke ani skrytá, ani v popisoch pre čítačku,
+  - po odpovedi mini hra s medailónmi, F5 v mini hre vráti mini hru,
+  - po mini hre História za 80 bodov,
+  - na 320 px „Preskočiť“ bez pokuty (100 bodov), pre čítačku tiež 100 bodov.
+  - Prvý beh mal 1 chybu v teste: hľadanie tlačidla „Preskočiť“ našlo aj skryté tlačidlo pre čítačku. Opravené.
+  - `kap2` (úvod kapitoly II) OK.
+  - Mini hry kapitoly I: N1, O15, O16, O18, O20 OK, O19 OK (jeden režim).
+- Celú sériu som nespúšťal (spustí ju Miloš).
+
+**Server:** dočasný server zastavený. Vývojový server pre telefón beží ďalej.
+
+- Krokov od poslednej celej série: 6 z 6 (ďalej celá séria, spustí ju Miloš).

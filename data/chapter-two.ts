@@ -60,9 +60,10 @@ export const chapterTwo: Chapter = {
      * Scéna 1 – Svetlá na javisku (krok 2a, 22. 12. 2026): pátračova poznámka,
      * úloha s nápovedami, história miesta až po správnej odpovedi, symbol
      * masky do Zápisníka symbolov a pokojný obrázok rozsvieteného priečelia.
-     * Mini hra „Svetlá na javisku“ (krok 2b) je medzi poznámkou a úlohou.
-     * Odpoveď je iba v acceptedAnswers, v 3. nápovede a v histórii (tá sa
-     * ukáže až po vyriešení). Video a hlas scény pribudnú neskôr.
+     * Mini hra „Svetlá na javisku“ (krok 2b, poradie zmenené krokom 2c) je po
+     * vyriešení úlohy, pred históriou miesta. Odpoveď je iba v acceptedAnswers,
+     * v 3. nápovede a v histórii; kresba priečelia (s medailónmi) sa ukáže až po
+     * vyriešení. Video a hlas scény pribudnú neskôr.
      */
     {
       id: "divadlo-svetla-na-javisku",
@@ -78,16 +79,17 @@ export const chapterTwo: Chapter = {
         continueLabel: "Pokračovať",
         seenFlagId: "kap2_divadlo_poznamka_precitana",
       },
-      // Mini hra (krok 2b): štítky k pásmam priečelia, potom otázka.
-      // Mená pásiem pre čítačku sú bez čísel (rozhodnutie Miloša, 22. 12. 2026).
+      // Mini hra: po vyriešení úlohy štítky k pásmam priečelia, potom história.
+      // Preskočenie bez pokuty (odpoveď hráč už pozná). Mená pásiem pre čítačku
+      // sú bez čísel (rozhodnutie Miloša, 22. 12. 2026).
       minigame: {
         id: "kap2-divadlo-svetla",
         eyebrow: "Historická budova SND",
         title: "Svetlá na javisku",
         doneFlagId: "kap2_divadlo_svetla_hotove",
-        skippedFlagId: "kap2_divadlo_svetla_preskocene",
         spec: {
           type: "stageLights",
+          freeSkip: true,
           intro:
             "Priraď každý štítok k časti priečelia. Potiahni ho, alebo ťukni na štítok a potom na pásmo.",
           hints: [
@@ -113,9 +115,9 @@ export const chapterTwo: Chapter = {
           artLabel: "Tmavá silueta priečelia divadla, pásma zhora nadol.",
           wrongText: "Sem to nepatrí. Skús iné pásmo.",
           solvedText:
-            "Priečelie svieti. Teraz sa na budovu pozri naozaj, tentoraz bez štítkov.",
+            "Priečelie svieti. Každá jeho časť má svoje miesto.",
           continueLabel: "Pokračovať",
-          skipText: "Pokračuješ rovno k úlohe, ale z bodov za ňu sa strhne 10 bodov.",
+          skipText: "Pokračuješ rovno k histórii miesta.",
         },
       },
       investigation: {

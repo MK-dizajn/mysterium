@@ -136,6 +136,8 @@ export type MiniGameSpec = {
   compartment?: { openText: string; look?: CompartmentLook };
   /** Pre čítačku obrazovky „Preskočiť“ bez pokuty (posuvné puzzle, skladanie). */
   accessibleFreeSkip?: boolean;
+  /** „Preskočiť“ bez pokuty pre všetkých (mini hra scény po vyriešení úlohy). */
+  freeSkip?: boolean;
 } & (
   | {
       type: "dateDials";
@@ -237,9 +239,9 @@ export type MiniGameSpec = {
 export type StageLightsZone = "sudosie" | "napis" | "medailony" | "balkon" | "vchody";
 
 /**
- * Mini hra scény pred úlohou (nie na predmete): po úvodnej obrazovke, pred otázkou.
- * Stav sa ukladá v minigameState pod id; doneFlagId = hra skončila (vyriešená alebo
- * preskočená), skippedFlagId = preskočená s pokutou (strhne sa pri vyriešení úlohy).
+ * Mini hra scény (nie na predmete): po vyriešení úlohy, pred Históriou miesta.
+ * Stav sa ukladá v minigameState pod id; doneFlagId = hra skončila (vyriešená
+ * alebo preskočená). Body nemení.
  */
 export type SceneMiniGame = {
   id: string;
@@ -247,7 +249,6 @@ export type SceneMiniGame = {
   title: string;
   spec: MiniGameSpec;
   doneFlagId: string;
-  skippedFlagId: string;
 };
 
 /**
@@ -554,7 +555,7 @@ export type Scene = {
    * nepotvrdí, úloha sa neukáže; nad úlohou sa text potom už neopakuje.
    */
   opening?: SceneOpening;
-  /** Mini hra po úvodnej obrazovke, pred otázkou (bez číslice). */
+  /** Mini hra po vyriešení úlohy, pred Históriou miesta (bez číslice). */
   minigame?: SceneMiniGame;
 
   investigation?: Investigation;
