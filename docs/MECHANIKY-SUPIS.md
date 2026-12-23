@@ -309,14 +309,20 @@ Stav k 20. 11. 2026. Dokument opisuje, čo hra **robí dnes**. Návrh zmien je v
      - klávesnica: šípky medzi poľami, Enter alebo medzerník otočí či položí dielec; popisy pre čítačku podľa polohy slovami (bez číslic) a s otvormi rúry,
      - nápovedy zadarmo, tretia opíše cestu; „Preskočiť (−10 bodov)“ po troch nápovedách alebo po 2 minútach, číslicu hráč dostane aj tak; pre čítačku preskočenie bez pokuty,
      - stav (otočenia, dielce, nápovedy) sa ukladá, F5 pokračuje.
-  5. **História miesta:**
-     - obrázok fontány rozsvietený a s tečúcou vodou (História je až po mini hre), minca leží v bazéne a dá sa na ňu ťuknúť,
-     - text a karty „Pribudlo do Inventára: Minca z fontány“ (bez číslice) a „Pribudlo do Inventára: Tieňová doska II“ (pole `itemNotices`).
-  6. „Pokračovať“: scéna 3 „Rybné námestie“ (do kroku 4 tu bola dočasná karta).
-- **Body:** úloha 100 bodov (po troch nápovedách 80), bez artefaktu; preskočenie mini hry −10 bodov.
-- **Odmeny za mini hru** (nová udalosť `minigameDone`, aj pri preskočení; `completeSceneMiniGame` v `engine/minigames/stageLights.ts`):
-  - **Minca z fontány** s číslicou (`secretCode`, pole `codeItemId` mini hry): po vyriešení je číslica nájdená, po preskočení odhalená s pokutou (`skipCodeDigit`). Číslica je v Inventári v podrobnostiach mince („Vyrytá číslica“, iba v kapitole bez zámkov) a v okne mince (nižšie); Zápisník kódov kapitoly II príde vo finále,
-  - **Tieňová doska II** (presunutá z vyriešenia úlohy na koniec mini hry): zástupná kresba `ShadowPlateArt` so siluetou fontány vo výreze (`cutout: "fountain"`) a vyrytou rybou na hornom okraji (`rimSymbol: "fish"`); ryba nie je v Zápisníku symbolov (rozhodnutie Miloša).
+  5. **História miesta – najprv obrad s mincou** (23. 12. 2026, pole `keyRitual`, `engine/keyRitual.ts`):
+     - obrázok fontány rozsvietený a s tečúcou vodou (História je až po mini hre), minca leží v bazéne a dá sa na ňu ťuknúť (okno mince),
+     - na hornej ploche spodnej obruče bazéna jemne žiari okrúhly výklenok, pod ním je kus bočnej steny obruče; veta „Na obruči fontány sa objavil okrúhly výklenok. Ťukni naň.“ (čítačka ju oznámi),
+     - výklenok je tlačidlo „Vložiť mincu“ (ťuknutie, Tab a Enter, čítačka); vloženie sa hneď uloží (príznak `kap2_fontana_vyklenok_otvoreny`, udalosť `keyUsed` dá Tieňovú dosku II),
+     - obrad asi 3 s: obraz sa priblíži k obruči, minca lícom navrch vletí z bazéna do výklenku a otočí sa ako kľúč, kus bočnej steny sa odsunie, za ním zažiari doska; minca sa vráti do Inventára (z bazéna zmizne). Veta „Minca zapadla do výklenku. Kus kamennej steny sa odsúva.“; číslica sa nikdy neukáže (iba líce),
+     - pri vypnutých animáciách hneď koniec obradu (bez priblíženia a pohybu),
+     - bez bodov, chýb, pokuty a zdržania; funguje aj po preskočení mini hry; doska príde iba raz; F5 pred obradom vráti výklenok, po obrade koniec obradu,
+     - zvuky `fountain-coin-insert` (minca zapadne) a `fountain-stone-slide` (posun kameňa) sú iba pripravené miesta (`ready: false`).
+  6. **História miesta – po obrade:** text Histórie a karty „Minca z fontány sa vrátila do Inventára“ (bez číslice) a „Pribudlo do Inventára: Tieňová doska II“ (pole `itemNotices`); zameranie prejde na kartu dosky. Dovtedy text ani „Pokračovať“ nie sú vidieť.
+  7. „Pokračovať“: scéna 3 „Rybné námestie“ (do kroku 4 tu bola dočasná karta).
+- **Body:** úloha 100 bodov (po troch nápovedách 80), bez artefaktu; preskočenie mini hry −10 bodov; obrad body nemení.
+- **Odmeny:**
+  - **Minca z fontány** za mini hru (udalosť `minigameDone`, aj pri preskočení; `completeSceneMiniGame` v `engine/minigames/stageLights.ts`) s číslicou (`secretCode`, pole `codeItemId` mini hry): po vyriešení je číslica nájdená, po preskočení odhalená s pokutou (`skipCodeDigit`). Číslicu hráč nájde sám na rube v okne mince; v Inventári je pri minci iba veta „Na minci je ukrytá číslica. Prezri ju pozorne.“ (bez číslice). Minca po obrade ostáva v Inventári (číslica je potrebná vo finále); Zápisník kódov kapitoly II príde vo finále,
+  - **Tieňová doska II** až po vložení mince do výklenku (udalosť `keyUsed`, `insertSceneKey`): zástupná kresba `ShadowPlateArt` so siluetou fontány vo výreze (`cutout: "fountain"`) a vyrytou rybou na hornom okraji (`rimSymbol: "fish"`); ryba nie je v Zápisníku symbolov (rozhodnutie Miloša).
 - **Obrázok fontány:**
   - `public/images/chapter-two/fontana-ganymed.webp` (z Gemini, licencia neoverená),
   - stmavenie je tmavý obdĺžnik cez obrázok s priehľadnosťou 0,62 (nie filter, kvôli Safari na iPhone); po rozsvietení zmizne za 0,8 s, pri vypnutých animáciách hneď,
@@ -328,17 +334,20 @@ Stav k 20. 11. 2026. Dokument opisuje, čo hra **robí dnes**. Návrh zmien je v
     - hladina bazéna sa jemne vlní a trblieta (iba v bazéne, mimo podstavca),
     - výkon: najviac 40 častíc na mobile (70 na väčšej obrazovke), najviac 12 kruhov, asi 40 snímok za sekundu, ostrosť najviac 1,5-násobok; kreslí sa iba keď je fontána vidieť (skrytá stránka, odrolovanie alebo otvorené okno mince kreslenie zastavia),
     - iba základné kreslenie bez filtrov (Safari); pri vypnutých animáciách jeden pokojný konečný obrázok bez pohybu; plátno je skryté pre čítačku.
-- **Okno mince** (úprava 23. 12. 2026, `components/chapter-two/CoinViewer.tsx`, 3D `coin3d/Coin3DView.tsx`, kresba `coinArt.ts`):
-  - na mincu sa dá ťuknúť (aj Tab a Enter) v mini hre po jej páde, v Histórii miesta (leží v bazéne, aj po preskočení mini hry) a v Inventári cez „Prezrieť“ (pole `coinView` pri minci),
-  - 3D minca sa otvorí rubom s vyrytou číslicou, otáča sa prstom aj šípkami (Home vráti rub); líce má osemcípu hviezdu s bodkovaným okrajom, bez textu a čísel; hrana je jemne ryhovaná,
+- **Okno mince** (úprava 23. 12. 2026, `components/chapter-two/CoinViewer.tsx`, 3D `coin3d/Coin3DView.tsx`, kresba `coinArt.ts` a `coinFaces.ts`):
+  - na mincu sa dá ťuknúť (aj Tab a Enter) v mini hre po jej páde, v Histórii miesta pred obradom (leží v bazéne, aj po preskočení mini hry) a v Inventári cez „Prezrieť“ (pole `coinView` pri minci),
+  - kresby mince (vyrobil Claude pre Mysterium, zdroj `docs/nahlady/minca-lice-fontana.svg` a `minca-rub-snd.svg`, bez skrytého bloku dát): líce s Ganymedovou fontánou, rub s priečelím divadla a krúžkom pod ním; bodkovaný okraj, farby pevne zadané, bez filtrov a textu; hrana jemne ryhovaná,
+  - číslica sa dokreslí do krúžku na rube až za behu z dát: nenápadne vyrytá vo farbe mince (tmavá drážka a svetlá hrana, bez filtra),
+  - 3D minca sa otvorí lícom (fontánou) k hráčovi; číslicu nájde, keď ju otočí prstom alebo šípkami (Home vráti líce); textúry majú dvojnásobné rozlíšenie (1024), aby bola číslica ostrá aj pri priblížení,
   - používa spoločné diely 3D predmetov kapitoly I (javisko, fyzika otáčania, textúry z kresby) bez ich zmeny; vlastné okno, lebo okno „Prezrieť“ z kapitoly I je postavené na hľadaní číslice so zámkami,
   - 3D časť sa stiahne až pri prvom otvorení mince; kreslí sa iba počas pohybu,
-  - bez 3D (`?bez3d`, bez WebGL, pri chybe) a pri vypnutých animáciách obrázok rubu s číslicou a veta „Na rube mince je vyrytá číslica: …“; čítačka dostane túto vetu v každom režime,
+  - bez 3D (`?bez3d`, bez WebGL, pri chybe) a pri vypnutých animáciách obrázky líca a rubu (rub s číslicou) a veta „Na rube mince je vyrytá číslica: …“; čítačka dostane túto vetu v každom režime,
   - číslica sa číta za behu z dát (`secretCode`, minca z dát scény cez `getSceneCodeItem`), nikde inde nie je napísaná; okno nemení body ani uloženie, nemá zvuky ani vibrácie.
 - **Zvuky:** `pipe-rotate`, `fountain-water-flow`, `fountain-coin-drop` sú iba pripravené miesta (`ready: false`), pri zlom dielci `minigame-wrong`.
 - **Staré uloženie:**
   - hráč, ktorý pred krokom 3a skončil na dočasnej karte po scéne 1, sa pri načítaní hry presunie na kartu miesta scény 2 (`migrateUpcomingSaveToNextScene` v `engine/gameEngine.ts`, volá ju `loadRepairedGameState`),
   - hráč, ktorý v kroku 3a skončil na dočasnej karte po scéne 2, sa vráti na mini hru (doska II sa nezdvojí, minca pribudne),
+  - kto už má Tieňovú dosku II z doterajšej verzie (dostal ju hneď po mini hre), má obrad s mincou hotový a neponúkne sa mu znova; kto je už za scénou 2 a dosku nemá, dostane ju pri načítaní (`migrateKeyRitualSave`, volá ju `loadRepairedGameState`),
   - body a symbol ostanú; pôvodné uloženie sa odloží ako pri prevode do finále.
 
 ### Kapitola II – scéna 3 „Rybné námestie“, tichá zastávka (krok 4, 23. 12. 2026)

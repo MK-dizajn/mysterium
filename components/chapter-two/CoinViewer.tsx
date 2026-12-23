@@ -8,7 +8,7 @@ import { InspectErrorBoundary } from "../items/InspectErrorBoundary";
 import { canUse3D } from "../items/supportsWebGL";
 import { useReducedMotion } from "../items/useReducedMotion";
 import { ActionButton } from "../ui/ActionButton";
-import { getCoinReverseSvg, getSvgDataUrl } from "./coinArt";
+import { getCoinObverseSvg, getCoinReverseSvg, getSvgDataUrl } from "./coinArt";
 
 function Loading3D() {
   return (
@@ -37,10 +37,11 @@ type CoinViewerProps = {
 
 /**
  * Okno mince z fontány (kapitola II, scéna 2): rovnaký vzhľad ako „Prezrieť
- * predmet“ v kapitole I, ale bez hľadania – číslicu hráč už má.
- * - 3D minca otočená rubom k hráčovi, otáčanie prstom aj šípkami.
- * - Bez 3D (?bez3d, bez WebGL, pri chybe) a pri vypnutých animáciách obrázok
- *   rubu s vyrytou číslicou a veta s číslicou.
+ * predmet“ v kapitole I.
+ * - 3D minca otočená lícom (fontánou) k hráčovi; číslicu na rube nájde, keď
+ *   mincu otočí (prstom aj šípkami).
+ * - Bez 3D (?bez3d, bez WebGL, pri chybe) a pri vypnutých animáciách obrázky
+ *   líca a rubu (rub s vyrytou číslicou) a veta s číslicou.
  * - Čítačka dostane vetu s číslicou v každom režime (3D kresba je pre ňu iba
  *   skupina na otáčanie s popisom).
  * Číslica sa číta za behu z dát (`secretCode`); okno nemá zvuky ani vibrácie.
@@ -107,8 +108,8 @@ export function CoinViewer({ item, returnFocusId, onClose }: CoinViewerProps) {
         </h2>
         <p className="mt-3 text-sm leading-6 text-slate-300">{item.description}</p>
 
-        <div className="relative mt-5 aspect-square w-full max-w-[18rem]">
-          {use3D ? (
+        {use3D ? (
+          <div className="relative mt-5 aspect-square w-full max-w-[18rem]">
             <InspectErrorBoundary onError={() => setHas3DFailed(true)}>
               <Coin3DView
                 digit={digit}
@@ -116,20 +117,34 @@ export function CoinViewer({ item, returnFocusId, onClose }: CoinViewerProps) {
                 onFailure={() => setHas3DFailed(true)}
               />
             </InspectErrorBoundary>
-          ) : (
-            // eslint-disable-next-line @next/next/no-img-element -- kresba z kódu (SVG), nie fotografia
-            <img
-              data-coin-image
-              src={getSvgDataUrl(getCoinReverseSvg(digit, "coin-flat"))}
-              alt=""
-              aria-hidden="true"
-              className="h-full w-full rounded-full shadow-[0_10px_30px_rgba(0,0,0,0.6)]"
-            />
-          )}
-        </div>
+          </div>
+        ) : (
+          // Bez 3D: líce a rub vedľa seba (obrázky sú pre čítačku skryté, číslicu dostane vo vete).
+          <div aria-hidden="true" className="mt-5 grid w-full grid-cols-2 gap-3">
+            {(
+              [
+                ["obverse", "Líce", getCoinObverseSvg()],
+                ["reverse", "Rub", getCoinReverseSvg(digit)],
+              ] as const
+            ).map(([side, caption, svg]) => (
+              <figure key={side} className="flex flex-col items-center">
+                {/* eslint-disable-next-line @next/next/no-img-element -- kresba z kódu (SVG), nie fotografia */}
+                <img
+                  data-coin-image={side}
+                  src={getSvgDataUrl(svg)}
+                  alt=""
+                  className="aspect-square w-full rounded-full shadow-[0_10px_30px_rgba(0,0,0,0.6)]"
+                />
+                <figcaption className="mt-2 text-xs font-bold uppercase tracking-[0.2em] text-amber-300/80">
+                  {caption}
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        )}
 
         {use3D && (
-          <p className="mt-3 text-xs leading-5 text-slate-400">Ťahaj a nakláňaj mincu.</p>
+          <p className="mt-3 text-xs leading-5 text-slate-400">Ťahaj a otáčaj mincu. Prezri si aj rub.</p>
         )}
 
         <p

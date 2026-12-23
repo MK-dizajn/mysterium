@@ -3,6 +3,9 @@
 // → História miesta so stmavenou fontánou → Tieňová doska II do Inventára → scéna 3
 // „Rybné námestie“ (tichá zastávka). Uloženie na starej dočasnej karte po scéne 1 sa presunie na scénu 2.
 // Odpoveď úlohy sa v teste nepíše: berie sa z dát (acceptedAnswers).
+// 23. 12. 2026: nové kresby mince (líce s fontánou, rub s priečelím a číslicou v krúžku),
+// okno mince otvorené lícom; Tieňová doska II až po obrade s mincou na spodnej obruči (keyRitual).
+// Číslica mince sa v teste nepíše: berie sa z dát (secretCode).
 import { readFileSync, existsSync, readdirSync, statSync } from "node:fs";
 const ROOT = "C:/Users/milos/Documents/Projekty/mysterium/";
 let failed = 0;
@@ -32,12 +35,15 @@ const plateAction = rewardActions.find(a => a.item.id === "tienova-doska-2");
 const plate = plateAction?.item;
 const coinAction = rewardActions.find(a => a.item.id === "minca-z-fontany");
 const coin = coinAction?.item;
-check("odmeny iba za mini hru (aj pri preskočení), za úlohu nič", rewardActions.length === 2 && rewardActions.every(a => a.trigger === "minigameDone") && !(scene.events ?? []).some(e => e.trigger === "puzzleSolved"));
+check("odmeny: minca za mini hru (aj pri preskočení), doska II až po vložení mince (keyUsed), za úlohu nič", rewardActions.length === 2 && coinAction?.trigger === "minigameDone" && plateAction?.trigger === "keyUsed" && !(scene.events ?? []).some(e => e.trigger === "puzzleSolved"));
+const ritual = scene.keyRitual;
+check("obrad s mincou: kľúč = minca, odmena = doska II, príznak, texty podľa návrhu", ritual?.keyItemId === "minca-z-fontany" && ritual.rewardItemId === "tienova-doska-2" && ritual.doneFlagId === "kap2_fontana_vyklenok_otvoreny" && ritual.buttonLabel === "Vložiť mincu" && ritual.prompt === "Na obruči fontány sa objavil okrúhly výklenok. Ťukni naň." && ritual.playingText === "Minca zapadla do výklenku. Kus kamennej steny sa odsúva.");
+check("obrad: výklenok na hornej ploche spodnej obruče, pod ním kus bočnej steny (súradnice obrázka)", /const RECESS = \{ x: 500, y: 1042, r: 16 \};/.test(read("components/chapter-two/FountainArt.tsx")) && /const SLAB = \{ x: 500, y: 1098, width: 76, height: 46 \};/.test(read("components/chapter-two/FountainArt.tsx")));
 check("doska II: bez číslice, popis podľa Miloša, výrez s fontánou, ryba na okraji", plate?.title === "Tieňová doska II" && !plate.secretCode && !plate.inspect && !plate.minigame && plate.description === "Druhá doska. Výrez ukazuje fontánu. Na okraji je vyrytá ryba." && plate.view?.art === "shadowPlate" && plate.view.numeral === "II" && plate.view.cutout === "fountain" && plate.view.rimSymbol === "fish" && Boolean(plate.view.alt));
 // Číslica mince sa v teste nepíše: iba že je to jedna číslica.
-check("minca: „Minca z fontány“, popis podľa Miloša, jedna číslica, okno mince (bez hľadania)", coin?.title === "Minca z fontány" && coin.description === "Stará minca. Na rube je vyrytá číslica." && /^\d$/.test(coin.secretCode ?? "") && !coin.inspect && !coin.view && !coin.minigame && coin.coinView?.alt === "Minca z fontány");
+check("minca: „Minca z fontány“, popis podľa Miloša, jedna číslica, okno mince (bez hľadania)", coin?.title === "Minca z fontány" && coin.description === "Stará minca. Na líci je fontána, na rube priečelie divadla." &&/^\d$/.test(coin.secretCode ?? "") && !coin.inspect && !coin.view && !coin.minigame && coin.coinView?.alt === "Minca z fontány");
 check("minca z dát scény (getSceneCodeItem): tá istá minca, pri scéne 1 nič", E.getSceneCodeItem(scene) === coin && E.getSceneCodeItem(scene1) === null);
-check("karty v Histórii: minca a doska II", JSON.stringify(scene.itemNotices) === JSON.stringify([{ itemId: "minca-z-fontany", text: "Pribudlo do Inventára: Minca z fontány" }, { itemId: "tienova-doska-2", text: "Pribudlo do Inventára: Tieňová doska II" }]));
+check("karty v Histórii (po obrade): minca späť v Inventári a doska II", JSON.stringify(scene.itemNotices) === JSON.stringify([{ itemId: "minca-z-fontany", text: "Minca z fontány sa vrátila do Inventára" }, { itemId: "tienova-doska-2", text: "Pribudlo do Inventára: Tieňová doska II" }]));
 
 // mini hra „Oživ fontánu“: texty podľa Miloša
 const mg = scene.minigame;
@@ -47,7 +53,7 @@ check("mini hra: úvod, text po vyriešení, zlý dielec, „Pokračovať“ pod
 check("mini hra: nápovedy 1 a 2 podľa návrhu, 3. opisuje cestu", spec?.hints[0] === "Voda začína dole pri bazéne. Sleduj ju odspodu nahor." && spec.hints[1] === "Prasknutá ani zaslepená rúra vodu neprevedie. Tie nechaj v lište." && /hore/.test(spec.hints[2]) && /kolen/.test(spec.hints[2]));
 check("mini hra: preskočenie s pokutou (nie freeSkip), pre čítačku bez pokuty", !spec?.freeSkip && spec?.accessibleFreeSkip === true);
 check("mriežka 4 × 5: asi 7 otáčateľných rúr, 3 prázdne polia, lišta 5 dielcov (3 dobré, prasknutá a zaslepená)", spec?.cols === 4 && spec.rows === 5 && spec.pipes.length >= 6 && spec.pipes.length <= 8 && spec.slots.length === 3 && spec.tray.length === 5 && spec.tray.filter(k => k === "cracked").length === 1 && spec.tray.filter(k => k === "blind").length === 1);
-const mgTexts = [spec.intro, ...spec.hints, spec.wrongText, spec.solvedText, spec.continueLabel, spec.boardLabel, mg.title, mg.eyebrow, coin.title, coin.description, plate.title, plate.description, plate.view.alt, ...scene.itemNotices.map(n => n.text), scene.solvedImage.alt, ch2.upcoming.title];
+const mgTexts = [spec.intro, ...spec.hints, spec.wrongText, spec.solvedText, spec.continueLabel, spec.boardLabel, mg.title, mg.eyebrow, coin.title, coin.description, plate.title, plate.description, plate.view.alt, ...scene.itemNotices.map(n => n.text), scene.solvedImage.alt, ch2.upcoming.title, ritual.prompt, ritual.buttonLabel, ritual.playingText];
 check("číslica mince nie je v žiadnom texte mini hry, mince, dosky ani kariet (žiadne číslice)", !mgTexts.some(t => /\d/.test(t)));
 check("„horná miska“ sa inak nevolá (v textoch scény ani „misa“, „nádrž“)", ![...mgTexts, scene.history.fullText].some(t => /\bmis[ay]\b|nádrž/i.test(t)));
 const pipesUi = read("components/minigames/FountainPipesGame.tsx") + read("components/chapter-two/FountainArt.tsx");
@@ -57,12 +63,27 @@ const coinUi = read("components/chapter-two/CoinViewer.tsx"), coin3d = read("com
 const allCoinCode = coinUi + coin3d + coinArtSrc + coinCtx + fountainSrcForCoin();
 function fountainSrcForCoin() { return read("components/chapter-two/FountainArt.tsx") + read("components/chapter-two/FountainWater.tsx"); }
 check("okno mince: číslica z dát (item.secretCode), veta „Na rube mince je vyrytá číslica: …“", /const digit = item\.secretCode \?\? "";/.test(coinUi) && coinUi.includes("`Na rube mince je vyrytá číslica: ${digit}`") && !new RegExp(`>\\s*${coin.secretCode}\\s*<|(digit|secretCode|číslica)[^\\n]{0,12}["'\`]${coin.secretCode}["'\`]`).test(allCoinCode));
-check("okno mince: 3D iba s WebGL, bez ?bez3d a pri zapnutých animáciách; inak obrázok rubu a veta", /const use3D = can3D && !reducedMotion && !has3DFailed;/.test(coinUi) && /canUse3D\(\)/.test(coinUi) && coinUi.includes("data-coin-image") && /getCoinReverseSvg\(digit/.test(coinUi) && /use3D\s*\?\s*"sr-only"/.test(coinUi));
+check("okno mince: 3D iba s WebGL, bez ?bez3d a pri zapnutých animáciách; inak obrázky líca a rubu a veta", /const use3D = can3D && !reducedMotion && !has3DFailed;/.test(coinUi) && /canUse3D\(\)/.test(coinUi) && coinUi.includes("data-coin-image={side}") && /\["obverse", "Líce", getCoinObverseSvg\(\)\]/.test(coinUi) && /\["reverse", "Rub", getCoinReverseSvg\(digit\)\]/.test(coinUi) && /use3D\s*\?\s*"sr-only"/.test(coinUi) && coinUi.includes("Prezri si aj rub."));
 check("okno mince: 3D sa stiahne až pri otvorení, pri chybe 2D, Escape a zameranie späť", /dynamic\(\(\) => import\("\.\/coin3d\/Coin3DView"\), \{\s*ssr: false/.test(coinUi) && /InspectErrorBoundary onError=\{\(\) => setHas3DFailed\(true\)\}/.test(coinUi) && /event\.key === "Escape"/.test(coinUi) && /getElementById\(returnFocusId\)\?\.focus/.test(coinUi));
-check("3D minca: spoločné diely kapitoly I bez zmeny (javisko, otáčanie, textúry), otvorí sa rubom (180°)", /from "\.\.\/\.\.\/items\/3d\/InspectStage"/.test(coin3d) && /from "\.\.\/\.\.\/items\/3d\/rotationPhysics"/.test(coin3d) && /from "\.\.\/\.\.\/items\/3d\/useSvgTexture"/.test(coin3d) && /const REVERSE_YAW = Math\.PI;/.test(coin3d) && /yaw: REVERSE_YAW/.test(coin3d) && /case "Home"/.test(coin3d));
-check("líce: osemcípa hviezda (16 vrcholov = 8 lúčov), bodkovaný okraj, bez textu; rub iba s číslicou", /length: 16/.test(coinArtSrc) && /index % 2 === 0 \? outer : inner/.test(coinArtSrc) && /length: 48/.test(coinArtSrc) && (coinArtSrc.match(/<text/g) ?? []).length === 2 && !/<text/.test(coinArtSrc.slice(coinArtSrc.indexOf("getCoinObverseSvg"), coinArtSrc.indexOf("getCoinReverseSvg"))));
+check("3D minca: spoločné diely kapitoly I bez zmeny (javisko, otáčanie, textúry), otvorí sa lícom (0°), Home späť na líce", /from "\.\.\/\.\.\/items\/3d\/InspectStage"/.test(coin3d) && /from "\.\.\/\.\.\/items\/3d\/rotationPhysics"/.test(coin3d) && /from "\.\.\/\.\.\/items\/3d\/useSvgTexture"/.test(coin3d) && /const OBVERSE_YAW = 0;/.test(coin3d) && /yaw: OBVERSE_YAW/.test(coin3d) && /case "Home"[\s\S]{0,120}snapToYaw\(state, OBVERSE_YAW/.test(coin3d) && !/REVERSE_YAW|Math\.PI;/.test(coin3d.replace(/rotation=\{\[0, Math\.PI, 0\]\}/, "")));
+check("3D minca: textúry v dvojnásobnom rozlíšení (1024), kresby zväčšené cez šírku a výšku SVG", /COIN_TEXTURE_SIZE = 1024;/.test(coinArtSrc) && /getCoinObverseSvg\(COIN_TEXTURE_SIZE\)/.test(coin3d) && /getCoinReverseSvg\(digit, COIN_TEXTURE_SIZE\)/.test(coin3d));
+// Nové kresby mince (Claude pre Mysterium): zdroj v docs/nahlady, v hre modul coinFaces.ts bez skrytých dát.
+const faces = read("components/chapter-two/coinFaces.ts");
+const srcLice = read("docs/nahlady/minca-lice-fontana.svg"), srcRub = read("docs/nahlady/minca-rub-snd.svg");
+const faceStrings = [...faces.matchAll(/^  (".*");$/gm)].map(m => JSON.parse(m[1]));
+check("kresby mince: zdroje v docs/nahlady bez skrytého bloku dát (metadata, c2pa)", srcLice.length > 1000 && srcRub.length > 1000 && !/metadata|c2pa/i.test(srcLice + srcRub + faces));
+check("kresby mince: modul coinFaces.ts = zdrojové súbory bez zalomení riadkov", faceStrings.length === 2 && faceStrings[0] === srcLice.replace(/\r?\n/g, "").trim() && faceStrings[1] === srcRub.replace(/\r?\n/g, "").trim());
+check("kresby mince: bez filtrov, textu, obrázkov a písma (farby pevne zadané)", !/<filter|filter=|<text|<image|<use|font-family/.test(srcLice + srcRub));
+check("rub: prázdny krúžok na číslicu pod priečelím (256, 402, polomer 25)", /<circle cx="256" cy="402" r="25"/.test(srcRub));
+check("líce: hviezda a lúče sú preč, kresba z coinFaces; číslica iba na rube v krúžku (256, 402)", !/getStarPoints|length: 16|polygon/.test(coinArtSrc) && /from "\.\/coinFaces"/.test(coinArtSrc) && /const DIGIT_SLOT = \{ x: 256, y: 402 \};/.test(coinArtSrc) && (coinArtSrc.match(/<text/g) ?? []).length === 3 && !/<text/.test(coinArtSrc.slice(coinArtSrc.indexOf("export function getCoinObverseSvg"), coinArtSrc.indexOf("export function getCoinReverseSvg"))));
+// Kresba líca a rubu musí byť platné XML (inak sa obrázok ani 3D textúra nenačíta): každý atribút má hodnotu.
+const coinArtMod = await import("./components/chapter-two/coinArt.ts");
+const tagsOk = svg => (svg.replace(/"[^"]*"/g, '""').match(/<[a-zA-Z][^>]*>/g) ?? []).every(t => /^\s*\/?\s*$/.test(t.slice(1, -1).replace(/^[\w:-]+/, "").replace(/\s+[\w:.-]+=""/g, "")));
+const testReverse = coinArtMod.getCoinReverseSvg("7", 1024);
+check("kresby mince: líce aj rub s ukážkovou číslicou sú platné XML (každý atribút s hodnotou), rozmer 1024", tagsOk(coinArtMod.getCoinObverseSvg()) && tagsOk(testReverse) && testReverse.includes('width="1024" height="1024"') && (testReverse.match(/>7<\/text>/g) ?? []).length === 3 && testReverse.trim().endsWith("</svg>"));
+check("rub: vyrytá číslica nenápadná (vo farbe mince, tmavá drážka a svetlá hrana, bez filtra)", /fill="#c49a4e"/.test(coinArtSrc) && /fill="#2e1f0b" fill-opacity="0\.75"/.test(coinArtSrc) && /fill="#f3dca0" fill-opacity="0\.45"/.test(coinArtSrc) && !/filter/.test(coinArtSrc.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "")));
 check("okno mince a minca bez zvukov a vibrácií", !/soundManager|vibrate/.test(coinUi + coin3d + coinArtSrc));
-check("na mincu sa dá ťuknúť (aj Tab a Enter) iba pri rozsvietenej fontáne s mincou z dát; voda stojí pri otvorenom okne", /const canOpenCoin = Boolean\(lit && coin && coinItem\?\.coinView && coinItem\.secretCode\);/.test(pipesUi) && /<button[\s\S]{0,120}data-fountain-coin-button/.test(pipesUi) && /aria-label=\{`Prezrieť: \$\{coinItem\.title\}`\}/.test(pipesUi) && /h-12 w-12/.test(pipesUi) && /<FountainCoinProvider value=\{getSceneCodeItem\(scene\)\}>/.test(read("components/game/HistoryFlow.tsx")) && /coin="falling"/.test(read("components/minigames/FountainPipesGame.tsx")));
+check("na mincu sa dá ťuknúť (aj Tab a Enter) iba pri rozsvietenej fontáne s mincou z dát; voda stojí pri otvorenom okne", /const canOpenCoin = Boolean\(lit && coin && !isRitualActive && coinItem\?\.coinView && coinItem\.secretCode\);/.test(pipesUi) && /<button[\s\S]{0,120}data-fountain-coin-button/.test(pipesUi) && /aria-label=\{`Prezrieť: \$\{coinItem\.title\}`\}/.test(pipesUi) && /h-12 w-12/.test(pipesUi) && /<FountainCoinProvider value=\{getSceneCodeItem\(scene\)\}>/.test(read("components/game/HistoryFlow.tsx")) && /coin="falling"/.test(read("components/minigames/FountainPipesGame.tsx")));
 check("Inventár: „Prezrieť“ pri minci otvorí to isté okno mince", /item\.coinView && item\.secretCode && \(/.test(read("components/screens/InventoryScreen.tsx")) && /<CoinViewer\s+item=\{openCoin\}/.test(read("components/screens/InventoryScreen.tsx")) && /coinView: data\.coinView/.test(read("components/screens/InventoryScreen.tsx")));
 check("ryba iba na doske, nie v Zápisníku symbolov", !scene.symbolReward);
 check("obrázok v Histórii: fontána s popisom pre čítačku", scene.solvedImage?.art === "fountain" && scene.solvedImage.alt === "Ganymedova fontána pred historickou budovou divadla");
@@ -104,7 +125,7 @@ const beforeSolve = [
 ];
 const leaked = beforeSolve.filter(leaks);
 check("odpoveď nie je v textoch pred vyriešením (karta, poznámka, úloha, nápovedy 1–2, scéna 1)", leaked.length === 0, leaked.join(" | ").slice(0, 80));
-check("doska, obrázok a dočasná karta neprezrádzajú odpoveď", ![plate?.title, plate?.description, plate?.view?.alt, scene.solvedImage.alt, ch2.upcoming.title, ...scene.itemNotices.map(n => n.text)].some(leaks));
+check("doska, obrázok, obrad a dočasná karta neprezrádzajú odpoveď", ![plate?.title, plate?.description, plate?.view?.alt, scene.solvedImage.alt, ch2.upcoming.title, ...scene.itemNotices.map(n => n.text), ritual.prompt, ritual.buttonLabel, ritual.playingText, coin.description].some(leaks));
 const files = [];
 const walk = d => { for (const f of readdirSync(ROOT + d)) { const rel = d + "/" + f; if (/node_modules|\.next|\.git$/.test(rel)) continue; if (statSync(ROOT + rel).isDirectory()) walk(rel); else files.push(rel); } };
 ["app", "components", "data", "engine", "public", "docs/nahlady", "lib", "tests"].forEach(walk);
@@ -167,13 +188,30 @@ check("poškodený uložený stav sa nepoužije", !E.isValidFountainPipesState([
 
 // koniec mini hry: vyriešená / preskočená / preskočená čítačkou
 const coinOf = st => st.inventory.find(i => i.id === "minca-z-fontany");
-const won = E.completeSceneMiniGame(solved, scene, { skipped: false }, ch2.quests);
-check("vyriešená: minca a doska II v Inventári (raz), číslica nájdená, body bez zmeny", E.isSceneMiniGameDone(won, scene) && owns(won, "minca-z-fontany") === 1 && owns(won, "tienova-doska-2") === 1 && won.foundCodeItemIds.includes("minca-z-fontany") && !won.revealedCodeItemIds.includes("minca-z-fontany") && won.score === 200 && coinOf(won)?.secretCode === coin.secretCode);
-check("druhé dokončenie nič nezdvojí", E.completeSceneMiniGame(won, scene, { skipped: true }, ch2.quests) === won);
+const wonMg = E.completeSceneMiniGame(solved, scene, { skipped: false }, ch2.quests);
+check("vyriešená: minca v Inventári (raz), doska II ešte nie, číslica nájdená, body bez zmeny", E.isSceneMiniGameDone(wonMg, scene) && owns(wonMg, "minca-z-fontany") === 1 && owns(wonMg, "tienova-doska-2") === 0 && wonMg.foundCodeItemIds.includes("minca-z-fontany") && !wonMg.revealedCodeItemIds.includes("minca-z-fontany") && wonMg.score === 200 && coinOf(wonMg)?.secretCode === coin.secretCode);
+check("druhé dokončenie nič nezdvojí", E.completeSceneMiniGame(wonMg, scene, { skipped: true }, ch2.quests) === wonMg);
+// Obrad s mincou: pred mini hrou nič; po nej čaká; vloženie dá dosku raz, minca ostáva s tou istou číslicou z dát.
+check("obrad: pred koncom mini hry sa mincu vložiť nedá", E.insertSceneKey(solved, scene, ch2.quests) === solved && !E.isKeyRitualPending(solved, scene) && !E.isKeyRitualDone(solved, scene));
+check("obrad: po mini hre čaká na mincu (F5 ostane)", E.isKeyRitualPending(wonMg, scene) && E.repairGameProgress(game, wonMg) === wonMg && E.migrateKeyRitualSave(wonMg, ch2, ch2.quests) === wonMg);
+const won = E.insertSceneKey(wonMg, scene, ch2.quests);
+check("obrad: po vložení doska II raz, minca ostáva v Inventári s číslicou z dát, body ani číslica sa nemenia", owns(won, "tienova-doska-2") === 1 && owns(won, "minca-z-fontany") === 1 && coinOf(won)?.secretCode === coin.secretCode && won.score === wonMg.score && won.foundCodeItemIds.includes("minca-z-fontany") && JSON.stringify(won.revealedCodeItemIds) === JSON.stringify(wonMg.revealedCodeItemIds) && won.flags[ritual.doneFlagId] === true && E.isKeyRitualDone(won, scene) && !E.isKeyRitualPending(won, scene));
+check("obrad: číslica mince ostane prečítateľná aj po obrade (z dát cez getSceneCodeItem a v Inventári)", E.getSceneCodeItem(scene)?.secretCode === coin.secretCode && /^\d$/.test(coinOf(won)?.secretCode ?? ""));
+check("obrad: druhé vloženie ani F5 nič nezdvojí", E.insertSceneKey(won, scene, ch2.quests) === won && E.repairGameProgress(game, won) === won && E.migrateKeyRitualSave(won, ch2, ch2.quests) === won);
+check("obrad: scéna bez obradu nič nerobí", E.insertSceneKey(s, scene1, ch2.quests) === s && E.isKeyRitualDone(s, scene1));
 const skipped = E.completeSceneMiniGame(solved, scene, { skipped: true }, ch2.quests);
-check("preskočená: −10 bodov, minca aj doska aj tak, číslica odhalená", skipped.score === 190 && owns(skipped, "minca-z-fontany") === 1 && owns(skipped, "tienova-doska-2") === 1 && skipped.revealedCodeItemIds.includes("minca-z-fontany") && skipped.skippedCodeItemIds.includes("minca-z-fontany"));
+check("preskočená: −10 bodov, minca aj tak (doska až po obrade), číslica odhalená", skipped.score === 190 && owns(skipped, "minca-z-fontany") === 1 && owns(skipped, "tienova-doska-2") === 0 && skipped.revealedCodeItemIds.includes("minca-z-fontany") && skipped.skippedCodeItemIds.includes("minca-z-fontany"));
+const skippedKey = E.insertSceneKey(skipped, scene, ch2.quests);
+check("preskočená: obrad funguje rovnako (doska raz, minca ostáva, body bez zmeny)", owns(skippedKey, "tienova-doska-2") === 1 && owns(skippedKey, "minca-z-fontany") === 1 && skippedKey.score === 190);
 const freeSkipped = E.completeSceneMiniGame(solved, scene, { skipped: true, free: true }, ch2.quests);
-check("preskočená čítačkou: bez pokuty, minca aj doska", freeSkipped.score === 200 && owns(freeSkipped, "minca-z-fontany") === 1 && owns(freeSkipped, "tienova-doska-2") === 1);
+check("preskočená čítačkou: bez pokuty, minca; po obrade aj doska", freeSkipped.score === 200 && owns(freeSkipped, "minca-z-fontany") === 1 && owns(E.insertSceneKey(freeSkipped, scene, ch2.quests), "tienova-doska-2") === 1);
+// Staré uloženia: doska už v Inventári → obrad hotový bez zdvojenia; za scénou bez dosky → doska pribudne.
+const oldWithPlate = { ...wonMg, inventory: [...wonMg.inventory, plate] };
+const migratedOld = E.migrateKeyRitualSave(oldWithPlate, ch2, ch2.quests);
+check("staré uloženie s doskou II: obrad hotový, doska stále raz", migratedOld.flags[ritual.doneFlagId] === true && owns(migratedOld, "tienova-doska-2") === 1 && E.isKeyRitualDone(migratedOld, scene));
+const pastNoPlate = E.migrateKeyRitualSave({ ...wonMg, currentSceneIndex: 2, screen: "puzzle" }, ch2, ch2.quests);
+check("uloženie za scénou 2 bez dosky: doska pribudne (raz), minca ostáva", owns(pastNoPlate, "tienova-doska-2") === 1 && owns(pastNoPlate, "minca-z-fontany") === 1 && pastNoPlate.flags[ritual.doneFlagId] === true);
+check("oprava pri načítaní: obrad pred presunom z dočasnej karty", /migrateKeyRitualSave\(repairedState, chapter, chapter\.quests\)/.test(read("engine/gameStorage.ts")));
 check("scéna 1: mini hra bez číslice ani predmetov ako doteraz", (() => { const a = E.solvePuzzle({ ...s, currentSceneIndex: 0, flags: {} }, scene1, ch2.quests); const b = E.completeSceneMiniGame(a, scene1, { skipped: true }); return b.score === a.score && b.inventory.length === a.inventory.length; })());
 check("ryba nie je v Zápisníku symbolov (iba maska zo scény 1)", JSON.stringify(E.getFoundSymbols(ch2, won).map(x => x.id)) === JSON.stringify(["divadelna-maska"]));
 const end = E.continueAfterHistory(won, ch2);
@@ -189,14 +227,14 @@ const old3a = { ...solved, screen: "finish", inventory: [...solved.inventory, pl
 const back = E.migrateUpcomingSaveToNextScene(old3a, ch2);
 check("staré uloženie (dočasná karta po scéne 2, krok 3a): späť na mini hru, body ostanú", back.screen === "history" && back.currentSceneIndex === 1 && back.score === old3a.score && !E.isSceneMiniGameDone(back, scene));
 const backDone = E.completeSceneMiniGame(back, scene, { skipped: false }, ch2.quests);
-check("po mini hre: doska II stále raz, minca pribudne", owns(backDone, "tienova-doska-2") === 1 && owns(backDone, "minca-z-fontany") === 1);
+check("po mini hre: doska II stále raz, minca pribudne; obrad sa pri načítaní označí ako hotový", owns(backDone, "tienova-doska-2") === 1 && owns(backDone, "minca-z-fontany") === 1 && E.isKeyRitualDone(E.migrateKeyRitualSave(backDone, ch2, ch2.quests), scene) && owns(E.insertSceneKey(E.migrateKeyRitualSave(backDone, ch2, ch2.quests), scene, ch2.quests), "tienova-doska-2") === 1);
 
 // 5) staré uloženie na dočasnej karte po scéne 1 → scéna 2
 const oldUpcoming = { ...s, screen: "finish" };
 const moved = E.migrateUpcomingSaveToNextScene(oldUpcoming, ch2);
 check("staré uloženie na dočasnej karte po scéne 1: presun na scénu 2 (karta miesta), body a symbol ostanú", moved.screen === "puzzle" && moved.currentSceneIndex === 1 && moved.score === oldUpcoming.score && E.getFoundSymbols(ch2, moved).length === 1);
 check("presun iba pri vyriešenej scéne a kapitole bez finále", E.migrateUpcomingSaveToNextScene({ ...oldUpcoming, flags: {} }, ch2).screen === "finish" && E.migrateUpcomingSaveToNextScene({ ...E.createNewGameState(), screen: "finish" }, game.chapters[0]).screen === "finish");
-check("presun sa robí pri načítaní uloženej hry", /migrateUpcomingSaveToNextScene\(\s*migrateFinishedSaveToFinale\(chapter, repairedState\),\s*chapter\s*\)/.test(read("engine/gameStorage.ts")));
+check("presun sa robí pri načítaní uloženej hry", /migrateUpcomingSaveToNextScene\(\s*migrateFinishedSaveToFinale\(\s*chapter,\s*migrateKeyRitualSave\(repairedState, chapter, chapter\.quests\)\s*\),\s*chapter\s*\)/.test(read("engine/gameStorage.ts")));
 
 // 6) obrazovky
 const flow = read("components/game/PuzzleFlow.tsx"), history = read("components/screens/HistoryScreen.tsx"), arrivalScreen = read("components/screens/SceneArrivalScreen.tsx"), css = read("app/globals.css"), fountain = read("components/chapter-two/FountainArt.tsx");
@@ -206,7 +244,15 @@ check("História: fontána rozsvietená (História je až po mini hre) a karty p
 const page = read("app/page.tsx"), historyFlow = read("components/game/HistoryFlow.tsx"), frame = read("components/minigames/MiniGame.tsx"), inventory = read("components/screens/InventoryScreen.tsx"), game2 = read("components/minigames/FountainPipesGame.tsx");
 check("koniec mini hry posiela výsledok (preskočenie, čítačka) do herného jadra", /onMiniGameComplete=\{\(result\) =>[\s\S]{0,200}completeSceneMiniGame\(\s*currentState,\s*currentScene,\s*result,\s*currentChapter\.quests\s*\)/.test(page) && /onMiniGameComplete: \(result: \{ skipped: boolean; free\?: boolean \}\) => void/.test(historyFlow));
 check("spoločný rám: hra s rúrami, po vyriešení bez nápovedy a preskočenia", frame.includes("<FountainPipesGame") && /spec\.type === "fountainPipes" && isFountainPipesSolved\(spec, values\)/.test(frame) && /isValidFountainPipesState\(saved, spec\) \? saved : createFountainPipesState\(spec\)/.test(frame));
-check("Inventár: číslica iba v podrobnostiach predmetu v kapitole bez zámkov", /codeNotebook\.length === 0 && !slot && isDigitFound/.test(inventory) && inventory.includes("data-item-digit"));
+check("Inventár: pri minci iba veta „Na minci je ukrytá číslica. Prezri ju pozorne.“ (bez číslice); iné predmety s číslicou ako doteraz", /codeNotebook\.length === 0 && !slot && isDigitFound && item\.coinView && \(\s*<p\s+data-item-coin-hint=\{item\.id\}[\s\S]{0,400}Na minci je ukrytá číslica\. Prezri ju pozorne\.\s*<\/p>/.test(inventory) && /codeNotebook\.length === 0 && !slot && isDigitFound && !item\.coinView && \(/.test(inventory) && inventory.includes("data-item-digit"));
+// Obrad s mincou na obrazovke Histórie a na obrázku fontány.
+check("História: obrad pred textom Histórie; text, karty a „Pokračovať“ až po obrade", /const showRest = !keyRitual \|\| ritualPhase === "open";/.test(history) && history.indexOf("data-key-ritual-status") < history.indexOf("{showRest && (") && history.indexOf("{showRest && (") < history.indexOf("scene.history.fullText") && history.indexOf("{showRest && (") < history.lastIndexOf("Pokračovať") && /useState<FountainKeyPhase>\(keyRitualDone \? "open" : "waiting"\)/.test(history));
+check("História: obrad asi 3 s, pri vypnutých animáciách hneď koniec; po obrade zameranie na kartu dosky", /setTimeout\(\(\) => setRitualPhase\("open"\), KEY_RITUAL_MS\)/.test(history) && /setRitualPhase\(prefersReducedMotion\(\) \? "open" : "playing"\)/.test(history) && /KEY_RITUAL_MS = 3000;/.test(fountain) && /rewardNoticeRef\.current\?\.focus/.test(history));
+check("História: veta obradu oznámi čítačka (role status), vloženie mince zapíše engine hneď (F5)", /data-key-ritual-status=\{ritualPhase\}\s+role="status"/.test(history) && /onUseKey\?\.\(\);/.test(history) && /keyRitualDone=\{isKeyRitualDone\(gameState, scene\)\}/.test(historyFlow) && /onUseKey=\{\(\) => \{[\s\S]{0,120}insertSceneKey\(currentState, currentScene, currentChapter\.quests\)/.test(page));
+check("fontána: výklenok je tlačidlo „Vložiť mincu“ z dát (ťuknutie, Tab a Enter, čítačka), iba kým čaká", /keyRitual\?\.phase === "waiting" && \(\s*<button[\s\S]{0,80}data-fountain-recess-button[\s\S]{0,80}onClick=\{keyRitual\.onInsert\}\s+aria-label=\{keyRitual\.buttonLabel\}/.test(fountain) && /buttonLabel: keyRitual\.buttonLabel/.test(history));
+check("fontána: počas obradu iba líce mince (bez rubu a číslice), minca z bazéna zmizne", /getSvgDataUrl\(getCoinObverseSvg\(\)\)/.test(fountain) && !/getCoinReverseSvg|secretCode\b(?!\))/.test(fountain.replace("coinItem.secretCode)", "")) && /coin && !isRitualActive && \(/.test(fountain));
+check("fontána: pohyb iba transform a priehľadnosť (Web Animations), priblíženie v CSS, pri vypnutých animáciách bez pohybu", /moverRef\.current\?\.animate/.test(fountain) && /slabRef\.current\?\.animate/.test(fountain) && /if \(prefersReducedMotion\(\)\) \{\s*soundManager\.play\("fountain-coin-insert"\);\s*return;/.test(fountain) && /\.fountain-stage\.is-zoomed \{\s*transform: scale\(2\.2\);/.test(css) && /prefers-reduced-motion: reduce\) \{\s*\.fountain-stage,\s*\.fountain-stage\.is-zoomed \{\s*transform: none;\s*transition: none;/.test(css));
+check("fontána: zvuky obradu ako pripravené miesta (vloženie mince, posun kameňa)", /soundManager\.play\("fountain-coin-insert"\), TURN\.delay/.test(fountain) && /soundManager\.play\("fountain-stone-slide"\), SLIDE\.delay/.test(fountain) && /"fountain-coin-insert": \{[^}]*ready: false/.test(read("lib/soundManager.ts")) && /"fountain-stone-slide": \{[^}]*ready: false/.test(read("lib/soundManager.ts")));
 check("hra: zvuky otočenia, vody a mince; zlý dielec so zvukom a textom", /soundManager\.play\("pipe-rotate"\)/.test(game2) && /soundManager\.play\("fountain-water-flow"\)/.test(game2) && /soundManager\.play\("fountain-coin-drop"\)/.test(game2) && /soundManager\.play\("minigame-wrong"\)/.test(game2) && game2.includes("spec.wrongText"));
 check("hra: voda sa rozleje 1,2 s, pri vypnutých animáciách hneď; klávesnica šípkami", /FLOW_MS = 1200/.test(game2) && /prefersReducedMotion\(\) \? 0 : FLOW_MS/.test(game2) && /ArrowUp/.test(game2) && /tabIndex=\{key === activeKey \? 0 : -1\}/.test(game2));
 check("fontána: voda na plátne pri rozsvietení, minca padá 1 s (v Histórii leží); pri vypnutých animáciách bez pohybu", /\{lit && <FountainWater paused=\{isCoinOpen\} \/>\}/.test(fountain) && fountain.includes("data-fountain-coin") && /\.fountain-art \.fountain-coin \{\s*animation: fountain-coin-fall 1s/.test(css) && /\.fountain-art \.fountain-coin\.is-resting \{\s*animation: none;/.test(css) && /prefers-reduced-motion: reduce\) \{[\s\S]{0,200}\.fountain-art \.fountain-coin \{\s*animation: none;/.test(css) && !/fountain-stream/.test(css + fountain));
@@ -231,5 +277,6 @@ check("obrázok fontány: WebP, šírka 1000 px, 100–200 kB", buf.toString("as
 check("obrázok v hre z FountainArt", fountain.includes(`"/images/chapter-two/fontana-ganymed.webp"`));
 const media = read("docs/MEDIA-LICENCIE.md");
 check("MEDIA-LICENCIE: obrázok fontány z Gemini, neoverené", /fontana-ganymed\.webp[^\n]*Gemini[^\n]*NEOVERENÉ/.test(media));
+check("MEDIA-LICENCIE: kresby mince „vyrobil Claude (Anthropic) pre Mysterium, vlastná kresba“", /minca-lice-fontana\.svg[^\n]*minca-rub-snd\.svg[^\n]*vyrobil Claude \(Anthropic\) pre Mysterium, vlastná kresba/.test(media));
 
 console.log(failed ? `TEST: ${failed} chýb` : "TEST: všetko OK");

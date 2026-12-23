@@ -65,7 +65,9 @@ async function playToSceneThree() {
   // scéna 2
   await click("Som pri fontáne", 1500); await click("Pokračovať", 1500);
   await typeAnswer(ANSWER2); await click("Overiť", 1800);
-  await clickSel("[data-free-skip]", 1800); await click("Pokračovať", 1500);
+  await clickSel("[data-free-skip]", 1800);
+  // od 23. 12. 2026: v Histórii najprv obrad s mincou (výklenok na spodnej obruči), potom „Pokračovať“
+  await clickSel("[data-fountain-recess-button]", reduced ? 800 : 3600); await click("Pokračovať", 1500);
 }
 const arrivalCard = () => evaluate(`(() => { const c = document.querySelector('[data-scene-arrival="${S3}"]'); if (!c) return null; const a = c.querySelector('[data-arrival-maps]'); return { title: c.querySelector('h1')?.textContent.trim(), text: c.innerText.replace(/\\s+/g, ' '), links: c.querySelectorAll('a').length, mapsText: a?.textContent.trim(), href: a?.getAttribute('href'), target: a?.getAttribute('target'), rel: a?.getAttribute('rel'), mapsH: a?.getBoundingClientRect().height }; })()`);
 const fadeOk = sel => evaluate(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return false; const cs = getComputedStyle(e); return ${reduced} ? cs.animationName === 'none' : cs.animationName === 'quiet-reveal-in' && cs.animationDuration === '0.6s'; })()`);

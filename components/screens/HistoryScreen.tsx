@@ -1,6 +1,9 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
 import { getSceneMapsUrl, type CodeItemInfo } from "../../engine";
 import type { ChapterGuidance, InventoryItem, Scene } from "../../types/game";
-import { FountainArt } from "../chapter-two/FountainArt";
+import { FountainArt, type FountainKeyPhase, KEY_RITUAL_MS } from "../chapter-two/FountainArt";
 import { StageLightsArt } from "../chapter-two/StageLightsArt";
 import { SymbolArt } from "../chapter-two/SymbolArt";
 import { ShadowPlateArt } from "../items/ShadowPlateArt";
@@ -37,9 +40,17 @@ type HistoryScreenProps = {
   /** Vodidlo na ďalšie miesto z odmeny scény. */
   clue?: string;
   guidance: ChapterGuidance;
+  /** Obrad s kľúčom scény (`keyRitual`) je hotový (príznak v uložení). */
+  keyRitualDone?: boolean;
+  /** Hráč vložil kľúč (minca do výklenku): zapíše sa hneď, F5 ukáže koniec obradu. */
+  onUseKey?: () => void;
   onInspectItem: (itemId: string) => void;
   onContinue: () => void;
 };
+
+function prefersReducedMotion() {
+  return typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+}
 
 export function HistoryScreen({
   scene,
@@ -47,9 +58,50 @@ export function HistoryScreen({
   codeItem,
   clue,
   guidance,
+  keyRitualDone = false,
+  onUseKey,
   onInspectItem,
   onContinue,
 }: HistoryScreenProps) {
+  const keyRitual = scene.keyRitual;
+  // Obrad s mincou (kapitola II, scéna 2): čaká → prebieha (asi 3 s) → skrýša otvorená.
+  const [ritualPhase, setRitualPhase] = useState<FountainKeyPhase>(keyRitualDone ? "open" : "waiting");
+  const ritualStatusRef = useRef<HTMLParagraphElement>(null);
+  const rewardNoticeRef = useRef<HTMLDivElement>(null);
+  const shouldFocusRewardRef = useRef(false);
+  // Text Histórie, karty predmetov a „Pokračovať“ až po obrade (bez obradu hneď).
+  const showRest = !keyRitual || ritualPhase === "open";
+  const rewardItem = keyRitual ? getSceneEventItem(scene, keyRitual.rewardItemId) : undefined;
+
+  useEffect(() => {
+    if (ritualPhase !== "playing") {
+      return;
+    }
+
+    const timer = window.setTimeout(() => setRitualPhase("open"), KEY_RITUAL_MS);
+    return () => window.clearTimeout(timer);
+  }, [ritualPhase]);
+
+  // Po obrade sa zameria karta s doskou (klávesnica a čítačka pokračujú odtiaľ).
+  useEffect(() => {
+    if (ritualPhase === "open" && shouldFocusRewardRef.current) {
+      shouldFocusRewardRef.current = false;
+      rewardNoticeRef.current?.focus({ preventScroll: true });
+    }
+  }, [ritualPhase]);
+
+  function insertKey() {
+    if (ritualPhase !== "waiting") {
+      return;
+    }
+
+    onUseKey?.();
+    shouldFocusRewardRef.current = true;
+    setRitualPhase(prefersReducedMotion() ? "open" : "playing");
+    // Tlačidlo na výklenku zmizne: zameranie prejde na vetu o obrade.
+    window.requestAnimationFrame(() => ritualStatusRef.current?.focus({ preventScroll: true }));
+  }
+
   return (
     <ScreenContainer>
       <StoryCard
@@ -73,12 +125,37 @@ export function HistoryScreen({
             <FountainArt
               lit={Boolean(scene.minigame)}
               coin={scene.minigame?.codeItemId ? "resting" : undefined}
+              keyRitual={
+                keyRitual
+                  ? {
+                      phase: ritualPhase,
+                      buttonLabel: keyRitual.buttonLabel,
+                      plate: rewardItem?.view,
+                      onInsert: insertKey,
+                    }
+                  : undefined
+              }
               label={scene.solvedImage.alt}
               className="block h-auto w-full"
             />
           </div>
         )}
 
+        {/* Obrad s mincou: veta pod obrázkom, kým nie je skrýša otvorená (čítačka ju oznámi). */}
+        {keyRitual && !showRest && (
+          <p
+            ref={ritualStatusRef}
+            data-key-ritual-status={ritualPhase}
+            role="status"
+            tabIndex={-1}
+            className="rounded-2xl border border-amber-300/30 bg-amber-400/10 px-4 py-3 text-[16px] font-bold leading-snug text-amber-100 outline-none"
+          >
+            {ritualPhase === "waiting" ? keyRitual.prompt : keyRitual.playingText}
+          </p>
+        )}
+
+        {showRest && (
+        <>
         {scene.history.shortText && (
           <MessageBox
             variant="success"
@@ -145,9 +222,11 @@ export function HistoryScreen({
           return (
             <div
               key={notice.itemId}
+              ref={notice.itemId === keyRitual?.rewardItemId ? rewardNoticeRef : undefined}
               data-item-notice={notice.itemId}
               role="status"
-              className="flex items-center gap-4 rounded-2xl border border-amber-300/30 bg-amber-400/10 p-4"
+              tabIndex={notice.itemId === keyRitual?.rewardItemId ? -1 : undefined}
+              className="flex items-center gap-4 rounded-2xl border border-amber-300/30 bg-amber-400/10 p-4 outline-none focus-visible:ring-4 focus-visible:ring-amber-300/60"
             >
               {item?.view ? (
                 <ShadowPlateArt
@@ -238,6 +317,8 @@ export function HistoryScreen({
         <ActionButton onClick={onContinue}>
           Pokračovať
         </ActionButton>
+        </>
+        )}
       </StoryCard>
     </ScreenContainer>
   );

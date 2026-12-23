@@ -11,6 +11,7 @@ import {
   migrateUpcomingSaveToNextScene,
 } from "./gameEngine";
 import { repairGameProgress } from "./gameProgress";
+import { migrateKeyRitualSave } from "./keyRitual";
 
 /*
  * Uloženie po kapitolách (krok 1b, 21. 12. 2026):
@@ -204,10 +205,14 @@ export function loadRepairedGameState(
 
   const chapter = game.chapters[repairedState.currentChapterIndex];
   // Hra dohraná pred finále ide do finále; hra na dočasnej karte
-  // „pripravujeme“ ide na scénu, ktorá medzitým pribudla.
+  // „pripravujeme“ ide na scénu, ktorá medzitým pribudla. Staré uloženie s
+  // doskou z fontány má obrad s mincou hotový (migrateKeyRitualSave).
   const finaleState = chapter
     ? migrateUpcomingSaveToNextScene(
-        migrateFinishedSaveToFinale(chapter, repairedState),
+        migrateFinishedSaveToFinale(
+          chapter,
+          migrateKeyRitualSave(repairedState, chapter, chapter.quests)
+        ),
         chapter
       )
     : repairedState;

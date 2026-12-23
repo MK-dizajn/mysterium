@@ -550,8 +550,11 @@ export type GameAction =
       itemId: string;
     };
 
-/** minigameDone = mini hra scény skončila (vyriešená alebo preskočená). */
-export type GameEventTrigger = "puzzleSolved" | "sceneEntered" | "minigameDone";
+/**
+ * minigameDone = mini hra scény skončila (vyriešená alebo preskočená);
+ * keyUsed = hráč vložil kľúč pri obrade scény (`keyRitual`).
+ */
+export type GameEventTrigger = "puzzleSolved" | "sceneEntered" | "minigameDone" | "keyUsed";
 
 export type GameEvent = {
   trigger: GameEventTrigger;
@@ -625,6 +628,11 @@ export type Scene = {
   itemNotices?: SceneItemNotice[];
   /** Mini hra po vyriešení úlohy, pred Históriou miesta (bez číslice). */
   minigame?: SceneMiniGame;
+  /**
+   * Obrad s kľúčom po mini hre (kapitola II, scéna 2): predmet z Inventára
+   * (minca) otvorí skrýšu na obrázku a odmena príde udalosťou `keyUsed`.
+   */
+  keyRitual?: SceneKeyRitual;
 
   investigation?: Investigation;
   detectiveNote?: DetectiveNote;
@@ -689,6 +697,27 @@ export type SceneQuietStop = {
   historyReadFlagId: string;
   /** Čo sa ukáže v súhrne bodov namiesto bodov („Tichá zastávka“). */
   scoreLabel: string;
+};
+
+/**
+ * Obrad s kľúčom (kapitola II, scéna 2): po mini hre sa na spodnej obruči fontány
+ * objaví výklenok, hráč doň vloží mincu a za odsunutým kusom steny nájde dosku.
+ * Bez bodov, chýb a pokuty; kľúč (minca) ostáva v Inventári. Odmena je v
+ * udalostiach scény so spúšťačom `keyUsed` a príde iba raz (príznak).
+ */
+export type SceneKeyRitual = {
+  /** Predmet, ktorý slúži ako kľúč (ostáva v Inventári). */
+  keyItemId: string;
+  /** Predmet, ktorý hráč nájde v skrýši (kvôli oprave starého uloženia). */
+  rewardItemId: string;
+  /** Príznak v uložení: kľúč je vložený, skrýša otvorená (F5). */
+  doneFlagId: string;
+  /** Veta pod obrázkom, kým hráč kľúč nevloží. */
+  prompt: string;
+  /** Tlačidlo na obrázku pre ťuknutie, klávesnicu a čítačku („Vložiť mincu“). */
+  buttonLabel: string;
+  /** Veta počas obradu (oznámi ju aj čítačka). */
+  playingText: string;
 };
 
 /** Scéna s úlohou (všetky okrem tichých zastávok). */

@@ -8105,3 +8105,38 @@ Odpoveď úlohy dodal Miloš počas kódovania. Prvé dve správy obsahovali iba
 - Mini hry ani 3D predmety kapitoly I som nespúšťal: spoločné súbory kapitoly I (rám mini hier, 3D diely) sa nezmenili. Celú sériu som nespúšťal.
 
 **Server:** dočasný server zastavený, server pre mobil beží ďalej.
+
+## 23. 12. 2026 – Scéna 2: nová minca a Tieňová doska II ako objav (obrad s mincou)
+
+**Zadanie (schválený návrh):**
+- **A) Nová minca:** kresby `docs/nahlady/minca-lice-fontana.svg` (líce s fontánou) a `minca-rub-snd.svg` (rub s priečelím SND) ako 3D textúry namiesto hviezdy, bez filtrov. Číslica do prázdneho krúžku pod priečelím, za behu z dát, nenápadne vyrytá vo farbe mince. Okno mince sa otvára lícom, hráč mincu otočí a číslicu nájde. V Inventári namiesto číslice veta „Na minci je ukrytá číslica. Prezri ju pozorne.“. Bez 3D obrázky líca a rubu a veta s číslicou. Zo súborov odstrániť skrytý blok dát a overiť, že kresby vyzerajú rovnako.
+- **B) Doska II ako objav:** doska už nepríde automaticky. Po mini hre sa objaví okrúhly výklenok, hráč doň vloží mincu, odsunie sa kameň a za ním je doska; minca sa vráti do Inventára. Bez bodov, chýb a pokuty, asi 3 s, „Vložiť mincu“ pre klávesnicu a čítačku, pri vypnutých animáciách hneď koniec, aj po preskočení, F5, doska iba raz.
+- Rozhodnutia Miloša: obrad pred textom Histórie na obrázku fontány; „Pokračovať“ až po vložení mince; 2 prázdne miesta na zvuky; obe kresby do commitu ako zdroj; v MEDIA-LICENCIE pôvod „vyrobil Claude (Anthropic) pre Mysterium, vlastná kresba“.
+- **Úprava počas práce (Miloš):** krúžok na mincu na spodnú obruč, po vložení sa odsunie kus bočnej steny a tam bude doska. Výklenok je teraz v strede hornej plochy spodnej obruče, kus steny priamo pod ním (predtým bol výklenok na ľavom bloku podstavca a doštička na pravom).
+
+**Čo pribudlo:**
+- **Kresby mince:** zo zdrojových SVG odstránený skrytý blok technických dát (C2PA). Porovnanie pred a po vykreslením na 1024 px: 0 rozdielnych bodov pri líci aj rube. Modul `components/chapter-two/coinFaces.ts` má rovnaký obsah iba bez zalomení riadkov (tiež 0 rozdielnych bodov).
+- `coinArt.ts`: hviezda a lúče preč; líce a rub z `coinFaces`, číslica v krúžku na rube (tmavá drážka, svetlá hrana, číslica vo farbe mince), kresby v ľubovoľnom rozmere (3D textúry 1024 px).
+- `Coin3DView`: otvorí sa lícom (0°), Home vráti líce; spoločné 3D diely kapitoly I bez zmeny (väčšie rozlíšenie sa dosiahne rozmerom kresby).
+- `CoinViewer`: bez 3D obrázky „Líce“ a „Rub“ vedľa seba, rada „Ťahaj a otáčaj mincu. Prezri si aj rub.“.
+- `InventoryScreen`: pri minci veta „Na minci je ukrytá číslica. Prezri ju pozorne.“, číslica sa v Inventári neukazuje.
+- **Obrad:** nové pole scény `keyRitual` a udalosť `keyUsed` (`types/game.ts`), `engine/keyRitual.ts` (`insertSceneKey`, `isKeyRitualDone`, `isKeyRitualPending`, oprava starého uloženia `migrateKeyRitualSave` v `loadRepairedGameState`). Dáta: minca ďalej za mini hru, doska II až po vložení mince; nový popis mince („Na líci je fontána, na rube priečelie divadla.“); karta „Minca z fontány sa vrátila do Inventára“.
+- `FountainArt`: výklenok (tlačidlo „Vložiť mincu“), kus steny, skrýša s doskou, minca počas obradu (iba líce), priblíženie k obruči (CSS) a pohyb cez Web Animations (iba posun, otočenie a priehľadnosť). Minca v bazéne sa presunula vpravo od podstavca, aby jej tlačidlo neprekrývalo výklenok.
+- `HistoryScreen`: obrad pred textom; veta pre čítačku; text, karty a „Pokračovať“ až po obrade; potom zameranie na kartu dosky. Prepojenie `HistoryFlow` a `app/page.tsx`.
+- Zvuky `fountain-coin-insert` a `fountain-stone-slide` (`ready: false`), hra má 31 zvukov (`ZOZNAM-ZVUKOV`, test o14).
+- **Dokumenty:** `MECHANIKY-SUPIS`, `KONTROLA-PRED-VYDANIM`, `MEDIA-LICENCIE`, `ZOZNAM-ZVUKOV`.
+
+**Chyby počas kroku:**
+- Omylom som spustil kopírovanie celého priečinka `node_modules` do pomocného priečinka (mimo projektu). Zastavil som ho a kópiu zmazal; projekt sa nezmenil.
+- V teste kap2s2 bola dvakrát tá istá premenná (`won`), test sa nespustil. Opravené.
+- Kontrola vety v Inventári v teste mala príliš krátky dosah. Predĺžená.
+- **Rub mince sa nenačítal** (v 3D hladká zlatá plocha, bez 3D prázdny obrázok): v kresbe číslice bol atribút bez hodnoty, preto prehliadač celú kresbu odmietol. Testy to najprv nezachytili, všimol som si to na snímkach. Opravené; pribudla kontrola platnosti kresby (Node) a kontrola, že sa obrázky líca a rubu naozaj načítajú (prehliadač).
+- Raz som použil sed na súbor so slovenčinou (FountainArt, iba anglické názvy v kóde). Overil som, že diakritika ostala v poriadku; ďalej iba Edit.
+
+**Testy:**
+- typecheck OK, lint zmenených súborov OK.
+- **Node: 51 z 51 OK.** `kap2s2` rozšírený (kresby bez skrytých dát a zhodné so zdrojom, platné XML, krúžok na číslicu, okno lícom, Inventár bez číslice, obrad: pred mini hrou nič, doska raz, minca ostáva s číslicou z dát, preskočenie, F5, staré uloženia), `o14` (31 zvukov).
+- **Prehliadač** (port 3100): `kap2s2` v oboch režimoch (výklenok, Tab a Enter aj ťuknutie, obrad s priblížením, iba líce, doska v skrýši, „Pokračovať“ až po obrade, zameranie na kartu dosky, F5 pred aj po, po preskočení na 320 px, Inventár, okno lícom a rub po otočení, obrázky líca a rubu pri vypnutých animáciách aj `?bez3d`), `kap2s3` v oboch režimoch (priechod scénou 2 s obradom), `S1` OK.
+- Mini hry ani 3D predmety kapitoly I som nespúšťal: spoločné súbory kapitoly I sa nezmenili. Celú sériu som nespúšťal (je potrebná na konci kapitoly II: zmena engine a uloženia).
+
+**Server:** dočasný server zastavený, server pre mobil beží ďalej.

@@ -26,6 +26,8 @@ export type SoundId =
   | "pipe-rotate"
   | "fountain-water-flow"
   | "fountain-coin-drop"
+  | "fountain-coin-insert"
+  | "fountain-stone-slide"
   // Zámky truhlice (úprava 4, krok T2).
   | "chest-dial-click"
   | "chest-lock-open"
@@ -102,6 +104,9 @@ const sounds: Record<SoundId, SoundConfig> = {
   "pipe-rotate": { src: "/sounds/pipe-rotate.mp3", volume: 0.4, ready: false },
   "fountain-water-flow": { src: "/sounds/fountain-water-flow.mp3", volume: 0.5, ready: false },
   "fountain-coin-drop": { src: "/sounds/fountain-coin-drop.mp3", volume: 0.6, ready: false },
+  // Obrad s mincou na spodnej obruči fontány (23. 12. 2026): iba pripravené miesta.
+  "fountain-coin-insert": { src: "/sounds/fountain-coin-insert.mp3", volume: 0.6, ready: false },
+  "fountain-stone-slide": { src: "/sounds/fountain-stone-slide.mp3", volume: 0.6, ready: false },
   // Truhlica vo finále (3D aj 2D).
   "chest-dial-click": { src: "/sounds/chest-dial-click.mp3", volume: 0.4 },
   "chest-lock-open": { src: "/sounds/chest-lock-open.mp3", volume: 0.7 },

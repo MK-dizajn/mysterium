@@ -2,6 +2,7 @@ import {
   getQuietStopStep,
   getSceneCodeItem,
   getSceneMiniGameState,
+  isKeyRitualDone,
   isSceneMiniGameDone,
   type CodeItemInfo,
 } from "../../engine";
@@ -38,6 +39,8 @@ type HistoryFlowProps = {
   onQuietHistoryRead: () => void;
   /** Tichá zastávka: tichý okamih skončil (scéna splnená, symbol). */
   onQuietMomentDone: () => void;
+  /** Obrad s kľúčom (minca do výklenku fontány): odmena raz, bez bodov. */
+  onUseKey: () => void;
   onContinue: () => void;
 };
 
@@ -57,6 +60,7 @@ export function HistoryFlow({
   onMiniGameComplete,
   onQuietHistoryRead,
   onQuietMomentDone,
+  onUseKey,
   onContinue,
 }: HistoryFlowProps) {
   const sceneMiniGame = scene.minigame;
@@ -103,6 +107,8 @@ export function HistoryFlow({
           codeItem={codeItem}
           clue={clue}
           guidance={guidance}
+          keyRitualDone={isKeyRitualDone(gameState, scene)}
+          onUseKey={onUseKey}
           onInspectItem={onInspectItem}
           onContinue={quietStep === "history" ? onQuietHistoryRead : onContinue}
         />

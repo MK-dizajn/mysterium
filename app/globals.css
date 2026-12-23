@@ -2331,6 +2331,44 @@ body {
   }
 }
 
+/* Obrad s mincou na spodnej obruči (FountainArt, keyRitual): priblíženie k obruči
+   počas obradu a jemné žiarenie výklenku, kým čaká na mincu. Pohyb mince,
+   kusu steny a dosky robí FountainArt (Web Animations). */
+.fountain-stage {
+  transition: transform 0.6s ease-in-out;
+}
+
+.fountain-stage.is-zoomed {
+  transform: scale(2.2);
+}
+
+.fountain-recess-glow {
+  animation: fountain-recess-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes fountain-recess-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fountain-stage,
+  .fountain-stage.is-zoomed {
+    transform: none;
+    transition: none;
+  }
+
+  .fountain-recess-glow {
+    animation: none;
+    opacity: 0.8;
+  }
+}
+
 /* Tichá zastávka (kapitola II, scéna 3): text sa iba pomaly objaví, bez pohybu. */
 .quiet-reveal {
   animation: quiet-reveal-in 0.6s ease both;

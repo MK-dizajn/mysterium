@@ -257,9 +257,23 @@ export const chapterTwo: Chapter = {
           continueLabel: "Pokračovať",
         },
       },
+      // Obrad s mincou (23. 12. 2026): po mini hre sa na spodnej obruči fontány
+      // objaví okrúhly výklenok, hráč doň vloží mincu (líce s fontánou), za
+      // odsunutým kusom bočnej steny obruče nájde Tieňovú dosku II. Bez bodov, chýb a
+      // pokuty; minca ostáva v Inventári (jej číslica je potrebná vo finále).
+      // „Pokračovať“ v Histórii miesta je až po obrade.
+      keyRitual: {
+        keyItemId: "minca-z-fontany",
+        rewardItemId: "tienova-doska-2",
+        doneFlagId: "kap2_fontana_vyklenok_otvoreny",
+        prompt: "Na obruči fontány sa objavil okrúhly výklenok. Ťukni naň.",
+        buttonLabel: "Vložiť mincu",
+        playingText: "Minca zapadla do výklenku. Kus kamennej steny sa odsúva.",
+      },
       // Odmena za mini hru (aj pri preskočení): minca s číslicou (číslica iba
-      // v Inventári, Zápisník kódov kapitoly II príde vo finále) a druhá tieňová
-      // doska (zástupná kresba, silueta fontány vo výreze a ryba na okraji).
+      // v okne mince, Zápisník kódov kapitoly II príde vo finále). Druhá
+      // tieňová doska (zástupná kresba, silueta fontány vo výreze a ryba na
+      // okraji) až po vložení mince do výklenku (udalosť keyUsed).
       events: [
         {
           trigger: "minigameDone",
@@ -270,12 +284,17 @@ export const chapterTwo: Chapter = {
                 id: "minca-z-fontany",
                 title: "Minca z fontány",
                 icon: "🪙",
-                description: "Stará minca. Na rube je vyrytá číslica.",
-                // 3D okno mince (rub s číslicou, líce s osemcípou hviezdou).
+                description: "Stará minca. Na líci je fontána, na rube priečelie divadla.",
+                // 3D okno mince (líce s fontánou, rub s priečelím a číslicou).
                 coinView: { alt: "Minca z fontány" },
                 secretCode: "3",
               },
             },
+          ],
+        },
+        {
+          trigger: "keyUsed",
+          actions: [
             {
               type: "addInventoryItem",
               item: {
@@ -299,7 +318,7 @@ export const chapterTwo: Chapter = {
       itemNotices: [
         {
           itemId: "minca-z-fontany",
-          text: "Pribudlo do Inventára: Minca z fontány",
+          text: "Minca z fontány sa vrátila do Inventára",
         },
         {
           itemId: "tienova-doska-2",

@@ -21,3 +21,4 @@ export * from "./minigames/stageLights";
 export * from "./minigames/fountainPipes";
 export * from "./quietStop";
 export * from "./sceneItems";
+export * from "./keyRitual";

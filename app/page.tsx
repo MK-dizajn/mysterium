@@ -65,6 +65,7 @@ import {
   markCodeDigitFound,
   setMinigameState,
   completeSceneMiniGame,
+  insertSceneKey,
   completeQuietStop,
   enterQuietStop,
   readQuietHistory,
@@ -652,6 +653,11 @@ export default function Home() {
           onQuietMomentDone={() => {
             setGameState((currentState) =>
               completeQuietStop(currentState, currentScene)
+            );
+          }}
+          onUseKey={() => {
+            setGameState((currentState) =>
+              insertSceneKey(currentState, currentScene, currentChapter.quests)
             );
           }}
           onContinue={() => {

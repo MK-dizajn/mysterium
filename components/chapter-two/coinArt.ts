@@ -1,15 +1,25 @@
+import { COIN_OBVERSE_SOURCE, COIN_REVERSE_SOURCE } from "./coinFaces";
+
 /**
  * Kresba mince z fontány (kapitola II, scéna 2) ako SVG text: rovnaká kresba
- * pre 3D textúry aj pre obrázok bez 3D.
- * - Líce: osemcípa hviezda a bodkovaný okraj, bez textu a čísel.
- * - Rub: vyrytá číslica (prichádza za behu z dát hry) a bodkovaný okraj.
+ * pre 3D textúry aj pre obrázky bez 3D.
+ * - Líce: Ganymedova fontána (coinFaces.ts), bez textu a čísel.
+ * - Rub: priečelie divadla a pod ním krúžok s vyrytou číslicou (číslica
+ *   prichádza za behu z dát hry, nikde inde nie je napísaná).
  * - Hrana: jemné ryhy.
- * Štvorcová kresba: kruhová plocha 3D mince z nej použije vpísaný kruh.
+ * Kresby majú pevne zadané farby, bez filtrov (Safari). Štvorcová kresba:
+ * kruhová plocha 3D mince z nej použije vpísaný kruh.
  */
 
-export const COIN_TEXTURE_SIZE = 512;
+/** Rozmer kresby (viewBox) – súradnice krúžku na číslicu sú v ňom. */
+const COIN_VIEW_SIZE = 512;
 
-const C = COIN_TEXTURE_SIZE / 2;
+/** Rozlíšenie 3D textúry: dvojnásobok kresby, aby číslica bola ostrá aj pri priblížení. */
+export const COIN_TEXTURE_SIZE = 1024;
+
+/** Krúžok na číslicu na rube (pod priečelím divadla). */
+const DIGIT_SLOT = { x: 256, y: 402 };
+const DIGIT_FONT_SIZE = 34;
 
 function escapeXml(value: string) {
   return value
@@ -19,64 +29,48 @@ function escapeXml(value: string) {
     .replace(/"/g, "&quot;");
 }
 
-function point(radius: number, angle: number) {
-  return `${(C + radius * Math.cos(angle)).toFixed(1)},${(C + radius * Math.sin(angle)).toFixed(1)}`;
-}
-
-/** Spoločný podklad: mosadzný kruh, okraje a bodkovaný prstenec. */
-function getCoinBase(idPrefix: string) {
-  const dots = Array.from({ length: 48 }, (_, index) => {
-    const angle = (index / 48) * Math.PI * 2;
-    const [x, y] = point(206, angle).split(",");
-
-    return `<circle cx="${x}" cy="${y}" r="5" fill="#7a5512"/><circle cx="${(Number(x) - 1.5).toFixed(1)}" cy="${(Number(y) - 1.5).toFixed(1)}" r="2" fill="#f6e1a6" opacity="0.6"/>`;
-  }).join("");
-
-  return `<defs><radialGradient id="${idPrefix}-g" cx="38%" cy="32%" r="78%"><stop offset="0" stop-color="#f4dc9a"/><stop offset="0.5" stop-color="#cf9d36"/><stop offset="1" stop-color="#86601a"/></radialGradient></defs>`
-    + `<rect width="${COIN_TEXTURE_SIZE}" height="${COIN_TEXTURE_SIZE}" fill="#9c7020"/>`
-    + `<circle cx="${C}" cy="${C}" r="${C}" fill="url(#${idPrefix}-g)"/>`
-    + `<circle cx="${C}" cy="${C}" r="236" fill="none" stroke="#6e4c10" stroke-width="7"/>`
-    + `<circle cx="${C}" cy="${C}" r="228" fill="none" stroke="#f6e1a6" stroke-width="2" opacity="0.5"/>`
-    + dots
-    + `<circle cx="${C}" cy="${C}" r="186" fill="none" stroke="#7a5512" stroke-width="3" opacity="0.8"/>`;
-}
-
-function wrapSvg(content: string) {
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${COIN_TEXTURE_SIZE} ${COIN_TEXTURE_SIZE}" width="${COIN_TEXTURE_SIZE}" height="${COIN_TEXTURE_SIZE}">${content}</svg>`;
-}
-
-/** Osemcípa hviezda (8 dlhých lúčov striedaných s krátkymi zárezmi). */
-function getStarPoints(outer: number, inner: number) {
-  return Array.from({ length: 16 }, (_, index) => {
-    const angle = -Math.PI / 2 + (index / 16) * Math.PI * 2;
-
-    return point(index % 2 === 0 ? outer : inner, angle);
-  }).join(" ");
-}
-
-/** Líce: osemcípa hviezda s plastickým tieňom, bez textu a čísel. */
-export function getCoinObverseSvg(idPrefix = "coin-front") {
-  return wrapSvg(
-    getCoinBase(idPrefix)
-      + `<polygon points="${getStarPoints(158, 62)}" transform="translate(4 5)" fill="#6e4c10" opacity="0.55"/>`
-      + `<polygon points="${getStarPoints(158, 62)}" fill="#e2b85a" stroke="#7a5512" stroke-width="4" stroke-linejoin="round"/>`
-      + `<polygon points="${getStarPoints(150, 58)}" fill="none" stroke="#f8e7b4" stroke-width="2" opacity="0.6"/>`
-      + `<circle cx="${C}" cy="${C}" r="26" fill="#c99332" stroke="#7a5512" stroke-width="4"/>`
+/** Kresba v danom rozmere (viewBox ostáva, mení sa iba šírka a výška). */
+function withSize(svg: string, size: number) {
+  return svg.replace(
+    `width="${COIN_VIEW_SIZE}" height="${COIN_VIEW_SIZE}"`,
+    `width="${size}" height="${size}"`
   );
 }
 
-/** Rub: vyrytá číslica v strede (číslica z dát hry, za behu). */
-export function getCoinReverseSvg(digit: string, idPrefix = "coin-back") {
-  const fontSize = 250;
-  const y = C + fontSize * 0.35;
-  const safeDigit = escapeXml(digit);
-  const font = `font-family="Georgia, 'Times New Roman', serif" font-size="${fontSize}" font-weight="700" text-anchor="middle"`;
+/** Pridá obsah na koniec kresby (pred posledné uzavretie </svg>). */
+function appendToSvg(svg: string, content: string) {
+  const end = svg.lastIndexOf("</svg>");
 
-  return wrapSvg(
-    getCoinBase(idPrefix)
-      // Vyrytie: svetlý okraj dole vpravo, tmavá drážka navrchu.
-      + `<text x="${C + 4}" y="${y + 5}" ${font} fill="#f6e1a6" opacity="0.7">${safeDigit}</text>`
-      + `<text x="${C}" y="${y}" ${font} fill="#5e400c">${safeDigit}</text>`
+  return `${svg.slice(0, end)}${content}${svg.slice(end)}`;
+}
+
+/** Líce: fontána (bez textu a čísel). */
+export function getCoinObverseSvg(size = COIN_VIEW_SIZE) {
+  return withSize(COIN_OBVERSE_SOURCE, size);
+}
+
+/**
+ * Rub: priečelie divadla a v krúžku pod ním vyrytá číslica (z dát hry, za
+ * behu). Vyrytie bez filtrov: tmavá drážka hore vľavo, svetlá hrana dole
+ * vpravo a samotná číslica vo farbe mince – nenápadná, čitateľná zblízka.
+ */
+export function getCoinReverseSvg(digit: string, size = COIN_VIEW_SIZE) {
+  const safeDigit = escapeXml(digit);
+  const { x, y } = DIGIT_SLOT;
+  const baseline = y + DIGIT_FONT_SIZE * 0.35;
+  const font = `font-family="Georgia, 'Times New Roman', serif" font-size="${DIGIT_FONT_SIZE}" font-weight="700" text-anchor="middle"`;
+
+  return withSize(
+    appendToSvg(
+      COIN_REVERSE_SOURCE,
+      // Kresba musí byť platné XML (atribút s hodnotou), inak sa obrázok rubu nenačíta.
+      `<g data-coin-digit="">`
+        + `<text x="${x - 1}" y="${baseline - 1}" ${font} fill="#2e1f0b" fill-opacity="0.75">${safeDigit}</text>`
+        + `<text x="${x + 1}" y="${baseline + 1}" ${font} fill="#f3dca0" fill-opacity="0.45">${safeDigit}</text>`
+        + `<text x="${x}" y="${baseline}" ${font} fill="#c49a4e">${safeDigit}</text>`
+        + `</g>`
+    ),
+    size
   );
 }
 
@@ -85,7 +79,7 @@ export function getCoinEdgeSvg() {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 64" width="16" height="64"><rect width="16" height="64" fill="#b8862c"/><rect x="0" width="5" height="64" fill="#7a5512"/><rect x="6" width="3" height="64" fill="#e8c46e" opacity="0.8"/></svg>`;
 }
 
-/** SVG ako adresa obrázka (pre obrázok bez 3D). */
+/** SVG ako adresa obrázka (pre obrázky bez 3D a pre obrad s mincou). */
 export function getSvgDataUrl(svg: string) {
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }

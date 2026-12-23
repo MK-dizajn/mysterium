@@ -285,7 +285,7 @@ export function InventoryScreen({
                         </button>
                       )}
 
-                      {/* Minca: 3D okno mince (bez 3D obrázok rubu a veta s číslicou). */}
+                      {/* Minca: 3D okno mince (bez 3D obrázky líca a rubu a veta s číslicou). */}
                       {item.coinView && item.secretCode && (
                         <button
                           id={`inventory-coin-${item.id}`}
@@ -333,8 +333,18 @@ export function InventoryScreen({
                         {item.description}
                       </p>
 
-                      {/* Kapitola bez zámkov (kapitola II): číslica je iba tu, pri predmete. */}
-                      {codeNotebook.length === 0 && !slot && isDigitFound && (
+                      {/* Minca z fontány: číslicu hráč nájde sám na rube v okne mince („Prezrieť“). */}
+                      {codeNotebook.length === 0 && !slot && isDigitFound && item.coinView && (
+                        <p
+                          data-item-coin-hint={item.id}
+                          className="rounded-2xl border border-amber-300/30 bg-amber-400/10 px-4 py-3 text-sm font-bold leading-6 text-amber-100"
+                        >
+                          Na minci je ukrytá číslica. Prezri ju pozorne.
+                        </p>
+                      )}
+
+                      {/* Kapitola bez zámkov (kapitola II): číslica je iba tu, pri predmete (nie pri minci). */}
+                      {codeNotebook.length === 0 && !slot && isDigitFound && !item.coinView && (
                         <p
                           data-item-digit={item.id}
                           className="flex items-center gap-3 rounded-2xl border border-amber-300/30 bg-amber-400/10 px-4 py-3 text-sm font-bold text-amber-100"

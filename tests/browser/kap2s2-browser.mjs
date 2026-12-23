@@ -10,6 +10,11 @@
 // stránke a otvorenom okne mince, asi 40 snímok za sekundu); minca sa otvára ťuknutím aj Tab a Enter
 // v mini hre, v Histórii (aj po preskočení) a v Inventári; 3D rubom (180°), ťahanie a šípky; obrázok
 // a veta pri vypnutých animáciách a ?bez3d. Číslica sa berie z fixtures.
+// Úprava 23. 12. 2026 (nová minca a obrad): okno mince sa otvára lícom (0°), rub s číslicou po
+// otočení (Home späť na líce); bez 3D obrázky líca a rubu. Inventár pri minci iba vetu „Na minci je
+// ukrytá číslica. Prezri ju pozorne.“. História: najprv výklenok na spodnej obruči (tlačidlo „Vložiť
+// mincu“, Tab a Enter aj ťuknutie, aj po preskočení), obrad asi 3 s (pri vypnutých animáciách hneď
+// koniec), doska II raz, minca ostáva; text Histórie a „Pokračovať“ až po obrade; F5 pred aj po.
 // Odpovede sa berú z fixtures a kontroluje sa, že odpoveď scény 2 nie je pred vyriešením na obrazovke.
 const FX = await import("../tools/fixtures.mjs");
 const [, , appUrl, outDir, label, , variant = "3d"] = process.argv;
@@ -96,7 +101,7 @@ async function waterStill(sel) { const a = await waterPixels(sel); await sleep(5
 // Skrytá stránka (ako prepnutie aplikácie): voda sa má zastaviť a po návrate rozbehnúť.
 const setHidden = h => evaluate(`(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => ${h} }); document.dispatchEvent(new Event('visibilitychange')); return true; })()`);
 // Okno mince
-const coinViewer = () => evaluate(`(() => { const v = document.querySelector('[data-coin-viewer]'); if (!v) return null; const t = v.querySelector('[data-coin-digit-text]'); const s = v.querySelector('[data-coin-3d]'); return { mode: v.dataset.coinMode, text: t?.textContent.trim(), textVisible: !!t && !t.classList.contains('sr-only'), image: !!v.querySelector('[data-coin-image]'), canvas: !!v.querySelector('[data-coin-3d] canvas'), yaw: s?.dataset.coinYaw ?? null, focus: document.activeElement === s || document.activeElement === t, title: v.querySelector('h2')?.textContent.trim(), dialog: v.querySelector('[role=dialog]')?.getAttribute('aria-modal') }; })()`);
+const coinViewer = () => evaluate(`(() => { const v = document.querySelector('[data-coin-viewer]'); if (!v) return null; const t = v.querySelector('[data-coin-digit-text]'); const s = v.querySelector('[data-coin-3d]'); return { mode: v.dataset.coinMode, text: t?.textContent.trim(), textVisible: !!t && !t.classList.contains('sr-only'), image: !!v.querySelector('[data-coin-image]'), faces: [...v.querySelectorAll('[data-coin-image]')].filter(i => i.complete && i.naturalWidth > 0).map(i => i.dataset.coinImage).join(','), canvas: !!v.querySelector('[data-coin-3d] canvas'), yaw: s?.dataset.coinYaw ?? null, focus: document.activeElement === s || document.activeElement === t, title: v.querySelector('h2')?.textContent.trim(), dialog: v.querySelector('[role=dialog]')?.getAttribute('aria-modal') }; })()`);
 async function pressKey(key, code = key) {
   const vk = { Enter: 13, Tab: 9, ArrowRight: 39, Home: 36, Escape: 27 }[key] ?? 0;
   await send("Input.dispatchKeyEvent", { type: "rawKeyDown", key, code, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk });
@@ -111,6 +116,17 @@ async function openCoinByKeyboard(scope) {
   await pressKey("Enter"); await sleep(reduced ? 800 : 3000);
   return ok && focused;
 }
+// Obrad s mincou na spodnej obruči (výklenok, kus bočnej steny, doska II).
+const ritualOf = () => evaluate(`(() => { const k = document.querySelector('[data-solved-image] [data-fountain-key]'); if (!k) return null; const st = document.querySelector('[data-solved-image] [data-fountain-stage]'); const b = document.querySelector('[data-fountain-recess-button]'); const r = b?.getBoundingClientRect(); const s = document.querySelector('[data-key-ritual-status]'); const coinImg = k.querySelector('[data-fountain-ritual-coin] img'); return { phase: k.dataset.fountainKey, zoomed: st?.dataset.fountainZoomed, button: b ? { label: b.getAttribute('aria-label'), w: Math.round(r.width), h: Math.round(r.height) } : null, status: s?.textContent.trim() ?? null, statusRole: s?.getAttribute('role') ?? null, ritualCoin: !!coinImg, ritualCoinReverse: !!coinImg && decodeURIComponent(coinImg.getAttribute('src') ?? '').includes('data-coin-digit'), poolCoin: !!document.querySelector('[data-solved-image] [data-fountain-coin]'), poolCoinButton: !!document.querySelector('[data-solved-image] [data-fountain-coin-button]'), historyText: document.body.innerText.includes('Fontánu v roku 1888'), continueBtn: [...document.querySelectorAll('button')].some(x => x.textContent.trim() === 'Pokračovať'), plateNotice: !!document.querySelector('[data-item-notice="tienova-doska-2"]'), focusOnPlate: document.activeElement?.getAttribute('data-item-notice') === 'tienova-doska-2', slab: getComputedStyle(k.querySelector('[data-fountain-slab]')).transform }; })()`);
+// Vloží mincu klávesnicou: zameranie na prvok pred výklenkom, Tab na výklenok, Enter.
+async function insertCoinByKeyboard() {
+  const ok = await evaluate(`(() => { const b = document.querySelector('[data-fountain-recess-button]'); if (!b) return false; b.scrollIntoView({ block: 'center' }); const all = [...document.querySelectorAll('button, a[href], [tabindex]:not([tabindex="-1"])')].filter(e => e.offsetParent !== null || e === b); const i = all.indexOf(b); (all[i - 1] ?? document.body).focus(); return true; })()`);
+  await pressKey("Tab"); await sleep(150);
+  const focused = await evaluate(`document.activeElement?.hasAttribute('data-fountain-recess-button') ?? false`);
+  await pressKey("Enter");
+  return ok && focused;
+}
+const countItem = (st, id) => (st?.inventory ?? []).filter(i => i.id === id).length;
 async function dragCoin(dx) {
   const r = await evaluate(`(() => { const b = document.querySelector('[data-coin-3d]')?.getBoundingClientRect(); return b ? { x: b.x + b.width / 2, y: b.y + b.height / 2 } : null; })()`);
   if (!r) return false;
@@ -249,21 +265,23 @@ check("minca v mini hre: tlačidlo „Prezrieť: Minca z fontány“, 44 px a vi
 check("Tab a Enter na minci otvoria okno mince", await openCoinByKeyboard(PF) && !!(await coinViewer()));
 let cv = await coinViewer();
 const DIGIT_SENTENCE = `Na rube mince je vyrytá číslica: ${DIGIT2}`;
-check(reduced ? "vypnuté animácie: obrázok rubu s číslicou a viditeľná veta (bez 3D)" : "3D minca (plátno), otočená rubom (180°), veta s číslicou pre čítačku", cv?.dialog === "true" && cv.title?.includes("Minca z fontány") && cv.text === DIGIT_SENTENCE && cv.focus && (reduced ? cv.mode === "2d" && cv.image && !cv.canvas && cv.textVisible : cv.mode === "3d" && cv.canvas && !cv.image && !cv.textVisible && cv.yaw === "180"), JSON.stringify({ ...cv, text: cv?.text === DIGIT_SENTENCE }));
+check(reduced ? "vypnuté animácie: obrázky líca a rubu (rub s číslicou) a viditeľná veta (bez 3D)" : "3D minca (plátno), otočená lícom (0°), veta s číslicou pre čítačku", cv?.dialog === "true" && cv.title?.includes("Minca z fontány") && cv.text === DIGIT_SENTENCE && cv.focus && (reduced ? cv.mode === "2d" && cv.faces === "obverse,reverse" && !cv.canvas && cv.textVisible : cv.mode === "3d" && cv.canvas && !cv.image && !cv.textVisible && cv.yaw === "0"), JSON.stringify({ ...cv, text: cv?.text === DIGIT_SENTENCE }));
 check("okno mince: voda za ním stojí", (await waterOf(PF))?.running === "false");
 check("okno mince: rozloženie", await evaluate(`document.documentElement.scrollWidth <= 360`));
-await shot(reduced ? "10-minca-obrazok" : "10-minca-rub");
+await shot(reduced ? "10-minca-obrazky" : "10-minca-lice");
 if (!reduced) {
   await dragCoin(140);
   cv = await coinViewer();
-  check("ťahanie otočí mincu", cv?.yaw !== "180" && cv?.yaw !== null, cv?.yaw);
+  check("ťahanie otočí mincu", cv?.yaw !== "0" && cv?.yaw !== null, cv?.yaw);
   await evaluate(`document.querySelector('[data-coin-3d]')?.focus(); true`);
   await pressKey("Home"); await sleep(1200);
+  const homeYaw = (((Number((await coinViewer())?.yaw) % 360) + 360) % 360);
+  check("Home vráti mincu na líce (0°)", homeYaw < 3 || homeYaw > 357, String(homeYaw));
   for (let i = 0; i < 12; i++) await pressKey("ArrowRight");
   await sleep(1500);
   cv = await coinViewer();
-  check("šípky otočia mincu na líce (12 × 15°)", Math.abs(((Number(cv?.yaw) % 360) + 360) % 360) < 3 || Math.abs((((Number(cv?.yaw) % 360) + 360) % 360) - 360) < 3, cv?.yaw);
-  await shot("11-minca-lice");
+  check("šípky otočia mincu na rub s číslicou (12 × 15° = 180°)", Math.abs(((Number(cv?.yaw) % 360) + 360) % 360 - 180) < 3, cv?.yaw);
+  await shot("11-minca-rub");
 }
 await click("Zavrieť", 600);
 check("Zavrieť: okno preč, zameranie späť na mincu, voda znova tečie", !(await coinViewer()) && await evaluate(`document.activeElement?.hasAttribute('data-fountain-coin-button') ?? false`) && (reduced || (await waterOf(PF))?.running === "true"));
@@ -272,9 +290,13 @@ await click("Pokračovať", 1500);
 
 // ===== História miesta
 const sH = await saved();
-text = await bodyText();
-check("História po mini hre: 180 bodov, minca a doska II v Inventári (raz), číslica nájdená", sH?.screen === "history" && sH.score === 180 && sH.inventory.filter(i => i.id === "minca-z-fontany").length === 1 && sH.inventory.filter(i => i.id === "tienova-doska-2").length === 1 && sH.foundCodeItemIds.includes("minca-z-fontany") && text.includes("Fontánu v roku 1888 mestu darovala Prvá bratislavská"), JSON.stringify({ s: sH?.screen, score: sH?.score }));
-check("História: text podľa zadania, bez artefaktu a „Ďalšej stopy“", text.includes(`Pôvodný prúd vody z ${ANSWER}a v Ganymedovej ruke sa po poslednej rekonštrukcii nezachoval.`) && !text.includes("Získaný artefakt") && !text.includes("Ďalšia stopa"));
+let rt = await ritualOf();
+check("História po mini hre: 180 bodov, minca v Inventári (raz), doska II ešte nie, číslica nájdená", sH?.screen === "history" && sH.score === 180 && countItem(sH, "minca-z-fontany") === 1 && countItem(sH, "tienova-doska-2") === 0 && sH.foundCodeItemIds.includes("minca-z-fontany") && !sH.flags?.kap2_fontana_vyklenok_otvoreny, JSON.stringify({ s: sH?.screen, score: sH?.score }));
+check("obrad pred textom Histórie: veta o výklenku (čítačka), text Histórie, karty ani „Pokračovať“ ešte nie", rt?.phase === "waiting" && rt.status === "Na obruči fontány sa objavil okrúhly výklenok. Ťukni naň." && rt.statusRole === "status" && !rt.historyText && !rt.continueBtn && !rt.plateNotice, JSON.stringify(rt));
+check("obrad: výklenok je tlačidlo „Vložiť mincu“ (44 px a viac), minca leží v bazéne", rt?.button?.label === "Vložiť mincu" && rt.button.w >= 44 && rt.button.h >= 44 && rt.poolCoin && rt.poolCoinButton && !rt.ritualCoin, JSON.stringify(rt));
+check("obrad: rozloženie, číslica nikde", await layoutOk(360) && await digitHidden());
+await evaluate(`document.querySelector('[data-solved-image]')?.scrollIntoView({ block: 'start' }); window.scrollBy(0, -70); true`); await sleep(400);
+await shot("6-obrad-vyklenok");
 let f = await fountain();
 check("História: fontána s popisom pre čítačku, obrázok WebP, bez textu", f?.label === "Ganymedova fontána pred historickou budovou divadla" && f.href === "/images/chapter-two/fontana-ganymed.webp" && f.text === 0, JSON.stringify(f));
 check("História: fontána rozsvietená (stmavenie priehľadné), voda na plátne (skrytá pre čítačku), minca leží v bazéne", f?.lit === "true" && parseFloat(f.opacity) < 0.01 && f.water?.hidden === "true" && f.water.mode === (reduced ? "still" : "flow") && f.coin === "resting", JSON.stringify(f));
@@ -285,15 +307,42 @@ await pressKey("Escape"); await sleep(500);
 check("Escape zavrie okno mince, zameranie späť na mincu", !(await coinViewer()) && await evaluate(`document.activeElement?.hasAttribute('data-fountain-coin-button') ?? false`));
 check(reduced ? "vypnuté animácie: stmavenie bez prechodu" : "stmavenie s prechodom 0,8 s", reduced ? parseFloat(f?.transition ?? "1") <= 0.01 : f?.transition === "0.8s", f?.transition);
 check("obrázok fontány sa načíta", await evaluate(`fetch('/images/chapter-two/fontana-ganymed.webp').then(r => r.ok && r.headers.get('content-type')?.includes('image/webp'))`));
-check("karta: „Pribudlo do Inventára: Minca z fontány“ (bez číslice)", await evaluate(`(() => { const n = document.querySelector('[data-item-notice="minca-z-fontany"]'); return !!n && n.querySelector('p')?.textContent.trim() === 'Pribudlo do Inventára: Minca z fontány'; })()`) && await digitHidden());
+check("F5 pred obradom: znova výklenok, doska ešte nie", await reloadAndContinue() && (await ritualOf())?.phase === "waiting" && countItem(await saved(), "tienova-doska-2") === 0);
+
+// Obrad: Tab a Enter na výklenku (vloženie sa uloží hneď), asi 3 s, iba líce mince.
+check("Tab a Enter na výklenku vložia mincu", await insertCoinByKeyboard());
+await sleep(reduced ? 600 : 250);
+const sK = await saved();
+rt = await ritualOf();
+check("vloženie uložené hneď: príznak, doska II raz, minca ostáva (raz), body bez zmeny", sK?.flags?.kap2_fontana_vyklenok_otvoreny === true && countItem(sK, "tienova-doska-2") === 1 && countItem(sK, "minca-z-fontany") === 1 && sK.score === 180, JSON.stringify({ f: sK?.flags?.kap2_fontana_vyklenok_otvoreny, score: sK?.score }));
+if (reduced) {
+  check("vypnuté animácie: hneď koniec obradu (bez priblíženia a pohybu), kus steny odsunutý", rt?.phase === "open" && rt.zoomed === "false" && !rt.ritualCoin && rt.slab !== "none", JSON.stringify(rt));
+} else {
+  check("obrad prebieha: priblíženie k obruči, minca lícom (bez rubu a číslice), veta pre čítačku", rt?.phase === "playing" && rt.zoomed === "true" && rt.ritualCoin && !rt.ritualCoinReverse && !rt.poolCoin && !rt.poolCoinButton && !rt.button && rt.status === "Minca zapadla do výklenku. Kus kamennej steny sa odsúva." && !rt.continueBtn && await digitHidden(), JSON.stringify(rt));
+  // Snímky v presnom okamihu: pohyb sa na chvíľu zastaví v danom čase obradu (časovač obrazovky beží ďalej).
+  const freezeAt = ms => evaluate(`(() => { document.getAnimations().forEach(a => { a.pause(); a.currentTime = ${ms}; }); return true; })()`);
+  await freezeAt(1750); await sleep(100);
+  await shot("6b-obrad-minca-vo-vyklenku");
+  await freezeAt(2650); await sleep(100);
+  check("obrad: za odsunutým kusom steny je doska II (fontána vo výreze)", await evaluate(`!!document.querySelector('[data-fountain-plate] [data-plate-cutout-art="fountain"]')`));
+  await shot("6c-obrad-doska-v-skryse");
+  await evaluate(`(() => { document.getAnimations().forEach(a => a.play()); return true; })()`);
+  await sleep(3200);
+}
+rt = await ritualOf();
+check("po obrade: skrýša otvorená, minca z bazéna preč (je v Inventári), text Histórie, karty a „Pokračovať“", rt?.phase === "open" && rt.zoomed === "false" && !rt.poolCoin && !rt.poolCoinButton && !rt.button && rt.historyText && rt.continueBtn && rt.plateNotice && rt.slab !== "none", JSON.stringify(rt));
+check("po obrade: zameranie na kartu dosky II (klávesnica a čítačka)", rt?.focusOnPlate === true, JSON.stringify(rt));
+text = await bodyText();
+check("História: text podľa zadania, bez artefaktu a „Ďalšej stopy“", text.includes("Fontánu v roku 1888 mestu darovala Prvá bratislavská") && text.includes(`Pôvodný prúd vody z ${ANSWER}a v Ganymedovej ruke sa po poslednej rekonštrukcii nezachoval.`) && !text.includes("Získaný artefakt") && !text.includes("Ďalšia stopa"));
+check("karta: „Minca z fontány sa vrátila do Inventára“ (bez číslice)", await evaluate(`(() => { const n = document.querySelector('[data-item-notice="minca-z-fontany"]'); return !!n && n.querySelector('p')?.textContent.trim() === 'Minca z fontány sa vrátila do Inventára'; })()`) && await digitHidden());
 check("karta: „Pribudlo do Inventára: Tieňová doska II“ s doskou (fontána vo výreze, ryba)", await evaluate(`(() => { const n = document.querySelector('[data-item-notice="tienova-doska-2"]'); return !!n && n.querySelector('p')?.textContent.trim() === 'Pribudlo do Inventára: Tieňová doska II' && !!n.querySelector('[data-shadow-plate="II"] [data-plate-cutout-art="fountain"]') && !!n.querySelector('[data-plate-rim-symbol="fish"]'); })()`));
 check("História: rozloženie", await layoutOk(360));
 await evaluate(`document.querySelector('[data-solved-image]')?.scrollIntoView({ block: 'start' }); window.scrollBy(0, -70); true`); await sleep(500);
-await shot("6-historia-fontana");
+await shot("6d-historia-po-obrade");
 await evaluate(`document.querySelector('[data-item-notice]')?.scrollIntoView({ block: 'center' }); true`); await sleep(300);
 await shot("7-historia-predmety");
 await evaluate(`window.scrollTo(0, 0); true`);
-check("F5 na Histórii: znova História, body sa nepripočítali, minca a doska raz", await reloadAndContinue() && (await saved())?.screen === "history" && (await saved())?.score === 180 && (await saved())?.inventory.filter(i => i.id === "tienova-doska-2" || i.id === "minca-z-fontany").length === 2);
+check("F5 na Histórii po obrade: koniec obradu (bez opakovania), body sa nepripočítali, minca a doska raz", await reloadAndContinue() && (await saved())?.screen === "history" && (await saved())?.score === 180 && countItem(await saved(), "tienova-doska-2") === 1 && countItem(await saved(), "minca-z-fontany") === 1 && (await ritualOf())?.phase === "open" && (await ritualOf())?.continueBtn === true);
 
 // Inventár: obe dosky, doska II s fontánou a rybou
 await clickSel('[aria-label^="Inventár"]', 1200);
@@ -301,19 +350,19 @@ const inv = await evaluate(`(() => { const rows = [...document.querySelectorAll(
 check("Inventár: Tieňová doska I aj II; doska II s fontánou a rybou, doska I bez nich, bez číslice", inv.rows.includes("tienova-doska-1") && inv.rows.includes("tienova-doska-2") && inv.title && inv.plate && inv.plate1 && !inv.digit, JSON.stringify(inv));
 await clickExpr(`document.querySelector('[data-inventory-row="tienova-doska-2"] button')`, 600);
 check("Inventár: popis dosky II podľa Miloša", (await bodyText()).includes("Druhá doska. Výrez ukazuje fontánu. Na okraji je vyrytá ryba."));
-const coinRow = () => evaluate(`(() => { const r = document.querySelector('[data-inventory-row="minca-z-fontany"]'); if (!r) return null; const d = r.querySelector('[data-item-digit]'); return { text: r.innerText.replace(/\\s+/g, ' '), digitShown: !!d && d.offsetParent !== null, digit: d?.querySelector('span')?.textContent.trim() ?? null }; })()`);
+const coinRow = () => evaluate(`(() => { const r = document.querySelector('[data-inventory-row="minca-z-fontany"]'); if (!r) return null; const h = r.querySelector('[data-item-coin-hint]'); return { text: r.innerText.replace(/\\s+/g, ' '), hintShown: !!h && h.offsetParent !== null, hint: h?.textContent.trim() ?? null, digitRow: !!r.querySelector('[data-item-digit]') }; })()`);
 let cr = await coinRow();
-check("Inventár: „Minca z fontány“ s „Číslica nájdená“, číslica skrytá, kým sa riadok neotvorí", cr?.text.includes("Minca z fontány") && cr.text.includes("Číslica nájdená") && !cr.digitShown, JSON.stringify(cr));
+check("Inventár: „Minca z fontány“ s „Číslica nájdená“ (po obrade ostáva v Inventári)", cr?.text.includes("Minca z fontány") && cr.text.includes("Číslica nájdená") && !cr.hintShown, JSON.stringify(cr));
 await clickExpr(`document.querySelector('[data-inventory-row="minca-z-fontany"] button')`, 600);
 cr = await coinRow();
-check("Inventár: po otvorení popis mince a vyrytá číslica (z dát)", cr?.text.includes("Stará minca. Na rube je vyrytá číslica.") && cr.digitShown && cr.digit === DIGIT2 && cr.text.includes("Vyrytá číslica:"), JSON.stringify({ ...cr, digit: cr?.digit === DIGIT2 }));
-check("Inventár: číslica iba pri minci (nie pri doskách)", await evaluate(`document.querySelectorAll('[data-item-digit]').length === 1`) && await layoutOk(360));
+check("Inventár: po otvorení popis mince a veta „Na minci je ukrytá číslica. Prezri ju pozorne.“ – číslica nikde", cr?.text.includes("Stará minca. Na líci je fontána, na rube priečelie divadla.") && cr.hintShown && cr.hint === "Na minci je ukrytá číslica. Prezri ju pozorne." && !cr.digitRow && !/\d/.test(cr.text) && !cr.text.includes("Vyrytá číslica"), JSON.stringify({ ...cr, text: cr?.text.length }));
+check("Inventár: žiadny riadok s číslicou (ani pri doskách), rozloženie", await evaluate(`document.querySelectorAll('[data-item-digit]').length === 0`) && await layoutOk(360));
 await evaluate(`document.querySelector('[data-inventory-row="minca-z-fontany"]')?.scrollIntoView({ block: 'center' }); true`); await sleep(300);
 await shot("8-inventar-minca");
 check("Inventár: „Prezrieť“ pri minci", await evaluate(`(() => { const b = document.getElementById('inventory-coin-minca-z-fontany'); return !!b && b.getAttribute('aria-label') === 'Prezrieť: Minca z fontány' && b.textContent.trim() === 'Prezrieť'; })()`));
 await clickSel("#inventory-coin-minca-z-fontany", reduced ? 800 : 3000);
 cv = await coinViewer();
-check("Inventár: to isté okno mince (rub, veta z dát)", cv?.text === DIGIT_SENTENCE && (reduced ? cv.mode === "2d" && cv.image : cv.mode === "3d" && cv.canvas && cv.yaw === "180"), JSON.stringify({ ...cv, text: cv?.text === DIGIT_SENTENCE }));
+check("Inventár: to isté okno mince (líce, číslica z dát iba vo vete okna)", cv?.text === DIGIT_SENTENCE && (reduced ? cv.mode === "2d" && cv.faces === "obverse,reverse" : cv.mode === "3d" && cv.canvas && cv.yaw === "0"), JSON.stringify({ ...cv, text: cv?.text === DIGIT_SENTENCE }));
 await shot("12-inventar-okno-mince");
 await click("Zavrieť", 600);
 check("Inventár: po zatvorení zameranie späť na „Prezrieť“", await evaluate(`document.activeElement?.id === 'inventory-coin-minca-z-fontany'`));
@@ -349,16 +398,25 @@ await click("Preskočiť (−10 bodov)", 600);
 check("320: potvrdenie „Číslicu dostaneš, ale strhne sa 10 bodov.“", (await bodyText()).includes("Číslicu dostaneš, ale strhne sa 10 bodov.") && await layoutOk(320));
 await click("Áno, preskočiť", 1500);
 const sSkip = await saved();
-check("320: preskočené – 190 bodov, História s rozsvietenou fontánou, minca aj doska II, číslica odhalená", sSkip?.score === 190 && sSkip.screen === "history" && (await fountain())?.lit === "true" && sSkip.inventory.some(i => i.id === "minca-z-fontany") && sSkip.inventory.some(i => i.id === "tienova-doska-2") && sSkip.revealedCodeItemIds.includes("minca-z-fontany") && await layoutOk(320), JSON.stringify({ score: sSkip?.score, s: sSkip?.screen }));
+check("320: preskočené – 190 bodov, História s rozsvietenou fontánou a výklenkom, minca (doska II až po obrade), číslica odhalená", sSkip?.score === 190 && sSkip.screen === "history" && (await fountain())?.lit === "true" && countItem(sSkip, "minca-z-fontany") === 1 && countItem(sSkip, "tienova-doska-2") === 0 && sSkip.revealedCodeItemIds.includes("minca-z-fontany") && (await ritualOf())?.phase === "waiting" && await layoutOk(320), JSON.stringify({ score: sSkip?.score, s: sSkip?.screen }));
 await shot("320-historia");
 check("320: po preskočení sa dá na mincu v bazéne ťuknúť (okno mince, rozloženie)", await openCoinByKeyboard(SI) && (await coinViewer())?.text === DIGIT_SENTENCE && await evaluate(`document.documentElement.scrollWidth <= 320`));
 await shot("320-okno-mince");
 await click("Zavrieť", 600);
+// Ťuknutie na výklenok (prstom, nie klávesnicou) aj po preskočení mini hry.
+check("320: ťuknutie na výklenok vloží mincu aj po preskočení", await clickSel("[data-fountain-recess-button]", reduced ? 800 : 3600));
+const sSkipKey = await saved();
+rt = await ritualOf();
+check("320: po obrade doska II raz, minca ostáva, body bez zmeny, „Pokračovať“, rozloženie", countItem(sSkipKey, "tienova-doska-2") === 1 && countItem(sSkipKey, "minca-z-fontany") === 1 && sSkipKey.score === 190 && rt?.phase === "open" && rt.continueBtn && await layoutOk(320), JSON.stringify({ rt, score: sSkipKey?.score }));
+await shot("320-po-obrade");
 
-// ?bez3d: obrázok rubu s číslicou a veta (aj pri zapnutých animáciách)
+// ?bez3d: okno mince z Inventára (po obrade minca v bazéne už neleží) – obrázky líca a rubu a veta
 await send("Page.navigate", { url: `${appUrl}?bez3d` }); await sleep(3000);
 await click("Pokračovať", 1500);
-check("?bez3d: História, minca sa otvorí ako obrázok rubu s viditeľnou vetou", await openCoinByKeyboard(SI) && await (async () => { const v = await coinViewer(); return v?.mode === "2d" && v.image && !v.canvas && v.textVisible && v.text === DIGIT_SENTENCE; })());
+check("?bez3d: História po obrade (F5 nič nezopakuje)", (await ritualOf())?.phase === "open" && countItem(await saved(), "tienova-doska-2") === 1);
+await clickSel('[aria-label^="Inventár"]', 1200);
+await clickSel("#inventory-coin-minca-z-fontany", 1000);
+check("?bez3d: minca sa otvorí ako obrázky líca a rubu s viditeľnou vetou", await (async () => { const v = await coinViewer(); return v?.mode === "2d" && v.faces === "obverse,reverse" && !v.canvas && v.textVisible && v.text === DIGIT_SENTENCE; })(), JSON.stringify(await coinViewer()));
 await shot("13-minca-bez3d");
 await click("Zavrieť", 600);
 

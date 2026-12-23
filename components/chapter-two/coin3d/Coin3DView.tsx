@@ -36,24 +36,26 @@ import {
 /*
  * 3D minca z fontány (kapitola II). Používa spoločné diely 3D predmetov
  * kapitoly I (javisko, fyzika otáčania, textúry z SVG) bez ich zmeny.
- * Na začiatku je k hráčovi otočený rub (otočenie o 180°), aby bola číslica
- * hneď vidieť. Kreslí sa iba počas pohybu (javisko „na požiadanie“).
+ * Na začiatku je k hráčovi otočené líce s fontánou; číslicu na rube hráč
+ * nájde sám, keď mincu otočí. Textúry majú dvojnásobné rozlíšenie kresby,
+ * aby bola číslica ostrá aj pri priblížení. Kreslí sa iba počas pohybu
+ * (javisko „na požiadanie“).
  */
 
 const COIN_RADIUS = 1;
 const COIN_THICKNESS = 0.12;
-/** Rub k hráčovi. */
-const REVERSE_YAW = Math.PI;
+/** Líce k hráčovi (rub je pri 180°). */
+const OBVERSE_YAW = 0;
 /** Najdlhší krok jednej snímky – po prepnutí karty minca neskočí. */
 const MAX_FRAME_SECONDS = 0.05;
 
-const OBVERSE_SVG = getCoinObverseSvg();
+const OBVERSE_SVG = getCoinObverseSvg(COIN_TEXTURE_SIZE);
 const EDGE_SVG = getCoinEdgeSvg();
 const EDGE_REPEAT: [number, number] = [90, 1];
 
 /** Stav otáčania mimo Reactu: ťahanie a šípky ho menia, plátno ho číta. */
 class CoinRotation {
-  state: RotationState = { ...createRotationState(), yaw: REVERSE_YAW };
+  state: RotationState = { ...createRotationState(), yaw: OBVERSE_YAW };
   private drag: { pointerId: number; x: number; y: number; time: number } | null = null;
   private invalidate: (() => void) | null = null;
 
@@ -116,7 +118,7 @@ function CoinRotator({ rotation, surfaceRef, children }: { rotation: CoinRotatio
     const { yaw, tilt } = rotation.state;
     groupRef.current?.rotation.set(tilt, yaw, 0);
 
-    // Pre testy: natočenie mince v stupňoch (180 = rub k hráčovi).
+    // Pre testy: natočenie mince v stupňoch (0 = líce, 180 = rub k hráčovi).
     const yawDeg = String(Math.round((yaw * 180) / Math.PI));
 
     if (surfaceRef.current && surfaceRef.current.dataset.coinYaw !== yawDeg) {
@@ -132,7 +134,7 @@ function CoinRotator({ rotation, surfaceRef, children }: { rotation: CoinRotatio
 }
 
 function CoinModel({ digit }: { digit: string }) {
-  const reverseSvg = useMemo(() => getCoinReverseSvg(digit), [digit]);
+  const reverseSvg = useMemo(() => getCoinReverseSvg(digit, COIN_TEXTURE_SIZE), [digit]);
   const obverse = useSvgTexture(OBVERSE_SVG, COIN_TEXTURE_SIZE, COIN_TEXTURE_SIZE);
   const reverse = useSvgTexture(reverseSvg, COIN_TEXTURE_SIZE, COIN_TEXTURE_SIZE);
   const edge = useSvgTexture(EDGE_SVG, 16, 64, EDGE_REPEAT);
@@ -225,8 +227,8 @@ export default function Coin3DView({ digit, describedBy, onFailure }: Coin3DView
         rotation.update((state) => tiltByStep(state, KEYBOARD_TILT_STEP));
         break;
       case "Home":
-        // Späť na rub s číslicou.
-        rotation.update((state) => ({ ...snapToYaw(state, REVERSE_YAW, false), tilt: 0, tiltHoldMs: 0 }));
+        // Späť na líce (ako po otvorení).
+        rotation.update((state) => ({ ...snapToYaw(state, OBVERSE_YAW, false), tilt: 0, tiltHoldMs: 0 }));
         break;
       default:
         return;
