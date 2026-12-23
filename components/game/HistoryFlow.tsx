@@ -28,7 +28,8 @@ type HistoryFlowProps = {
   onInspectItem: (itemId: string) => void;
   /** Mini hra scény po vyriešení úlohy (kapitola II): uložený stav a koniec hry. */
   onMiniGameStateChange: (state: MiniGameSavedState) => void;
-  onMiniGameComplete: () => void;
+  /** Hra skončila: vyriešená, alebo preskočená (free = bez pokuty pre čítačku). */
+  onMiniGameComplete: (result: { skipped: boolean; free?: boolean }) => void;
   onContinue: () => void;
 };
 

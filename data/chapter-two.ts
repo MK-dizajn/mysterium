@@ -161,10 +161,11 @@ export const chapterTwo: Chapter = {
     /*
      * Scéna 2 – Ganymedova fontána (krok 3a, 23. 12. 2026): fontána stojí priamo
      * pred historickou budovou SND, preto karta miesta bez máp a navigácie
-     * („Som pri fontáne“), potom pátračova poznámka, úloha a História miesta so
-     * stmavenou fontánou. Za úlohu Tieňová doska II do Inventára (nie artefakt,
-     * bez bodov). Mini hra „Oživ fontánu“ a minca s číslicou pribudnú v kroku 3b.
-     * Odpoveď je iba v acceptedAnswers, v 3. nápovede a v histórii.
+     * („Som pri fontáne“), potom pátračova poznámka, úloha a História miesta s
+     * fontánou. Po úlohe mini hra „Oživ fontánu“ (krok 3b), ktorá fontánu
+     * rozsvieti; za ňu minca s číslicou a Tieňová doska II do Inventára (nie
+     * artefakt). Odpoveď úlohy je iba v acceptedAnswers, v 3. nápovede, v
+     * histórii a v úvode mini hry (tá je až po vyriešení).
      */
     {
       id: "ganymedova-fontana",
@@ -210,12 +211,69 @@ export const chapterTwo: Chapter = {
         fullText:
           "Fontánu v roku 1888 mestu darovala Prvá bratislavská sporiteľňa, autorom je bratislavský rodák Viktor Tilgner. Na vrchole orol unáša Ganymeda, na podstavci deti s dunajskými rybami. Pôvodný prúd vody z pohára v Ganymedovej ruke sa po poslednej rekonštrukcii nezachoval.",
       },
-      // Odmena za úlohu: druhá tieňová doska (zástupná kresba, silueta fontány
-      // vo výreze a ryba na okraji). V kroku 3b sa presunie na koniec mini hry.
+      // Mini hra „Oživ fontánu“ (krok 3b): po vyriešení úlohy, pred históriou
+      // miesta. Rúry od bazéna k výtoku; preskočenie s pokutou (číslicu hráč
+      // dostane aj tak), pre čítačku bez pokuty. Na konci minca s číslicou.
+      minigame: {
+        id: "kap2-fontana-oziv",
+        eyebrow: "Ganymedova fontána",
+        title: "Oživ fontánu",
+        doneFlagId: "kap2_fontana_ozivena",
+        codeItemId: "minca-z-fontany",
+        spec: {
+          type: "fountainPipes",
+          intro:
+            "Priveď vodu od bazéna až k poháru v Ganymedovej ruke. Ťukni na rúru a otočíš ju. Dielce z lišty polož do prázdnych polí.",
+          hints: [
+            "Voda začína dole pri bazéne. Sleduj ju odspodu nahor.",
+            "Prasknutá ani zaslepená rúra vodu neprevedie. Tie nechaj v lište.",
+            "Od bazéna: hore, doprava, hore, doľava, hore, doprava a rovno hore k výtoku. Do prázdnych polí patria dve kolená a jedna rovná rúra.",
+          ],
+          accessibleFreeSkip: true,
+          cols: 4,
+          rows: 5,
+          source: { row: 4, col: 1 },
+          outlet: { row: 0, col: 2 },
+          pipes: [
+            { row: 4, col: 1, kind: "straight", start: 1 },
+            { row: 3, col: 2, kind: "elbow", start: 0 },
+            { row: 2, col: 2, kind: "elbow", start: 0 },
+            { row: 1, col: 1, kind: "elbow", start: 3 },
+            { row: 1, col: 2, kind: "elbow", start: 1 },
+            { row: 4, col: 2, kind: "elbow", start: 2 },
+            { row: 1, col: 3, kind: "straight", start: 0 },
+          ],
+          slots: [
+            { row: 3, col: 1 },
+            { row: 2, col: 1 },
+            { row: 0, col: 2 },
+          ],
+          tray: ["elbow", "cracked", "straight", "blind", "elbow"],
+          boardLabel:
+            "Mriežka s rúrami, päť riadkov a štyri stĺpce. Voda vteká zdola z bazéna pod druhým stĺpcom a má vytiecť hore nad tretím stĺpcom.",
+          wrongText: "Táto rúra vodu neprevedie.",
+          solvedText:
+            "Fontána ožila. Z fontány vypadla minca s vyrytou číslicou.",
+          continueLabel: "Pokračovať",
+        },
+      },
+      // Odmena za mini hru (aj pri preskočení): minca s číslicou (číslica iba
+      // v Inventári, Zápisník kódov kapitoly II príde vo finále) a druhá tieňová
+      // doska (zástupná kresba, silueta fontány vo výreze a ryba na okraji).
       events: [
         {
-          trigger: "puzzleSolved",
+          trigger: "minigameDone",
           actions: [
+            {
+              type: "addInventoryItem",
+              item: {
+                id: "minca-z-fontany",
+                title: "Minca z fontány",
+                icon: "🪙",
+                description: "Stará minca. Na rube je vyrytá číslica.",
+                secretCode: "3",
+              },
+            },
             {
               type: "addInventoryItem",
               item: {
@@ -237,6 +295,10 @@ export const chapterTwo: Chapter = {
         },
       ],
       itemNotices: [
+        {
+          itemId: "minca-z-fontany",
+          text: "Pribudlo do Inventára: Minca z fontány",
+        },
         {
           itemId: "tienova-doska-2",
           text: "Pribudlo do Inventára: Tieňová doska II",

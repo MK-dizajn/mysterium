@@ -626,9 +626,14 @@ export default function Home() {
               );
             }
           }}
-          onMiniGameComplete={() => {
+          onMiniGameComplete={(result) => {
             setGameState((currentState) =>
-              completeSceneMiniGame(currentState, currentScene)
+              completeSceneMiniGame(
+                currentState,
+                currentScene,
+                result,
+                currentChapter.quests
+              )
             );
           }}
           onContinue={() => {

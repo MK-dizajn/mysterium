@@ -233,7 +233,44 @@ export type MiniGameSpec = {
       /** Text v potvrdení „Preskočiť“ (číslicu táto hra nedáva). */
       skipText: string;
     }
+  | {
+      /**
+       * Oživ fontánu (kapitola II, scéna 2): mriežka s rúrami. Hráč otáča rúry
+       * ťuknutím a dielce z lišty kladie do prázdnych polí, kým voda od bazéna
+       * (pod mriežkou) nedotečie k výtoku nad mriežkou. Riadky sa rátajú zhora.
+       */
+      type: "fountainPipes";
+      cols: number;
+      rows: number;
+      /** Pole, do ktorého voda vteká zdola (z bazéna). */
+      source: PipeCellPosition;
+      /** Pole, z ktorého voda vyteká hore (k výtoku). */
+      outlet: PipeCellPosition;
+      /** Rúry na mriežke, ktoré sa otáčajú (start = začiatočné otočenie 0–3). */
+      pipes: (PipeCellPosition & { kind: FountainPipeKind; start: number })[];
+      /** Prázdne polia na dielce z lišty. */
+      slots: PipeCellPosition[];
+      /** Dielce v lište (aj pokazené, ktoré vodu neprevedú). */
+      tray: FountainTrayPieceKind[];
+      /** Popis mriežky pre čítačku. */
+      boardLabel: string;
+      /** Text pri pokazenom dielci. */
+      wrongText: string;
+      /** Text, keď fontána ožije. */
+      solvedText: string;
+      /** Tlačidlo po oživení fontány. */
+      continueLabel: string;
+    }
 );
+
+/** Poloha poľa mriežky s rúrami (riadok zhora, stĺpec zľava, od 0). */
+export type PipeCellPosition = { row: number; col: number };
+
+/** Rúra, ktorá vodu prevedie: rovná, alebo koleno. */
+export type FountainPipeKind = "straight" | "elbow";
+
+/** Dielec v lište: dobrá rúra, alebo prasknutá či zaslepená (vodu neprevedie). */
+export type FountainTrayPieceKind = FountainPipeKind | "cracked" | "blind";
 
 /** Pásma priečelia divadla zhora nadol (kapitola II, scéna 1). */
 export type StageLightsZone = "sudosie" | "napis" | "medailony" | "balkon" | "vchody";
@@ -249,6 +286,12 @@ export type SceneMiniGame = {
   title: string;
   spec: MiniGameSpec;
   doneFlagId: string;
+  /**
+   * Predmet s číslicou, ktorý pribudne na konci hry (udalosť `minigameDone`).
+   * Vyriešenie: číslica nájdená; preskočenie: číslica odhalená s pokutou
+   * (bez `freeSkip` a mimo preskočenia pre čítačku).
+   */
+  codeItemId?: string;
 };
 
 /**
@@ -496,7 +539,8 @@ export type GameAction =
       itemId: string;
     };
 
-export type GameEventTrigger = "puzzleSolved" | "sceneEntered";
+/** minigameDone = mini hra scény skončila (vyriešená alebo preskočená). */
+export type GameEventTrigger = "puzzleSolved" | "sceneEntered" | "minigameDone";
 
 export type GameEvent = {
   trigger: GameEventTrigger;

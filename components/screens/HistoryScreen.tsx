@@ -67,11 +67,11 @@ export function HistoryScreen({
           </div>
         )}
 
-        {/* Ganymedova fontána (kapitola II, scéna 2); rozsvieti ju až mini hra (krok 3b). */}
+        {/* Ganymedova fontána (kapitola II, scéna 2): História je až po mini hre, ktorá ju rozsvieti. */}
         {scene.solvedImage?.art === "fountain" && (
           <div data-solved-image className="overflow-hidden rounded-2xl border border-amber-300/20 bg-[#0d0b08]">
             <FountainArt
-              lit={false}
+              lit={Boolean(scene.minigame)}
               label={scene.solvedImage.alt}
               className="block h-auto w-full"
             />

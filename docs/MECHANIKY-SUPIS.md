@@ -286,9 +286,9 @@ Stav k 20. 11. 2026. Dokument opisuje, čo hra **robí dnes**. Návrh zmien je v
   - `stage-zone-lit` (pásmo) a `stage-all-lit` (celé priečelie) sú iba pripravené miesta (`ready: false`, `docs/ZOZNAM-ZVUKOV.md`).
   - Vibrácia je iba tam, kde ju prehliadač vie (Android áno, iPhone nie).
 
-### Kapitola II – scéna 2 „Ganymedova fontána“ (krok 3a, 23. 12. 2026)
+### Kapitola II – scéna 2 „Ganymedova fontána“ (kroky 3a a 3b, 23. 12. 2026)
 
-- **Dáta:** `data/chapter-two.ts`, druhá scéna (`scenes[1]`). Odpoveď úlohy je iba v `acceptedAnswers`, v 3. nápovede a v histórii.
+- **Dáta:** `data/chapter-two.ts`, druhá scéna (`scenes[1]`). Odpoveď úlohy je iba v `acceptedAnswers`, v 3. nápovede, v histórii a v úvode mini hry (tá je až po vyriešení).
 - **Priebeh:**
   1. **Karta miesta** (`components/screens/SceneArrivalScreen.tsx`, pole `arrival`): „Ďalšie miesto“, „Ganymedova fontána“, veta, kde fontána stojí, a tlačidlo „Som pri fontáne“.
      - Fontána stojí priamo pred divadlom, preto karta nemá adresu, mapy ani navigáciu.
@@ -300,21 +300,31 @@ Stav k 20. 11. 2026. Dokument opisuje, čo hra **robí dnes**. Návrh zmien je v
      - prijímaných je niekoľko slov podľa Miloša (iba v `acceptedAnswers`), iné slová nie,
      - úloha má `allowTypos`: odpustí diakritiku, veľké písmená aj drobné preklepy, rovnakým porovnaním ako otázka na miesto vo finále kapitoly I (`isAnswerAccepted`: od 5 znakov 1 preklep, od 10 znakov 2),
      - úlohy bez `allowTypos` (všetky ostatné) porovnávajú ako doteraz.
-  4. **História miesta:**
-     - obrázok fontány (`components/chapter-two/FountainArt.tsx`), stmavený, kým nie je mini hra,
-     - text a karta „Pribudlo do Inventára: Tieňová doska II“ (pole `itemNotices`, kresba z dát predmetu).
-  5. „Pokračovať“: dočasná karta „Ďalšia zastávka: Rybné námestie – pripravujeme“ a „Späť do menu“.
-- **Body:** úloha 100 bodov (po troch nápovedách 80), bez artefaktu.
-- **Tieňová doska II:**
-  - pribudne do Inventára pri vyriešení úlohy (udalosť `puzzleSolved`); v kroku 3b sa presunie na koniec mini hry,
-  - zástupná kresba `ShadowPlateArt` so siluetou fontány vo výreze (`cutout: "fountain"`) a vyrytou rybou na hornom okraji (`rimSymbol: "fish"`),
-  - ryba nie je v Zápisníku symbolov (rozhodnutie Miloša).
+  4. **Mini hra „Oživ fontánu“** (krok 3b, `components/minigames/FountainPipesGame.tsx`, herné jadro `engine/minigames/fountainPipes.ts`, spoločný rám `MiniGame`):
+     - mriežka 4 × 5: bazén pod mriežkou, výtok nad ňou, 7 rúr na otáčanie (ťuknutím o 90°), 3 prázdne polia a lišta s 5 dielcami (3 dobré, prasknutá a zaslepená),
+     - dielec sa položí ťuknutím na dielec v lište a potom na prázdne pole; dielec, ktorý tam ležal, sa vráti do lišty; položený dielec sa ťuknutím otáča,
+     - pokazený dielec sa nepoloží: „Táto rúra vodu neprevedie.“, zvuk a vibrácia,
+     - voda je vidieť v rúrach, kam už dotečie; keď dotečie k výtoku, rozleje sa po celej ceste (1,2 s), potom sa fontána rozsvieti (0,8 s), objavia sa prúdy vody a do bazéna padne minca (1 s). Pri vypnutých animáciách hneď konečný stav, prúdy stoja,
+     - text „Fontána ožila. Z fontány vypadla minca s vyrytou číslicou.“ a „Pokračovať“,
+     - klávesnica: šípky medzi poľami, Enter alebo medzerník otočí či položí dielec; popisy pre čítačku podľa polohy slovami (bez číslic) a s otvormi rúry,
+     - nápovedy zadarmo, tretia opíše cestu; „Preskočiť (−10 bodov)“ po troch nápovedách alebo po 2 minútach, číslicu hráč dostane aj tak; pre čítačku preskočenie bez pokuty,
+     - stav (otočenia, dielce, nápovedy) sa ukladá, F5 pokračuje.
+  5. **História miesta:**
+     - obrázok fontány rozsvietený a s prúdmi vody (História je až po mini hre),
+     - text a karty „Pribudlo do Inventára: Minca z fontány“ (bez číslice) a „Pribudlo do Inventára: Tieňová doska II“ (pole `itemNotices`).
+  6. „Pokračovať“: dočasná karta „Ďalšia zastávka: Rybné námestie – pripravujeme“ a „Späť do menu“.
+- **Body:** úloha 100 bodov (po troch nápovedách 80), bez artefaktu; preskočenie mini hry −10 bodov.
+- **Odmeny za mini hru** (nová udalosť `minigameDone`, aj pri preskočení; `completeSceneMiniGame` v `engine/minigames/stageLights.ts`):
+  - **Minca z fontány** s číslicou (`secretCode`, pole `codeItemId` mini hry): po vyriešení je číslica nájdená, po preskočení odhalená s pokutou (`skipCodeDigit`). Číslica je iba v Inventári v podrobnostiach mince („Vyrytá číslica“, iba v kapitole bez zámkov); Zápisník kódov kapitoly II príde vo finále,
+  - **Tieňová doska II** (presunutá z vyriešenia úlohy na koniec mini hry): zástupná kresba `ShadowPlateArt` so siluetou fontány vo výreze (`cutout: "fountain"`) a vyrytou rybou na hornom okraji (`rimSymbol: "fish"`); ryba nie je v Zápisníku symbolov (rozhodnutie Miloša).
 - **Obrázok fontány:**
   - `public/images/chapter-two/fontana-ganymed.webp` (z Gemini, licencia neoverená),
-  - stmavenie je tmavý obdĺžnik cez obrázok s priehľadnosťou 0,62 (nie filter, kvôli Safari na iPhone),
-  - po rozsvietení (krok 3b) zmizne za 0,8 s, pri vypnutých animáciách hneď.
+  - stmavenie je tmavý obdĺžnik cez obrázok s priehľadnosťou 0,62 (nie filter, kvôli Safari na iPhone); po rozsvietení zmizne za 0,8 s, pri vypnutých animáciách hneď,
+  - prúdy vody sú vektorové čiary cez obrázok (súradnice obrázka, nie vodiaca silueta z `docs/nahlady`).
+- **Zvuky:** `pipe-rotate`, `fountain-water-flow`, `fountain-coin-drop` sú iba pripravené miesta (`ready: false`), pri zlom dielci `minigame-wrong`.
 - **Staré uloženie:**
   - hráč, ktorý pred krokom 3a skončil na dočasnej karte po scéne 1, sa pri načítaní hry presunie na kartu miesta scény 2 (`migrateUpcomingSaveToNextScene` v `engine/gameEngine.ts`, volá ju `loadRepairedGameState`),
+  - hráč, ktorý v kroku 3a skončil na dočasnej karte po scéne 2, sa vráti na mini hru (doska II sa nezdvojí, minca pribudne),
   - body a symbol ostanú; pôvodné uloženie sa odloží ako pri prevode do finále.
 
 ### Testy

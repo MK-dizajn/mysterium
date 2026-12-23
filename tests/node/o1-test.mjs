@@ -36,13 +36,31 @@ const FINAL_HINT_RULES = {
     mg.rounds.every((r, i) => { const part = mg.hints[2].split(". ")[i]; return part.startsWith(r.substance + ":") && (part.match(/\d+/g) ?? []).map(Number).join() === r.solution.join(); }),
   // Tajný atrament (9. 12. 2026): tretia nápoveda ukáže, kde ťahať – ružica v pravej dolnej štvrtine a jej stred (bez číslice).
   secretInk: (mg) => /ružic/.test(mg.hints[2]) && /pravej dolnej štvrtin/.test(mg.hints[2]) && /stred/.test(mg.hints[2]) && !/\d/.test(mg.hints[2]),
+  // Oživ fontánu (23. 12. 2026, kapitola II): tretia nápoveda opíše cestu od bazéna po poliach
+  // (každé slovo smeru = jedno pole); cesta vedie iba po rúrach a prázdnych poliach, prejde všetky
+  // prázdne polia, skončí pri výtoku a nápoveda povie, koľko kolien a rovných rúr patrí do prázdnych polí.
+  fountainPipes: (mg) => {
+    const steps = { hore: [-1, 0], dole: [1, 0], doprava: [0, 1], "doľava": [0, -1] };
+    const moves = (mg.hints[2].split(".")[0].match(/hore|dole|doprava|doľava/g) ?? []).map((w) => steps[w]);
+    let r = mg.source.row, c = mg.source.col; const seen = [`${r}-${c}`];
+    for (const [dr, dc] of moves) { r += dr; c += dc; seen.push(`${r}-${c}`); }
+    const at = (k) => mg.pipes.some((p) => `${p.row}-${p.col}` === k) || mg.slots.some((p) => `${p.row}-${p.col}` === k);
+    const last = moves[moves.length - 1];
+    return moves.length > 0 && seen.every(at) && r === mg.outlet.row && c === mg.outlet.col && last?.[0] === -1 &&
+      mg.slots.every((p) => seen.includes(`${p.row}-${p.col}`)) && /kolen/.test(mg.hints[2]) && /rovn/.test(mg.hints[2]);
+  },
 };
 const miniGame = read("components/minigames/MiniGame.tsx");
 check("rámec mini hier: po 3 nápovedách vždy „Preskočiť (−10 bodov)“", /const canSkip = hintsRead >= 3/.test(miniGame) && miniGame.includes("Preskočiť (−${SKIP_PENALTY} bodov)"));
 for (const chapter of game.chapters) {
   const items = chapter.scenes.flatMap((s) => (s.events ?? []).flatMap((e) => e.actions)).filter((a) => a.type === "addInventoryItem" && a.item.secretCode).map((a) => a.item);
   for (const item of items) {
-    if (item.minigame) {
+    // Číslica za mini hru scény (kapitola II, minca z fontány): rovnaké pravidlo pre mini hru scény.
+    const sceneGame = chapter.scenes.find((s) => s.minigame?.codeItemId === item.id)?.minigame;
+    if (sceneGame) {
+      const rule = FINAL_HINT_RULES[sceneGame.spec.type];
+      check(`${chapter.id} / ${item.title}: mini hra scény „${sceneGame.spec.type}“ má 3 nápovedy, posledná prezradí riešenie, „Preskočiť“ dá číslicu`, sceneGame.spec.hints?.length === 3 && Boolean(rule) && rule(sceneGame.spec), rule ? "" : "neznámy typ – doplň pravidlo do strážneho testu");
+    } else if (item.minigame) {
       const rule = FINAL_HINT_RULES[item.minigame.type];
       check(`${chapter.id} / ${item.title}: mini hra „${item.minigame.type}“ má 3 nápovedy a posledná prezradí riešenie`, item.minigame.hints?.length === 3 && Boolean(rule) && rule(item.minigame), rule ? "" : "neznámy typ – doplň pravidlo do strážneho testu");
     } else {

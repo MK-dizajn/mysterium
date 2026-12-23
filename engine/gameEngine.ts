@@ -292,7 +292,8 @@ export function continueAfterHistory(
 /**
  * Uloženie na dočasnej karte „pripravujeme“ (kapitola bez finále), keď
  * medzitým pribudla ďalšia scéna: hráč pokračuje ďalšou scénou, inak by ju
- * preskočil (kapitola II, scéna 2, 23. 12. 2026). Inak sa nič nemení.
+ * preskočil (kapitola II, scéna 2, 23. 12. 2026). Ak scéna medzitým dostala
+ * mini hru, ktorú hráč ešte nehral, vráti sa na ňu (krok 3b). Inak sa nič nemení.
  */
 export function migrateUpcomingSaveToNextScene(
   gameState: GameState,
@@ -308,6 +309,12 @@ export function migrateUpcomingSaveToNextScene(
     !gameState.flags[getPuzzleSolvedFlagId(scene)]
   ) {
     return gameState;
+  }
+
+  // Scéna medzitým dostala mini hru (scéna 2 v kroku 3b): späť na mini hru,
+  // História miesta a ďalší postup až po nej.
+  if (scene.minigame && !gameState.flags[scene.minigame.doneFlagId]) {
+    return { ...gameState, screen: "history" };
   }
 
   if (isChapterFinished(chapter, getNextSceneIndex(chapter, gameState))) {

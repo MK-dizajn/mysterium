@@ -2,10 +2,11 @@
 
 Spoločný zoznam všetkých zvukov hry (kapitola I): kedy zaznejú a ako majú znieť, aby ich Miloš mohol pripraviť. Stav k 1. 12. 2026.
 
-**Hra má 26 zvukov.**
+**Hra má 29 zvukov.**
 - **23 je hotových** (19 ElevenLabs Sound Effects z 1. 12. 2026, `photo-piece-snap` a `weight-clink` dodané 8. 12. 2026, `candle-flame` a `paper-flip` z ElevenLabs Sound Effects dodané 9. 12. 2026). Zapnuté sú všetky okrem zvuku mesta (vypnutý rozhodnutím Miloša, 7. 12. 2026).
 - `button-click` je voliteľný a nezapojený (v kapitole I jediný bez súboru).
 - Kapitola II (22. 12. 2026): `stage-zone-lit` a `stage-all-lit` sú iba pripravené miesta v mini hre „Svetlá na javisku“, súbory ešte nie sú.
+- Kapitola II (23. 12. 2026): `pipe-rotate`, `fountain-water-flow` a `fountain-coin-drop` sú iba pripravené miesta v mini hre „Oživ fontánu“, súbory ešte nie sú.
 - Kým súbor chýba alebo je prázdny, zvuk sa nespúšťa a nič sa nesťahuje (tiché miesto, `ready: false`).
 
 ## Spoločné pravidlá
@@ -66,6 +67,14 @@ Stĺpec „Dĺžka“ je cieľová dĺžka zo zadania; pri hotových zvukoch je 
 | `stage-zone-lit.mp3` | štítok je na správnom pásme a pásmo priečelia sa rozsvieti (ťuknutím aj potiahnutím); pri zlom pásme znie `minigame-wrong` | tiché zapnutie divadelného reflektora: krátke cvaknutie a jemné zabzučanie | 0,3–0,6 s | 0,5 | chýba | pripravené miesto (`ready: false`), zapojené v kóde |
 | `stage-all-lit.mp3` | rozsvieti sa posledné pásmo, svieti celé priečelie | krátky teplý akord alebo zvonivý tón, ako keď sa rozsvieti javisko | 1,0–1,5 s | 0,6 | chýba | pripravené miesto (`ready: false`), zapojené v kóde |
 
+## Kapitola II: Oživ fontánu (scéna 2)
+
+| Súbor | Kedy zaznie | Ako má znieť | Dĺžka | Hlasitosť | Stav súboru | Zapojenie |
+|---|---|---|---|---|---|---|
+| `pipe-rotate.mp3` | hráč otočí rúru alebo položí dielec z lišty do prázdneho poľa; pri pokazenom dielci znie `minigame-wrong` | krátke kovové cvaknutie, ako keď sa pootočí mosadzná rúra | 0,2–0,4 s | 0,4 | chýba | pripravené miesto (`ready: false`), zapojené v kóde |
+| `fountain-water-flow.mp3` | voda dotečie až k výtoku a rozleje sa po rúrach | šumenie vody v rúrach, ktoré prejde do žblnkotu fontány | 1,0–1,5 s | 0,5 | chýba | pripravené miesto (`ready: false`), zapojené v kóde |
+| `fountain-coin-drop.mp3` | minca dopadne do bazéna (po rozsvietení fontány) | cinknutie mince o kameň a tiché žbľnknutie do vody | 0,5–0,8 s | 0,6 | chýba | pripravené miesto (`ready: false`), zapojené v kóde |
+
 ## Finále: truhlica (3D aj 2D)
 
 Časy sú v sekundách od ťuknutia (otvorenie zámku trvá 1,1 s, otvorenie truhlice 4,5 s).
@@ -105,7 +114,7 @@ Stĺpec „Dĺžka“ je cieľová dĺžka zo zadania; pri hotových zvukoch je 
   - `paper-flip`: 7 567 B, mono, 44,1 kHz, 128 kb/s, dĺžka 0,39 s (hlasitosť 0,4),
   - tajný atrament scény 5: `paper-flip` pri obrátení mapy, `candle-flame` počas ťahania sviečky, `minigame-correct-step` pri objavení čiary a vzoru, na konci `digit-reveal`. `compartment-open` tu neznie (mapa nemá veko).
 - **Chýba iba** `button-click` (voliteľný, nezapojený). Všetky ostatné zvuky kapitoly I sú hotové.
-- **Kapitola II:** chýbajú `stage-zone-lit` a `stage-all-lit` (pripravené miesta, 22. 12. 2026).
+- **Kapitola II:** chýbajú `stage-zone-lit` a `stage-all-lit` (pripravené miesta, 22. 12. 2026) a `pipe-rotate`, `fountain-water-flow`, `fountain-coin-drop` (pripravené miesta, 23. 12. 2026).
 - **Na posúdenie na mobile:** niektoré dodané zvuky sú dlhšie alebo kratšie, než predpokladalo zadanie. Ak sa niektorý počúva dobre, netreba nič meniť:
   - dlhšie: `dial-click` a `chest-dial-click` (pri rýchlom otáčaní nasledujúce cvaknutie preruší predchádzajúce, nehrajú cez seba), `tile-slide`, `minigame-correct-step`, `chest-key-insert`, `chest-key-turn`,
   - kratšie: `puzzle-success`, `minigame-wrong`, `chest-lock-open`,

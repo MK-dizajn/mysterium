@@ -1,4 +1,6 @@
-import type { GameState, MiniGameSavedState, Scene, StageLightsZone } from "../../types/game";
+import type { GameState, MiniGameSavedState, Quest, Scene, StageLightsZone } from "../../types/game";
+import { markCodeDigitFound, skipCodeDigit } from "../codeNotebook";
+import { runSceneEvents } from "../events";
 
 /**
  * Svetlá na javisku (kapitola II, scéna 1): pásma priečelia zhora nadol.
@@ -68,20 +70,43 @@ export function isSceneMiniGameDone(gameState: GameState, scene: Scene) {
 }
 
 /**
- * Mini hra scény skončila: vyriešená, alebo preskočená. Body nemení (odpoveď
- * hráč už pozná, preto je preskočenie bez pokuty); uloží iba príznak.
+ * Mini hra scény skončila: vyriešená, alebo preskočená. Uloží príznak a spustí
+ * udalosti `minigameDone` (predmety za hru). Hra bez číslice (`codeItemId`)
+ * body nemení. S číslicou: po vyriešení je číslica nájdená; po preskočení sa
+ * odhalí a strhne sa pokuta (nie pri `freeSkip` a pri preskočení pre čítačku).
+ * Opakované volanie nič nezdvojí.
  */
-export function completeSceneMiniGame(gameState: GameState, scene: Scene): GameState {
+export function completeSceneMiniGame(
+  gameState: GameState,
+  scene: Scene,
+  result: { skipped: boolean; free?: boolean } = { skipped: false },
+  questDefinitions: Quest[] = []
+): GameState {
   const minigame = scene.minigame;
 
   if (!minigame || gameState.flags[minigame.doneFlagId]) {
     return gameState;
   }
 
-  return {
-    ...gameState,
-    flags: { ...gameState.flags, [minigame.doneFlagId]: true },
-  };
+  const doneState = runSceneEvents(
+    {
+      ...gameState,
+      flags: { ...gameState.flags, [minigame.doneFlagId]: true },
+    },
+    scene,
+    "minigameDone",
+    questDefinitions
+  );
+
+  if (!minigame.codeItemId) {
+    return doneState;
+  }
+
+  return result.skipped
+    ? skipCodeDigit(doneState, minigame.codeItemId, {
+        free: Boolean(result.free || minigame.spec.freeSkip),
+      })
+    : markCodeDigitFound(doneState, minigame.codeItemId);
 }
 
 /** Uložený stav mini hry scény. */

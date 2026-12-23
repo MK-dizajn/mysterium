@@ -25,6 +25,12 @@ export const anyLockCodeRegex = () =>
 /** Kapitola II: prijímané odpovede úlohy scény (podľa id scény). */
 export const chapterTwoAnswers = (sceneId) => fixtures.chapterTwo?.answers?.[sceneId] ?? [];
 
+/** Kapitola II: číslica predmetu podľa id (z dát hry). */
+export const chapterTwoItemDigit = (itemId) => fixtures.chapterTwo?.itemDigits?.[itemId];
+
+/** Kapitola II: riešenie mriežky s rúrami (uložený stav) podľa id mini hry. */
+export const pipesSolution = (minigameId) => fixtures.chapterTwo?.pipesSolutions?.[minigameId] ?? null;
+
 /** Prvá prijímaná odpoveď úlohy scény (podľa id scény). */
 export const answerOf = (sceneId, index = 0) => fixtures.answers[sceneId][index];
 

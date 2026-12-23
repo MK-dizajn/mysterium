@@ -8012,3 +8012,39 @@ Odpoveď úlohy dodal Miloš počas kódovania. Prvé dve správy obsahovali iba
 - Celú sériu som nespúšťal.
 
 **Server:** dočasný server zastavený, server pre mobil beží ďalej.
+
+## 23. 12. 2026 – Krok 3b: mini hra „Oživ fontánu“, rozsvietenie fontány, prúdy vody a minca
+
+**Zadanie (Miloš):** krok 3b podľa schváleného návrhu a dohodnutých textov. Číslicu mince Miloš dodal počas kódovania; je iba v dátach hry (nie v dokumentoch, denníku ani testoch).
+
+**Čo som urobil:**
+- **Mini hra** (`components/minigames/FountainPipesGame.tsx`, herné jadro `engine/minigames/fountainPipes.ts`):
+  - mriežka 4 × 5, bazén dole, výtok hore, 7 rúr na otáčanie, 3 prázdne polia, lišta s 5 dielcami (3 dobré, prasknutá a zaslepená),
+  - ťuknutie otočí rúru; dielec sa kladie ťuknutím na dielec a potom na prázdne pole (starý sa vráti do lišty); pokazený dielec sa nepoloží („Táto rúra vodu neprevedie.“),
+  - voda je vidieť v rúrach, kam dotečie; po dotečení k výtoku sa rozleje po ceste (1,2 s), fontána sa rozsvieti, objavia sa prúdy vody a padne minca; pri vypnutých animáciách hneď konečný stav,
+  - klávesnica (šípky, Enter, medzerník) a popisy pre čítačku slovami podľa polohy,
+  - texty podľa Miloša (úvod, text po vyriešení); nápovedy 1 a 2 podľa návrhu, tretia opíše cestu (vlastný text, pozri zhrnutie),
+  - „Preskočiť (−10 bodov)“ s pokutou, číslicu hráč dostane aj tak; pre čítačku bez pokuty.
+- **Spoločný rám** `MiniGame.tsx`: nová hra a po vyriešení iba „Pokračovať“ (ako pri Svetlách na javisku). Preto som spustil aj testy mini hier kapitoly I.
+- **Herné jadro (mení body a ukladanie):**
+  - nová udalosť `minigameDone`: minca a Tieňová doska II pribudnú až na konci mini hry (aj pri preskočení),
+  - `completeSceneMiniGame` dostane výsledok hry: vyriešenie = číslica nájdená, preskočenie = číslica odhalená a −10 bodov (pre čítačku bez pokuty); scéna 1 sa správa ako doteraz,
+  - staré uloženie z kroku 3a na dočasnej karte po scéne 2 sa vráti na mini hru (doska sa nezdvojí).
+- **Fontána** (`FountainArt.tsx`): v Histórii rozsvietená s prúdmi vody (vektorové čiary cez obrázok s modrým lemom), v mini hre aj s padajúcou mincou. Na obrázku nie je číslica.
+- **Inventár:** číslica mince je iba v podrobnostiach mince („Vyrytá číslica“), iba v kapitole bez zámkov. V Histórii sú karty „Pribudlo do Inventára: Minca z fontány“ a „… Tieňová doska II“.
+- **Zvuky:** `pipe-rotate`, `fountain-water-flow`, `fountain-coin-drop` iba ako pripravené miesta (`ready: false`), hra má 29 zvukov.
+- **Dokumenty:** `MECHANIKY-SUPIS`, `ZOZNAM-ZVUKOV`, `KONTROLA-PRED-VYDANIM`.
+
+**Chyby počas kroku:**
+- Prúdy vody boli na prvej snímke takmer neviditeľné (tenké a svetlé na svetlom kameni). Zhrubnuté a s modrým lemom.
+- Test v prehliadači nenašiel nové testovacie údaje (riešenie mriežky, číslica z dát): pracovný priečinok testov treba po zmene `gen-fixtures.mjs` obnoviť cez `tests\tools\prepare.ps1`. Obnovený.
+- Strážny test O1 (hráč sa nikdy nezasekne) nepoznal číslicu za mini hru scény; doplnené pravidlo, ktoré prejde cestu z 3. nápovedy po mriežke. Prvá verzia pravidla mala chybu v teste (vynechala posledný krok cesty), opravené.
+- Test `kap2s1` čítal presný riadok zo spoločného rámu; upravený na nový zápis.
+
+**Testy:**
+- typecheck OK, lint zmenených súborov OK.
+- **Node: 50 z 50 OK.** `kap2s2` rozšírený (mini hra, riešiteľnosť mriežky, pokazené dielce, uložený stav, odmeny, pokuta, staré uloženie, žiadne číslice v textoch hry, mince a kariet); `o1`, `o14` (29 zvukov), `kap2s1` upravené.
+- **Prehliadač** (port 3100): `kap2s2` v oboch režimoch OK (mini hra vrátane klávesnice, F5, riešenia, rozliatia vody, rozsvietenia, prúdov a mince; História; Inventár s číslicou iba pri minci; preskočenie s pokutou na 320 px). `kap2s1`, `kap2`, S1 OK. Mini hry kapitoly I (spoločný rám): N1, O15, O16, O18, O20, O19 OK (jeden režim).
+- Celú sériu som nespúšťal. **Krok mení herné jadro, body a ukladanie, preto je celá séria potrebná** – podľa dohody na konci kapitoly II (spustí Miloš).
+
+**Server:** dočasný server zastavený, server pre mobil beží ďalej.

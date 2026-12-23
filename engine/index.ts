@@ -18,3 +18,4 @@ export * from "./minigames/cryptex";
 export * from "./minigames/scales";
 export * from "./minigames/secretInk";
 export * from "./minigames/stageLights";
+export * from "./minigames/fountainPipes";

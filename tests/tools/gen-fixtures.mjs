@@ -24,6 +24,54 @@ const lockCodes = Object.fromEntries(
   ])
 );
 
+/** Riešenie mriežky s rúrami (uložený stav values), hľadané od bazéna po výtok. */
+async function solvePipes(spec) {
+  const E = await import("./engine/index.ts");
+  const solve = (values, row, col, entry, depth) => {
+    if (depth > spec.rows * spec.cols) return null;
+    const cell = E.getFountainCell(spec, values, row, col);
+    const tries = [];
+    if (cell.type === "pipe") for (let r = 0; r < 4; r++) { const v = [...values]; v[cell.pipeIndex] = r; tries.push(v); }
+    if (cell.type === "slot") {
+      for (const t of E.getTrayPieces(spec, values).filter((i) => E.isGoodPipePiece(spec.tray[i]))) {
+        let v = E.placeFountainPiece(spec, values, t, cell.slotIndex);
+        for (let r = 0; r < 4; r++) { tries.push(v); v = E.rotateFountainSlot(spec, v, cell.slotIndex); }
+      }
+    }
+    for (const v of tries) {
+      const c = E.getFountainCell(spec, v, row, col);
+      const open = E.getPipeOpenings(c.kind, c.rotation);
+      if (!open.includes(entry)) continue;
+      const exit = open.find((x) => x !== entry);
+      if (row === spec.outlet.row && col === spec.outlet.col && exit === 0) return v;
+      const [dr, dc] = [[-1, 0], [0, 1], [1, 0], [0, -1]][exit];
+      const nr = row + dr, nc = col + dc;
+      if (nr < 0 || nr >= spec.rows || nc < 0 || nc >= spec.cols) continue;
+      const done = solve(v, nr, nc, (exit + 2) % 4, depth + 1);
+      if (done) return done;
+    }
+    return null;
+  };
+  const values = solve(E.createFountainPipesState(spec), spec.source.row, spec.source.col, 2, 0);
+  if (!values) return null;
+  // Pre prehliadač po poliach: „riadok-stĺpec“, otočenie a pri prázdnom poli dielec z lišty.
+  return {
+    pipes: spec.pipes.map((pipe, index) => ({ cell: `${pipe.row}-${pipe.col}`, rotation: values[index] })),
+    slots: spec.slots.map((slot, index) => ({
+      cell: `${slot.row}-${slot.col}`,
+      tray: E.getSlotPiece(spec, values, index),
+      rotation: values[spec.pipes.length + spec.slots.length + index],
+    })),
+  };
+}
+
+const pipesSolutions = {};
+for (const scene of game.chapters[1]?.scenes ?? []) {
+  if (scene.minigame?.spec.type === "fountainPipes") {
+    pipesSolutions[scene.minigame.id] = await solvePipes(scene.minigame.spec);
+  }
+}
+
 const answers = Object.fromEntries(
   chapter.scenes.map((scene) => [scene.id, scene.puzzle.acceptedAnswers ?? []])
 );
@@ -49,6 +97,16 @@ writeFileSync(
     chapterTwo: {
       answers: Object.fromEntries((game.chapters[1]?.scenes ?? []).map((scene) => [scene.id, scene.puzzle.acceptedAnswers ?? []])),
       hints: Object.fromEntries((game.chapters[1]?.scenes ?? []).map((scene) => [scene.id, scene.puzzle.hints ?? []])),
+      // číslice predmetov kapitoly II (od kroku 3b: minca z fontány), podľa id predmetu
+      itemDigits: Object.fromEntries(
+        (game.chapters[1]?.scenes ?? [])
+          .flatMap((scene) => (scene.events ?? []).flatMap((event) => event.actions ?? []))
+          .map((action) => action.item)
+          .filter((item) => item?.secretCode)
+          .map((item) => [item.id, item.secretCode])
+      ),
+      // riešenia mriežky s rúrami (Oživ fontánu) podľa id mini hry, nájdené herným jadrom
+      pipesSolutions,
     },
   })
 );

@@ -317,6 +317,19 @@ export function InventoryScreen({
                         {item.description}
                       </p>
 
+                      {/* Kapitola bez zámkov (kapitola II): číslica je iba tu, pri predmete. */}
+                      {codeNotebook.length === 0 && !slot && isDigitFound && (
+                        <p
+                          data-item-digit={item.id}
+                          className="flex items-center gap-3 rounded-2xl border border-amber-300/30 bg-amber-400/10 px-4 py-3 text-sm font-bold text-amber-100"
+                        >
+                          Vyrytá číslica:
+                          <span className="font-serif text-3xl leading-none text-amber-200">
+                            {digit}
+                          </span>
+                        </p>
+                      )}
+
                       {clue && (
                         <p className="border-l-2 border-amber-300/50 pl-4 text-sm leading-normal text-amber-100">
                           <span className="font-bold">

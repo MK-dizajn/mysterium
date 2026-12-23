@@ -14,8 +14,9 @@ type SceneMiniGameScreenProps = {
 
 /**
  * Mini hra scény (kapitola II) po vyriešení úlohy, pred Históriou miesta. Spoločný
- * rám MiniGame bez číslice: nápovedy v hre zadarmo, „Preskočiť“ bez pokuty, pre
- * čítačku aj hneď; stav sa ukladá (F5 pokračuje).
+ * rám MiniGame bez tajnej schránky: nápovedy v hre zadarmo, „Preskočiť“ podľa
+ * dát (scéna 1 bez pokuty, scéna 2 s pokutou, lebo dáva mincu s číslicou), pre
+ * čítačku bez pokuty aj hneď; stav sa ukladá (F5 pokračuje).
  */
 export function SceneMiniGameScreen({
   minigame,

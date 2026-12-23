@@ -10,17 +10,21 @@ import {
   createSecretInkState,
   createSlidingPuzzleState,
   createStageLightsState,
+  createFountainPipesState,
   isValidCryptexState,
   isValidScalesState,
   isValidSecretInkState,
   isValidSlidingState,
   isValidStageLightsState,
   isStageLightsSolved,
+  isValidFountainPipesState,
+  isFountainPipesSolved,
 } from "../../engine";
 import { soundManager } from "../../lib/soundManager";
 import { ActionButton } from "../ui/ActionButton";
 import { CryptexGame } from "./CryptexGame";
 import { DateDialsGame } from "./DateDialsGame";
+import { FountainPipesGame } from "./FountainPipesGame";
 import { ScalesGame } from "./ScalesGame";
 import { SecretInkGame } from "./SecretInkGame";
 import { SlidingPuzzleGame } from "./SlidingPuzzleGame";
@@ -69,6 +73,11 @@ function getInitialValues(spec: MiniGameSpec, saved?: number[]) {
   if (spec.type === "stageLights") {
     // Poškodený uložený stav: všetky pásma tmavé.
     return isValidStageLightsState(saved) ? saved : createStageLightsState();
+  }
+
+  if (spec.type === "fountainPipes") {
+    // Poškodený uložený stav: rúry v začiatočnom otočení, prázdne polia prázdne.
+    return isValidFountainPipesState(saved, spec) ? saved : createFountainPipesState(spec);
   }
 
   return saved ?? createDateDialsState(spec);
@@ -156,8 +165,11 @@ export function MiniGame({
   }
 
   const canSkip = hintsRead >= 3 || isSkipTimeUp;
-  // Svetlá na javisku: všetko svieti, ostáva iba „Pokračovať“ (bez nápovedy a preskočenia).
-  const isBoardDone = spec.type === "stageLights" && isStageLightsSolved(values);
+  // Svetlá na javisku (všetko svieti) a Oživ fontánu (voda dotiekla): ostáva iba
+  // „Pokračovať“ (bez nápovedy a preskočenia).
+  const isBoardDone =
+    (spec.type === "stageLights" && isStageLightsSolved(values)) ||
+    (spec.type === "fountainPipes" && isFountainPipesSolved(spec, values));
 
   return (
     <div data-minigame className="w-full" onPointerDown={registerActivity} onKeyDown={registerActivity}>
@@ -230,6 +242,18 @@ export function MiniGame({
 
       {phase === "play" && spec.type === "stageLights" && (
         <StageLightsGame
+          spec={spec}
+          values={values}
+          onChange={(next) => {
+            setValues(next);
+            save({ values: next });
+          }}
+          onSolved={() => finish({ skipped: false })}
+        />
+      )}
+
+      {phase === "play" && spec.type === "fountainPipes" && (
+        <FountainPipesGame
           spec={spec}
           values={values}
           onChange={(next) => {

@@ -22,6 +22,10 @@ export type SoundId =
   // Svetlá na javisku (kapitola II, scéna 1): pásmo sa rozsvieti, celé priečelie.
   | "stage-zone-lit"
   | "stage-all-lit"
+  // Oživ fontánu (kapitola II, scéna 2): otočenie rúry, voda tečie, minca padne.
+  | "pipe-rotate"
+  | "fountain-water-flow"
+  | "fountain-coin-drop"
   // Zámky truhlice (úprava 4, krok T2).
   | "chest-dial-click"
   | "chest-lock-open"
@@ -94,6 +98,10 @@ const sounds: Record<SoundId, SoundConfig> = {
   // Kapitola II, scéna 1 (22. 12. 2026): iba pripravené miesta, súbory ešte nie sú.
   "stage-zone-lit": { src: "/sounds/stage-zone-lit.mp3", volume: 0.5, ready: false },
   "stage-all-lit": { src: "/sounds/stage-all-lit.mp3", volume: 0.6, ready: false },
+  // Kapitola II, scéna 2 (23. 12. 2026): iba pripravené miesta, súbory ešte nie sú.
+  "pipe-rotate": { src: "/sounds/pipe-rotate.mp3", volume: 0.4, ready: false },
+  "fountain-water-flow": { src: "/sounds/fountain-water-flow.mp3", volume: 0.5, ready: false },
+  "fountain-coin-drop": { src: "/sounds/fountain-coin-drop.mp3", volume: 0.6, ready: false },
   // Truhlica vo finále (3D aj 2D).
   "chest-dial-click": { src: "/sounds/chest-dial-click.mp3", volume: 0.4 },
   "chest-lock-open": { src: "/sounds/chest-lock-open.mp3", volume: 0.7 },
