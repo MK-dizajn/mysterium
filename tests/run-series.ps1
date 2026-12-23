@@ -3,7 +3,7 @@
 # Pouzitie: & tests\run-series.ps1 [-Tests @("o20","o20:reduced")] [-Prefix st]
 param(
   [string]$Prefix = "st",
-  [string[]]$Tests = @("b3b", "b4b", "b4c1", "b4c2", "b4c3", "b4c3:reduced", "c1", "d2", "d3a", "d4", "d5", "c6", "g1", "g1:reduced", "e5", "e5:reduced", "f3", "f3:reduced", "h2", "h2:reduced", "h3", "h3:reduced", "i1", "i1:reduced", "k2", "k2:reduced", "k3", "k3:reduced", "l1", "l1:reduced", "n1", "n1:reduced", "o1", "o1:reduced", "o3", "o3:reduced", "o4", "o4:reduced", "o5", "o5:reduced", "o6", "o6:reduced", "o7", "o7:reduced", "o9", "o9:reduced", "o12", "o12:reduced", "o13", "o13:reduced", "o14", "o14:reduced", "o15", "o15:reduced", "o16", "o16:reduced", "o18", "o18:reduced", "o19", "o19:reduced", "o20", "o20:reduced", "s1", "s1:reduced", "kap2", "kap2:reduced", "kap2s1", "kap2s1:reduced")
+  [string[]]$Tests = @("b3b", "b4b", "b4c1", "b4c2", "b4c3", "b4c3:reduced", "c1", "d2", "d3a", "d4", "d5", "c6", "g1", "g1:reduced", "e5", "e5:reduced", "f3", "f3:reduced", "h2", "h2:reduced", "h3", "h3:reduced", "i1", "i1:reduced", "k2", "k2:reduced", "k3", "k3:reduced", "l1", "l1:reduced", "n1", "n1:reduced", "o1", "o1:reduced", "o3", "o3:reduced", "o4", "o4:reduced", "o5", "o5:reduced", "o6", "o6:reduced", "o7", "o7:reduced", "o9", "o9:reduced", "o12", "o12:reduced", "o13", "o13:reduced", "o14", "o14:reduced", "o15", "o15:reduced", "o16", "o16:reduced", "o18", "o18:reduced", "o19", "o19:reduced", "o20", "o20:reduced", "s1", "s1:reduced", "kap2", "kap2:reduced", "kap2s1", "kap2s1:reduced", "kap2s2", "kap2s2:reduced")
 )
 $T = $PSScriptRoot
 $proj = Split-Path $T -Parent

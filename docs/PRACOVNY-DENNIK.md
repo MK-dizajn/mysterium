@@ -7943,3 +7943,41 @@ Odpoveď úlohy dodal Miloš počas kódovania. Prvé dve správy obsahovali iba
 - Aktuálnu celú sériu spustí Miloš dnes večer cez noc.
 
 **Zmeny:** `docs/PRAVIDLA-TESTOVANIA.md` (kedy je potrebná celá séria, pravidlo pre novú scénu, počítadlo zrušené). Kód sa nemenil, testy som preto nespúšťal.
+
+## 23. 12. 2026 – Krok 3a: kapitola II, scéna 2 „Ganymedova fontána“ (bez mini hry)
+
+**Zadanie:** Miloš schválil návrh scény 2, postup v dvoch krokoch (3a scéna, 3b mini hra „Oživ fontánu“ a minca). Texty mini hry, mince a dosky II schválil; ryba je iba na doske, nie v Zápisníku symbolov; číslica bude iba pri minci v Inventári, Zápisník kódov kapitoly II pribudne pri finále. Odpoveď úlohy poslal pri kódovaní (zapísaná iba v dátach).
+
+**Zmeny:**
+- **Dáta** (`data/chapter-two.ts`): scéna 2 – karta miesta, pátračova poznámka, úloha a nápovedy, História miesta, Tieňová doska II a dočasná karta „Ďalšia zastávka: Rybné námestie – pripravujeme“ (predtým po scéne 1 „Ganymedova fontána – pripravujeme“).
+- **Karta miesta bez máp** (`components/screens/SceneArrivalScreen.tsx`, pole `arrival`): „Ďalšie miesto“, „Ganymedova fontána“, veta, kde fontána stojí, a „Som pri fontáne“. Ukáže sa pred pátračovou poznámkou, po ťuknutí príznak `kap2_fontana_prichod` (F5).
+- **Preklepy v odpovedi:**
+  - Zistenie: v kapitole I odpúšťa drobné preklepy iba otázka na miesto vo finále, úlohy v scénach nie.
+  - Preto nové nepovinné pole úlohy `allowTypos` (`PuzzleScreen` vtedy použije rovnaké porovnanie ako finále), zapnuté iba pri scéne 2. Ostatné úlohy porovnávajú ako doteraz.
+- **História miesta:**
+  - obrázok fontány (`components/chapter-two/FountainArt.tsx`), stmavený tmavým obdĺžnikom s priehľadnosťou 0,62 (nie filter, kvôli Safari na iPhone), rozsvieti ho až mini hra v kroku 3b,
+  - karta „Pribudlo do Inventára: Tieňová doska II“ (pole `itemNotices`).
+- **Tieňová doska II:** pribudne pri vyriešení úlohy (v kroku 3b sa presunie na koniec mini hry). `ShadowPlateArt` má nové voľby `cutout: "fountain"` (zástupná silueta fontány vo výreze) a `rimSymbol: "fish"` (vyrytá ryba na hornom okraji). Doska I sa nezmenila.
+- **Obrázok:** `public/images/chapter-two/fontana-ganymed.webp` (1000 × 1251 px, 151 kB) z `docs/nahlady/fontana-ganymed-ilustracia.jpeg` (súbor má príponu `.jpeg`). Zapísaný v `MEDIA-LICENCIE` a `KONTROLA` ako neoverený (Gemini).
+- **Staré uloženie:** hráč, ktorý pred týmto krokom skončil na dočasnej karte po scéne 1, sa pri načítaní hry presunie na kartu miesta scény 2 (`migrateUpcomingSaveToNextScene` v `engine/gameEngine.ts`, volá ju `loadRepairedGameState`). Body a symbol ostanú.
+- **Oprava testu O10:** včerajšia zmena pravidiel testovania rozbila test O10 (kontroluje text pravidiel); vtedy som Node testy nespustil, lebo sa kód nemenil. Test som upravil podľa nových pravidiel.
+- **Dokumenty:** `MECHANIKY-SUPIS` (scéna 2), `MEDIA-LICENCIE`, `KONTROLA-PRED-VYDANIM` (licencia obrázka; hlas, video a zástupná kresba dosky II).
+- `data/chapter-one/` sa nemenil, `MiniGame.tsx` sa nemenil.
+
+**Testy:**
+- typecheck OK, lint zmenených súborov OK.
+- **Node: 50 z 50 OK.** Nový test `kap2s2`:
+  - schválené texty, karta miesta bez máp,
+  - odpoveď z dát (s diakritikou aj bez, veľké písmená, drobné preklepy; iné slová nie),
+  - odpoveď nie je pred vyriešením v textoch, kresbách ani názvoch súborov,
+  - body (100, po troch nápovedách 80), doska II raz, ryba nie v Zápisníku symbolov,
+  - presun starého uloženia z dočasnej karty po scéne 1 na scénu 2,
+  - obrázok WebP 1000 px.
+  - Upravené: `kap2s1` (po scéne 1 nasleduje scéna 2), `o10` (nové pravidlá testovania).
+- **Prehliadač** (hotová verzia na dočasnom porte 3100):
+  - `kap2s2` v oboch režimoch OK: karta miesta, presun starého uloženia, poznámka, úloha (zlá odpoveď, tri nápovedy, odpoveď s preklepom a bez diakritiky), História so skutočnou priehľadnosťou stmavenia, doska II v Inventári, dočasná karta, menu „Rozohraná“, 320 px.
+  - Prvý beh mal 1 chybu v teste: text karty dosky zahŕňal aj rímske „II“ z kresby. Opravené.
+  - `kap2s1`, `kap2` a S1 (uloženie) OK, jeden režim.
+- Celú sériu som nespúšťal (spustí sa na konci kapitoly II).
+
+**Server:** dočasný server zastavený.

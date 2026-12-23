@@ -290,6 +290,34 @@ export function continueAfterHistory(
 }
 
 /**
+ * Uloženie na dočasnej karte „pripravujeme“ (kapitola bez finále), keď
+ * medzitým pribudla ďalšia scéna: hráč pokračuje ďalšou scénou, inak by ju
+ * preskočil (kapitola II, scéna 2, 23. 12. 2026). Inak sa nič nemení.
+ */
+export function migrateUpcomingSaveToNextScene(
+  gameState: GameState,
+  chapter: Chapter
+): GameState {
+  const scene = chapter.scenes[gameState.currentSceneIndex];
+
+  if (
+    gameState.screen !== "finish" ||
+    chapter.finale ||
+    !chapter.upcoming ||
+    !scene ||
+    !gameState.flags[getPuzzleSolvedFlagId(scene)]
+  ) {
+    return gameState;
+  }
+
+  if (isChapterFinished(chapter, getNextSceneIndex(chapter, gameState))) {
+    return gameState;
+  }
+
+  return continueAfterHistory(gameState, chapter);
+}
+
+/**
  * Ukončí koniec aktu: udelí odmenu z dát (iba raz), prepne na ďalší akt
  * a pokračuje ďalšou scénou; po poslednom akte ide do finále (Strážca).
  * Mimo obrazovky konca aktu nerobí nič, takže opakované kliknutie

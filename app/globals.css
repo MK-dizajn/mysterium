@@ -2290,3 +2290,24 @@ body {
   }
 }
 
+/*
+ * Kapitola II, scéna 2 – Ganymedova fontána (components/chapter-two/FountainArt.tsx).
+ * Stmavenie je obdĺžnik cez obrázok (funguje aj v Safari na iPhone); po mini hre
+ * zmizne za 0,8 s, pri vypnutých animáciách hneď.
+ */
+.fountain-art .fountain-shade {
+  fill: #04060b;
+  opacity: 0.62;
+  transition: opacity 0.8s ease;
+}
+
+.fountain-art.is-lit .fountain-shade {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fountain-art .fountain-shade {
+    transition: none;
+  }
+}
+

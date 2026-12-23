@@ -288,6 +288,10 @@ export type ItemView = {
   art: "shadowPlate";
   /** Rímske číslo na doske (I až V). */
   numeral: string;
+  /** Silueta vo výreze (zástupná kresba); bez nej je výrez tmavý. */
+  cutout?: "fountain";
+  /** Symbol vyrytý na okraji dosky. */
+  rimSymbol?: "fish";
   /** Popis obrázka pre čítačku obrazovky. */
   alt: string;
 };
@@ -331,6 +335,11 @@ export type Puzzle = {
   answerLabel?: string;
 
   acceptedAnswers: string[];
+  /**
+   * Odpustiť aj drobné preklepy (ako otázka na miesto vo finále kapitoly I:
+   * od 5 znakov 1, od 10 znakov 2). Bez neho iba presná zhoda.
+   */
+  allowTypos?: boolean;
   hints: string[];
   /** Vlastný text pri zlej odpovedi (inak všeobecný). */
   wrongText?: string;
@@ -554,7 +563,11 @@ export type Scene = {
    * Úvodná obrazovka scény (názov a cinematicText, tlačidlo). Kým ju hráč
    * nepotvrdí, úloha sa neukáže; nad úlohou sa text potom už neopakuje.
    */
+  /** Karta miesta pred pátračovou poznámkou (bez máp, kapitola II). */
+  arrival?: SceneArrival;
   opening?: SceneOpening;
+  /** Karty predmetov získaných za scénu v Histórii miesta (kapitola II). */
+  itemNotices?: SceneItemNotice[];
   /** Mini hra po vyriešení úlohy, pred Históriou miesta (bez číslice). */
   minigame?: SceneMiniGame;
 
@@ -585,6 +598,29 @@ export type Scene = {
   npcs?: Npc[];
 };
 
+/**
+ * Karta miesta pred scénou (kapitola II, scéna 2): miesto je hneď vedľa,
+ * preto bez adresy, máp a navigácie; „Som pri …“ zapíše príznak (F5).
+ */
+export type SceneArrival = {
+  /** Malý nadpis karty („Ďalšie miesto“). */
+  cardTitle: string;
+  /** Názov miesta. */
+  name: string;
+  /** Krátka veta, kde miesto je. */
+  note: string;
+  /** Tlačidlo príchodu („Som pri fontáne“). */
+  arriveLabel: string;
+  /** Príznak v uložení: hráč je na mieste. */
+  seenFlagId: string;
+};
+
+/** Hláška o predmete, ktorý hráč dostal za scénu (karta v Histórii miesta). */
+export type SceneItemNotice = {
+  itemId: string;
+  text: string;
+};
+
 /** Úvodná obrazovka scény (napríklad pátračova poznámka pred úlohou). */
 export type SceneOpening = {
   /** Malý nadpis nad názvom scény („Pátračova poznámka“). */
@@ -606,9 +642,9 @@ export type CodeSymbol = {
   notice: string;
 };
 
-/** Kreslený obrázok scény (v kóde, bez čísel). */
+/** Kreslený obrázok scény (v kóde, bez čísel), alebo obrázok fontány (kapitola II, scéna 2). */
 export type SceneImage = {
-  art: "stageLights";
+  art: "stageLights" | "fountain";
   /** Popis obrázka pre čítačku obrazovky. */
   alt: string;
 };

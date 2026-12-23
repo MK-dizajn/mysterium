@@ -3,7 +3,8 @@
 // kresba priečelia ani medailóny ešte nie sú v stránke) → po správnej odpovedi mini hra (štítky k pásmam:
 // nápovedy zadarmo, zlé pásmo, ťuknutie štítok + pásmo, potiahnutie, F5, všetko svieti; na 320 px
 // „Preskočiť“ bez pokuty, pre čítačku hneď) → história → rozsvietené priečelie a symbol masky
-// → Zápisník symbolov v Inventári → dočasná karta „pripravujeme“ → menu „Rozohraná“. F5 na každom kroku.
+// → Zápisník symbolov v Inventári → karta miesta scény 2 „Som pri fontáne“ (od kroku 3a; dočasná karta
+// a menu „Rozohraná“ sú v teste kap2s2). F5 na každom kroku.
 // Odpoveď sa berie z fixtures a kontroluje sa, že pred vyriešením nie je na obrazovke.
 // Od 22. 12. 2026 aj skutočné farby tvarov (getComputedStyle) pred priradením, po prvom priradení,
 // po rozsvietení všetkého (all-lit) a v Histórii; očakávané farby sa čítajú zo SVG v docs/nahlady.
@@ -248,15 +249,11 @@ await shot("7-inventar");
 await click("Späť k pátraniu", 1200);
 check("späť z Inventára na históriu", (await saved())?.screen === "history" && (await bodyText()).includes("Nové mestské divadlo"));
 
-// dočasná karta
+// od kroku 3a (scéna 2): po scéne 1 karta miesta „Som pri fontáne“ (dočasná karta je až po scéne 2, test kap2s2)
 await click("Pokračovať", 1500);
-check("„Pokračovať“: dočasná karta „Ďalšia zastávka: Ganymedova fontána – pripravujeme“ a „Späť do menu“", await evaluate(`!!document.querySelector('[data-chapter-upcoming]')`) && await h1() === "Ďalšia zastávka: Ganymedova fontána – pripravujeme" && JSON.stringify(await labels()) === JSON.stringify(["Späť do menu"]) && await layoutOk(360));
-await shot("8-pripravujeme");
-check("F5 na dočasnej karte: znova karta", await reloadAndContinue() && await evaluate(`!!document.querySelector('[data-chapter-upcoming]')`));
-await click("Späť do menu", 1200);
-const t2 = await tileInfo("II");
-check("menu: kapitola II „Rozohraná“ (nie „Dokončená“), 80 bodov", t2?.state === "inProgress" && t2.text.includes("Rozohraná") && t2.text.includes("80 bodov") && !t2.text.includes("Dokončená"), JSON.stringify(t2));
-check("menu „Pokračovať“: znova dočasná karta", await clickExpr(`[...document.querySelector('[data-chapter-tile="II"]').querySelectorAll('button')].find(b => b.textContent.trim() === 'Pokračovať')`, 1500) && await evaluate(`!!document.querySelector('[data-chapter-upcoming]')`));
+check("„Pokračovať“: karta miesta scény 2 „Som pri fontáne“ (nie dočasná karta)", await evaluate(`!!document.querySelector('[data-scene-arrival="ganymedova-fontana"]') && !document.querySelector('[data-chapter-upcoming]')`) && JSON.stringify(await labels()) === JSON.stringify(["Som pri fontáne"]) && await layoutOk(360));
+await shot("8-karta-fontany");
+check("F5 na karte fontány: znova karta", await reloadAndContinue() && await evaluate(`!!document.querySelector('[data-scene-arrival]')`));
 
 // ===== 320: rýchly priechod, odpoveď číslom bez nápovedí, mini hra preskočená tlačidlom (bez pokuty, 100 bodov)
 await send("Emulation.setDeviceMetricsOverride", { width: 320, height: 568, deviceScaleFactor: 1, mobile: true });
@@ -277,7 +274,7 @@ await click("Áno, preskočiť", 1500);
 const sSkip = await saved();
 check("320: po preskočení História miesta, 100 bodov (bez pokuty)", (await bodyText()).includes("Nové mestské divadlo") && sSkip?.flags?.kap2_divadlo_svetla_hotove === true && sSkip.score === 100 && await layoutOk(320));
 await click("Pokračovať", 1500);
-check("320: dočasná karta – rozloženie", await evaluate(`!!document.querySelector('[data-chapter-upcoming]')`) && await layoutOk(320));
+check("320: karta fontány – rozloženie", await evaluate(`!!document.querySelector('[data-scene-arrival]')`) && await layoutOk(320));
 
 // ===== 360: preskočenie pre čítačku (hneď, bez pokuty) – 100 bodov
 await send("Emulation.setDeviceMetricsOverride", { width: 360, height: 740, deviceScaleFactor: 1, mobile: true });

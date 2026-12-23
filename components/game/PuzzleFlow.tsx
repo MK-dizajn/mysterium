@@ -9,6 +9,7 @@ import { getHintsUsed } from "../../engine";
 import { GameLayout } from "../layout/GameLayout";
 import { NoteHandoverScreen } from "../screens/NoteHandoverScreen";
 import { PuzzleScreen } from "../screens/PuzzleScreen";
+import { SceneArrivalScreen } from "../screens/SceneArrivalScreen";
 import { SceneOpeningScreen } from "../screens/SceneOpeningScreen";
 import { StoryVideoScreen } from "../screens/StoryVideoScreen";
 import { JournalReveal } from "../ui/JournalReveal";
@@ -157,6 +158,13 @@ export function PuzzleFlow({
           }
           onClose={noteHandover ? () => setIsNoteOpen(false) : undefined}
           closeLabel={noteHandover?.closeNoteLabel}
+        />
+      ) : scene.arrival && !gameState.flags[scene.arrival.seenFlagId] ? (
+        // Karta miesta bez máp (miesto je hneď vedľa), príznak ako pri poznámke.
+        <SceneArrivalScreen
+          scene={scene}
+          arrival={scene.arrival}
+          onArrive={() => scene.arrival && onReadDetectiveNote(scene.arrival.seenFlagId)}
         />
       ) : opening && !gameState.flags[opening.seenFlagId] ? (
         // Úvodná obrazovka scény (pátračova poznámka), príznak sa uloží ako pri zápise.

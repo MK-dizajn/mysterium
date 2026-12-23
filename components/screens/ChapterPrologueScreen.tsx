@@ -141,6 +141,8 @@ export function ChapterPrologueScreen({
           {item.view && (
             <ShadowPlateArt
               numeral={item.view.numeral}
+              cutout={item.view.cutout}
+              rimSymbol={item.view.rimSymbol}
               className="mx-auto block h-44 w-auto drop-shadow-[0_10px_18px_rgba(0,0,0,0.6)]"
             />
           )}

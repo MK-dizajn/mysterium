@@ -214,6 +214,8 @@ export function InventoryScreen({
                           ) : item.view ? (
                             <ShadowPlateArt
                               numeral={item.view.numeral}
+                              cutout={item.view.cutout}
+                              rimSymbol={item.view.rimSymbol}
                               isThumb
                               className="mx-auto block h-7 w-auto"
                             />
@@ -368,6 +370,8 @@ export function InventoryScreen({
           >
             <ShadowPlateArt
               numeral={openView.view.numeral}
+              cutout={openView.view.cutout}
+              rimSymbol={openView.view.rimSymbol}
               className="block h-full w-full select-none"
             />
           </ZoomPanViewer>

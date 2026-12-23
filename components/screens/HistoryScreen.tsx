@@ -1,7 +1,9 @@
 import { getSceneMapsUrl, type CodeItemInfo } from "../../engine";
-import type { ChapterGuidance, Scene } from "../../types/game";
+import type { ChapterGuidance, InventoryItem, Scene } from "../../types/game";
+import { FountainArt } from "../chapter-two/FountainArt";
 import { StageLightsArt } from "../chapter-two/StageLightsArt";
 import { TheatreMaskArt } from "../chapter-two/TheatreMaskArt";
+import { ShadowPlateArt } from "../items/ShadowPlateArt";
 import { ActionButton } from "../ui/ActionButton";
 import { RouteHint } from "../ui/RouteHint";
 import { ScreenContainer } from "../ui/ScreenContainer";
@@ -12,6 +14,19 @@ import {
 } from "../ui/MysteriumIcons";
 import { SectionCard } from "../ui/SectionCard";
 import { StoryCard } from "../ui/StoryCard";
+
+/** Predmet, ktorý scéna dáva udalosťou (pre kartu predmetu v Histórii miesta). */
+function getSceneEventItem(scene: Scene, itemId: string): InventoryItem | undefined {
+  for (const event of scene.events ?? []) {
+    for (const action of event.actions) {
+      if (action.type === "addInventoryItem" && action.item.id === itemId) {
+        return action.item;
+      }
+    }
+  }
+
+  return undefined;
+}
 
 type HistoryScreenProps = {
   scene: Scene;
@@ -46,6 +61,17 @@ export function HistoryScreen({
           <div data-solved-image className="overflow-hidden rounded-2xl border border-amber-300/20 bg-[#0d0b08]">
             <StageLightsArt
               lit="all"
+              label={scene.solvedImage.alt}
+              className="block h-auto w-full"
+            />
+          </div>
+        )}
+
+        {/* Ganymedova fontána (kapitola II, scéna 2); rozsvieti ju až mini hra (krok 3b). */}
+        {scene.solvedImage?.art === "fountain" && (
+          <div data-solved-image className="overflow-hidden rounded-2xl border border-amber-300/20 bg-[#0d0b08]">
+            <FountainArt
+              lit={false}
               label={scene.solvedImage.alt}
               className="block h-auto w-full"
             />
@@ -110,6 +136,37 @@ export function HistoryScreen({
             </p>
           </div>
         )}
+
+        {/* Predmety za scénu (kapitola II: tieňová doska), kresba z dát predmetu. */}
+        {(scene.itemNotices ?? []).map((notice) => {
+          const item = getSceneEventItem(scene, notice.itemId);
+
+          return (
+            <div
+              key={notice.itemId}
+              data-item-notice={notice.itemId}
+              role="status"
+              className="flex items-center gap-4 rounded-2xl border border-amber-300/30 bg-amber-400/10 p-4"
+            >
+              {item?.view ? (
+                <ShadowPlateArt
+                  numeral={item.view.numeral}
+                  cutout={item.view.cutout}
+                  rimSymbol={item.view.rimSymbol}
+                  isThumb
+                  className="h-16 w-auto shrink-0"
+                />
+              ) : (
+                <span className="w-12 shrink-0 text-center text-3xl" aria-hidden="true">
+                  {item?.icon}
+                </span>
+              )}
+              <p className="text-[16px] font-bold leading-snug text-amber-100">
+                {notice.text}
+              </p>
+            </div>
+          );
+        })}
 
         {codeItem?.item.inspect && (
           <SectionCard

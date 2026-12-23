@@ -6,7 +6,10 @@ import {
   getChapterSaveKey,
 } from "./constants";
 import { migrateFinishedSaveToFinale } from "./finale";
-import { createNewGameState } from "./gameEngine";
+import {
+  createNewGameState,
+  migrateUpcomingSaveToNextScene,
+} from "./gameEngine";
 import { repairGameProgress } from "./gameProgress";
 
 /*
@@ -200,8 +203,13 @@ export function loadRepairedGameState(
   }
 
   const chapter = game.chapters[repairedState.currentChapterIndex];
+  // Hra dohraná pred finále ide do finále; hra na dočasnej karte
+  // „pripravujeme“ ide na scénu, ktorá medzitým pribudla.
   const finaleState = chapter
-    ? migrateFinishedSaveToFinale(chapter, repairedState)
+    ? migrateUpcomingSaveToNextScene(
+        migrateFinishedSaveToFinale(chapter, repairedState),
+        chapter
+      )
     : repairedState;
 
   if (finaleState === gameState) {

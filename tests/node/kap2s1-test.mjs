@@ -19,14 +19,14 @@ const scene = ch2.scenes[0];
 const pz = scene?.puzzle;
 
 // 1) dáta a schválené texty
-check("kapitola II: scéna 1 „Svetlá na javisku“, historická budova, bez artefaktu", ch2.scenes.length === 1 && scene.title === "Svetlá na javisku" && scene.location === "Historická budova SND" && !scene.artifact && scene.mapPoint === null);
+check("kapitola II: scéna 1 „Svetlá na javisku“, historická budova, bez artefaktu", ch2.scenes.length >= 2 && ch2.scenes[1].id === "ganymedova-fontana" && scene.title === "Svetlá na javisku" && scene.location === "Historická budova SND" && !scene.artifact && scene.mapPoint === null);
 check("karta: „Som pri divadle“ a „Späť do menu“, adresa ako v úvode", p.arriveLabel === "Som pri divadle" && p.backLabel === "Späť do menu" && p.place.address === "Hviezdoslavovo námestie 1" && p.place.mapsButtonLabel === "Otvoriť v mapách");
 check("pátračova poznámka (úvodná obrazovka, „Pokračovať“)", scene.cinematicText === "Divadlo sa nezačína oponou, ale pohľadom. Predtým než rozsvietiš scénu, nauč sa pomenovať, čo na priečelí vidíš." && scene.opening?.eyebrow === "Pátračova poznámka" && scene.opening.continueLabel === "Pokračovať" && Boolean(scene.opening.seenFlagId));
 check("bez citátu „Hlas pátrača“ a bez hlasu a videa (pribudnú neskôr)", scene.voiceLine === "" && !scene.voiceLineAudioSrc && !scene.cinematicAudioSrc && !scene.guardianVideo);
 check("úloha: otázka", pz.question === "Koľko medailónov s bustami zdobí priečelie?" && scene.investigation?.objective === pz.question);
 check("nápovedy 1 a 2 podľa zadania, 3 nápovedy", pz.hints.length === 3 && pz.hints[0] === "Pozri sa nad balkón, nie dole k vchodom." && pz.hints[1] === "Zrátaj aj tie na zaoblených bokoch priečelia.");
 check("zlá odpoveď a poznámka pri lešení", pz.wrongText === "Pozri sa na priečelie ešte raz." && pz.fieldNote === "Ak ti niečo zakrýva pohľad, postav sa bližšie k fontáne.");
-check("dočasná karta po scéne 1", ch2.upcoming?.title === "Ďalšia zastávka: Ganymedova fontána – pripravujeme" && ch2.upcoming.backLabel === "Späť do menu");
+check("po scéne 1 nasleduje scéna 2 (dočasná karta je až za ňou, test kap2s2)", ch2.upcoming?.backLabel === "Späť do menu");
 const mg = scene.minigame, spec = mg?.spec;
 check("mini hra: „Svetlá na javisku“ (stageLights), príznak hotovo, bez príznaku pokuty", mg?.id === "kap2-divadlo-svetla" && mg.title === "Svetlá na javisku" && spec?.type === "stageLights" && Boolean(mg.doneFlagId) && !("skippedFlagId" in mg));
 check("mini hra: preskočenie bez pokuty, text „Pokračuješ rovno k histórii miesta.“", spec.freeSkip === true && spec.skipText === "Pokračuješ rovno k histórii miesta.");
@@ -117,8 +117,8 @@ check("vyriešené bez nápovedí: 100 bodov", solved0.score === 100);
 check("po vyriešení: symbol masky v Zápisníku symbolov (iba nájdený)", JSON.stringify(E.getFoundSymbols(ch2, solved0).map(x => x.id)) === JSON.stringify(["divadelna-maska"]));
 check("opakované vyriešenie nepridá body", E.solvePuzzle(solved0, scene, ch2.quests).score === 100);
 const after = E.continueAfterHistory(solved0, ch2);
-check("„Pokračovať“ po histórii: koniec hotových scén (dočasná karta)", after.screen === "finish");
-check("F5 na dočasnej karte: ostane, symbol ostane", E.repairGameProgress(game, after) === after && E.getFoundSymbols(ch2, after).length === 1);
+check("„Pokračovať“ po histórii: scéna 2 (úloha s kartou miesta), nie dočasná karta", after.screen === "puzzle" && after.currentSceneIndex === 1);
+check("F5 v scéne 2: ostane, symbol ostane", E.repairGameProgress(game, after) === after && E.getFoundSymbols(ch2, after).length === 1);
 
 // 4b) mini hra (engine)
 const Z = E.STAGE_LIGHTS_ZONES;

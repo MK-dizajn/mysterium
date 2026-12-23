@@ -5,6 +5,7 @@ import type { ChapterGuidance, Scene } from "../../types/game";
 import {
   getHintCost,
   getSceneMapsUrl,
+  isAnswerAccepted,
   isPuzzleAnswerCorrect,
 } from "../../engine";
 import { soundManager } from "../../lib/soundManager";
@@ -60,11 +61,11 @@ export function PuzzleScreen({
     ) {
       document.activeElement.blur();
     }
-    // Bez ohľadu na veľké a malé písmená, diakritiku, medzery a interpunkciu.
-    const isCorrect = isPuzzleAnswerCorrect(
-      answer,
-      scene.puzzle.acceptedAnswers
-    );
+    // Bez ohľadu na veľké a malé písmená, diakritiku, medzery a interpunkciu;
+    // s allowTypos aj drobné preklepy (kapitola II, scéna 2).
+    const isCorrect = scene.puzzle.allowTypos
+      ? isAnswerAccepted(answer, scene.puzzle.acceptedAnswers)
+      : isPuzzleAnswerCorrect(answer, scene.puzzle.acceptedAnswers);
 
     if (!isCorrect) {
       // Známa blízka odpoveď má vlastnú hlášku (napríklad „Slavkovský mier“).

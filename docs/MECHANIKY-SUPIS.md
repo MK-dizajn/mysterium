@@ -241,7 +241,7 @@ Stav k 20. 11. 2026. Dokument opisuje, čo hra **robí dnes**. Návrh zmien je v
      - Odpoveď prijme číslom aj slovom (bez ohľadu na veľké písmená a diakritiku).
   3. Mini hra „Svetlá na javisku“ po správnej odpovedi (od kroku 2c, pozri nižšie).
   4. História miesta: najprv pokojný obrázok rozsvieteného priečelia (`solvedImage`), potom text, potom hláška o symbole. Karta artefaktu a „Ďalšia stopa“ sa zobrazia, iba ak ich scéna má.
-  5. „Pokračovať“: dočasná karta „Ďalšia zastávka: Ganymedova fontána – pripravujeme“ a „Späť do menu“ (`components/screens/ChapterUpcomingScreen.tsx`).
+  5. „Pokračovať“: od kroku 3a karta miesta scény 2 „Som pri fontáne“ (predtým dočasná karta „Ďalšia zastávka: Ganymedova fontána – pripravujeme“).
 - **Body:** úloha 100 bodov bez artefaktu (po troch nápovedách 80). Mini hra body nemení.
 - **Zápisník symbolov** (`components/ui/SymbolNotebook.tsx`, `getFoundSymbols` v `engine/codeNotebook.ts`):
   - V Inventári sú iba nájdené symboly, bez prázdnych miest. Zápisník kódov sa zobrazí iba v kapitole so zámkami.
@@ -285,6 +285,35 @@ Stav k 20. 11. 2026. Dokument opisuje, čo hra **robí dnes**. Návrh zmien je v
 - **Zvuky a vibrácia:**
   - `stage-zone-lit` (pásmo) a `stage-all-lit` (celé priečelie) sú iba pripravené miesta (`ready: false`, `docs/ZOZNAM-ZVUKOV.md`).
   - Vibrácia je iba tam, kde ju prehliadač vie (Android áno, iPhone nie).
+
+### Kapitola II – scéna 2 „Ganymedova fontána“ (krok 3a, 23. 12. 2026)
+
+- **Dáta:** `data/chapter-two.ts`, druhá scéna (`scenes[1]`). Odpoveď úlohy je iba v `acceptedAnswers`, v 3. nápovede a v histórii.
+- **Priebeh:**
+  1. **Karta miesta** (`components/screens/SceneArrivalScreen.tsx`, pole `arrival`): „Ďalšie miesto“, „Ganymedova fontána“, veta, kde fontána stojí, a tlačidlo „Som pri fontáne“.
+     - Fontána stojí priamo pred divadlom, preto karta nemá adresu, mapy ani navigáciu.
+     - Po ťuknutí sa uloží príznak `kap2_fontana_prichod`, F5 sa ku karte nevráti.
+  2. „Pátračova poznámka“ ako v scéne 1.
+  3. **Úloha:**
+     - nápovedy −5, −5, −10 bodov, tretia „Ukázať odpoveď“,
+     - úloha má `allowTypos`: odpustí diakritiku, veľké písmená aj drobné preklepy, rovnakým porovnaním ako otázka na miesto vo finále kapitoly I (`isAnswerAccepted`: od 5 znakov 1 preklep, od 10 znakov 2),
+     - úlohy bez `allowTypos` (všetky ostatné) porovnávajú ako doteraz.
+  4. **História miesta:**
+     - obrázok fontány (`components/chapter-two/FountainArt.tsx`), stmavený, kým nie je mini hra,
+     - text a karta „Pribudlo do Inventára: Tieňová doska II“ (pole `itemNotices`, kresba z dát predmetu).
+  5. „Pokračovať“: dočasná karta „Ďalšia zastávka: Rybné námestie – pripravujeme“ a „Späť do menu“.
+- **Body:** úloha 100 bodov (po troch nápovedách 80), bez artefaktu.
+- **Tieňová doska II:**
+  - pribudne do Inventára pri vyriešení úlohy (udalosť `puzzleSolved`); v kroku 3b sa presunie na koniec mini hry,
+  - zástupná kresba `ShadowPlateArt` so siluetou fontány vo výreze (`cutout: "fountain"`) a vyrytou rybou na hornom okraji (`rimSymbol: "fish"`),
+  - ryba nie je v Zápisníku symbolov (rozhodnutie Miloša).
+- **Obrázok fontány:**
+  - `public/images/chapter-two/fontana-ganymed.webp` (z Gemini, licencia neoverená),
+  - stmavenie je tmavý obdĺžnik cez obrázok s priehľadnosťou 0,62 (nie filter, kvôli Safari na iPhone),
+  - po rozsvietení (krok 3b) zmizne za 0,8 s, pri vypnutých animáciách hneď.
+- **Staré uloženie:**
+  - hráč, ktorý pred krokom 3a skončil na dočasnej karte po scéne 1, sa pri načítaní hry presunie na kartu miesta scény 2 (`migrateUpcomingSaveToNextScene` v `engine/gameEngine.ts`, volá ju `loadRepairedGameState`),
+  - body a symbol ostanú; pôvodné uloženie sa odloží ako pri prevode do finále.
 
 ### Testy
 

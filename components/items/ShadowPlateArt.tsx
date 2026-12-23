@@ -6,6 +6,10 @@ type ShadowPlateArtProps = {
   className?: string;
   /** Malý náhľad v riadku Inventára (bez zrna, aby bol ľahký). */
   isThumb?: boolean;
+  /** Silueta vo výreze (zástupná kresba; skutočná silueta príde neskôr). */
+  cutout?: "fountain";
+  /** Symbol vyrytý na hornom okraji dosky. */
+  rimSymbol?: "fish";
 };
 
 /** Rozmery kresby (pomer strán dosky). */
@@ -16,7 +20,13 @@ export const SHADOW_PLATE_VIEW = { width: 320, height: 440 };
  * mosadz so štyrmi nitmi, patina, vyrytý rámik, tmavý výrez bez čitateľného
  * tvaru a rímske číslo dole. Dekoratívna, popis má rodič (role="img").
  */
-export function ShadowPlateArt({ numeral, className, isThumb = false }: ShadowPlateArtProps) {
+export function ShadowPlateArt({
+  numeral,
+  className,
+  isThumb = false,
+  cutout,
+  rimSymbol,
+}: ShadowPlateArtProps) {
   const id = useId().replace(/:/g, "");
   const ref = (name: string) => `url(#${id}-${name})`;
 
@@ -91,8 +101,39 @@ export function ShadowPlateArt({ numeral, className, isThumb = false }: ShadowPl
       {!isThumb && (
         <rect x="60" y="70" width="200" height="260" rx="8" fill="#2a1d0c" filter={ref("grain")} />
       )}
+      {/* Silueta fontány vo výreze (doska II) – zástupná kresba, bez čísel a textu. */}
+      {cutout === "fountain" && (
+        <g data-plate-cutout-art="fountain" fill="#5a4220" opacity="0.85">
+          {/* Ganymedes s miskou a orol */}
+          <circle cx="160" cy="104" r="7" />
+          <path d="M156 111 L150 140 L170 140 L164 111 Z" />
+          <path d="M163 114 L176 94 L180 96 L169 117 Z" />
+          <path d="M172 88 h14 l-3 6 h-8 Z" />
+          <path d="M126 146 Q140 132 160 142 Q180 132 194 146 Q178 150 160 152 Q142 150 126 146 Z" />
+          {/* stĺp a horná miska */}
+          <path d="M154 152 h12 l3 40 h-18 Z" />
+          <path d="M112 196 Q160 214 208 196 L202 206 Q160 222 118 206 Z" />
+          {/* podstavec s deťmi */}
+          <path d="M146 214 h28 l6 64 h-40 Z" />
+          <circle cx="128" cy="258" r="6" />
+          <path d="M122 264 h12 l2 18 h-16 Z" />
+          <circle cx="192" cy="258" r="6" />
+          <path d="M186 264 h12 l2 18 h-16 Z" />
+          {/* bazén */}
+          <path d="M74 286 Q160 274 246 286 L246 304 Q160 316 74 304 Z" />
+        </g>
+      )}
       <rect x="60" y="70" width="200" height="260" rx="8" fill="none" stroke="#3a270c" strokeWidth="4" />
       <path d="M62 328 H258" stroke="#f0d08a" strokeWidth="1.5" opacity="0.5" />
+
+      {/* Vyrytá ryba na hornom okraji (doska II). */}
+      {rimSymbol === "fish" && (
+        <g data-plate-rim-symbol="fish" fill="none" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M138 50 Q156 36 174 50 Q156 64 138 50 Z M174 50 L186 42 L186 58 Z" stroke="#5c3e14" strokeWidth="2.5" opacity="0.8" />
+          <path d="M139 51 Q157 37 175 51 Q157 65 139 51 Z M175 51 L187 43 L187 59 Z" stroke="#f3d894" strokeWidth="1" opacity="0.45" />
+          <circle cx="146" cy="48" r="1.8" fill="#5c3e14" opacity="0.8" />
+        </g>
+      )}
 
       {/* rímske číslo */}
       <text x="160" y="380" textAnchor="middle" fontFamily="Georgia, 'Times New Roman', serif" fontSize="30" fontWeight="700" fill="#5c3e14" opacity="0.8">

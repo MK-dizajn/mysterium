@@ -157,11 +157,103 @@ export const chapterTwo: Chapter = {
       },
       nextReflection: "",
     },
+
+    /*
+     * Scéna 2 – Ganymedova fontána (krok 3a, 23. 12. 2026): fontána stojí priamo
+     * pred historickou budovou SND, preto karta miesta bez máp a navigácie
+     * („Som pri fontáne“), potom pátračova poznámka, úloha a História miesta so
+     * stmavenou fontánou. Za úlohu Tieňová doska II do Inventára (nie artefakt,
+     * bez bodov). Mini hra „Oživ fontánu“ a minca s číslicou pribudnú v kroku 3b.
+     * Odpoveď je iba v acceptedAnswers, v 3. nápovede a v histórii.
+     */
+    {
+      id: "ganymedova-fontana",
+      location: "Ganymedova fontána",
+      mapPoint: null,
+      title: "Ganymedova fontána",
+      cinematicText:
+        "Dar nesie meno darcu. Darca písal po maďarsky, lebo tak sa písalo v meste, ktoré sa vtedy volalo inak. Obíď podstavec a prečítaj, čo sa na ňom skrýva.",
+      voiceLine: "",
+      arrival: {
+        cardTitle: "Ďalšie miesto",
+        name: "Ganymedova fontána",
+        note: "Stojí priamo pred historickou budovou divadla.",
+        arriveLabel: "Som pri fontáne",
+        seenFlagId: "kap2_fontana_prichod",
+      },
+      opening: {
+        eyebrow: "Pátračova poznámka",
+        continueLabel: "Pokračovať",
+        seenFlagId: "kap2_fontana_poznamka_precitana",
+      },
+      investigation: {
+        objective:
+          "Aká inštitúcia daruje mestu túto fontánu? Napíš jej druh jedným slovom po slovensky.",
+        observationType: "observation",
+      },
+      puzzle: {
+        id: "kap2-fontana-darca",
+        question:
+          "Aká inštitúcia daruje mestu túto fontánu? Napíš jej druh jedným slovom po slovensky.",
+        // Diakritiku, veľké písmená a drobné preklepy porovnanie odpúšťa.
+        acceptedAnswers: ["sporiteľňa", "sporiteľne", "sporiteľňu", "sporiteľňou"],
+        allowTypos: true,
+        hints: [
+          "Telefón vie preložiť text z fotky. Skús fotoaparát s prekladačom.",
+          "Prvá časť slova znamená šetriť, druhá pokladnicu.",
+          "Odpoveď: sporiteľňa.",
+        ],
+      },
+      history: {
+        id: "kap2-fontana-historia",
+        title: "História miesta",
+        shortText: "",
+        fullText:
+          "Fontánu v roku 1888 mestu darovala Prvá bratislavská sporiteľňa, autorom je bratislavský rodák Viktor Tilgner. Na vrchole orol unáša Ganymeda, na podstavci deti s dunajskými rybami. Pôvodný prúd vody z misky v Ganymedovej ruke sa po poslednej rekonštrukcii nezachoval.",
+      },
+      // Odmena za úlohu: druhá tieňová doska (zástupná kresba, silueta fontány
+      // vo výreze a ryba na okraji). V kroku 3b sa presunie na koniec mini hry.
+      events: [
+        {
+          trigger: "puzzleSolved",
+          actions: [
+            {
+              type: "addInventoryItem",
+              item: {
+                id: "tienova-doska-2",
+                title: "Tieňová doska II",
+                icon: "▣",
+                description:
+                  "Druhá doska. Výrez ukazuje fontánu. Na okraji je vyrytá ryba.",
+                view: {
+                  art: "shadowPlate",
+                  numeral: "II",
+                  cutout: "fountain",
+                  rimSymbol: "fish",
+                  alt: "Mosadzná tieňová doska so siluetou fontány vo výreze a rybou na okraji",
+                },
+              },
+            },
+          ],
+        },
+      ],
+      itemNotices: [
+        {
+          itemId: "tienova-doska-2",
+          text: "Pribudlo do Inventára: Tieňová doska II",
+        },
+      ],
+      solvedImage: {
+        art: "fountain",
+        alt: "Ganymedova fontána pred historickou budovou divadla",
+      },
+      nextReflection: "",
+    },
   ],
 
-  // Scéna 2 (Ganymedova fontána) ešte nie je: po scéne 1 dočasná karta.
+  // Scéna 3 (Rybné námestie) ešte nie je: po scéne 2 dočasná karta.
   upcoming: {
-    title: "Ďalšia zastávka: Ganymedova fontána – pripravujeme",
+    title: "Ďalšia zastávka: Rybné námestie – pripravujeme",
     backLabel: "Späť do menu",
   },
 
