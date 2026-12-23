@@ -7981,3 +7981,34 @@ Odpoveď úlohy dodal Miloš počas kódovania. Prvé dve správy obsahovali iba
 - Celú sériu som nespúšťal (spustí sa na konci kapitoly II).
 
 **Server:** dočasný server zastavený.
+
+## 23. 12. 2026 – Zmena úlohy v scéne 2 „Ganymedova fontána“
+
+**Zadanie (Miloš):** nová úloha v scéne 2: hráč hľadá, čo drží Ganymedes v zdvihnutej ruke. Nový commit nad krokom 3a.
+
+**Čo som urobil:**
+- **Dáta** (`data/chapter-two.ts`), texty podľa Miloša:
+  - nová pátračova poznámka a otázka,
+  - nápovedy 1 a 2 (−5, −5), tretia „Ukázať odpoveď“ (−10),
+  - nový text zlej odpovede „Pozri sa na vrch fontány ešte raz.“,
+  - prijímané odpovede podľa Miloša (iba v `acceptedAnswers`), preklepy sa odpúšťajú ako doteraz,
+  - id úlohy premenované na neutrálne `kap2-fontana-ganymedes` (id nesmie obsahovať odpoveď),
+  - v histórii zmenená posledná veta, zvyšok ostal.
+- Pôvodná úloha aj všetky zmienky o preklade maďarského nápisu sú zo scény 2 preč (dáta aj testy).
+- **Kresba dosky II** (`ShadowPlateArt.tsx`): dve poznámky v kóde obsahovali slovo, ktoré je teraz medzi odpoveďami. Prepísané na neutrálne (test to našiel).
+- `MECHANIKY-SUPIS`: scéna 2 doplnená o novú úlohu a `wrongText`.
+- Texty mini hry pre krok 3b (úvod, text po vyriešení, „horná miska“) som si zapísal ku kroku 3b; zatiaľ sa nekódujú.
+- **Pozor pre mobil:** keďže sa zmenilo id úlohy, uložená hra rozohraná v úlohe scény 2 stratí započítané nápovedy. Ak by sa správala čudne, stačí kapitolu II začať znova.
+
+**Testy:**
+- typecheck OK, lint zmenených súborov OK.
+- **Node: 50 z 50 OK.** Test `kap2s2` upravený:
+  - nové texty, id úlohy bez odpovede, text zlej odpovede, žiadny odkaz na preklad,
+  - všetky odpovede z dát prijaté (s diakritikou aj bez, veľké písmená), drobný preklep prijatý, iné slová nie,
+  - nápovedy neopakujú 4 a viac slov z otázky po sebe,
+  - kontrola úniku teraz hľadá kmene všetkých odpovedí (aj tvary slov) v textoch, kresbách a názvoch súborov.
+  - Prvý beh: 1 chyba (slovo z odpovedí v poznámke kresby dosky), opravené.
+- **Prehliadač** (port 3100): `kap2s2` v oboch režimoch OK (nové texty, zlá odpoveď, tri nápovedy, odpoveď s preklepom, História, odpoveď nikde pred vyriešením ani v textoch pre čítačku).
+- Celú sériu som nespúšťal.
+
+**Server:** dočasný server zastavený, server pre mobil beží ďalej.

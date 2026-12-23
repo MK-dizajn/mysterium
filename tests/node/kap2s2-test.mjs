@@ -19,11 +19,13 @@ const pz = scene?.puzzle;
 // 1) dáta a schválené texty
 check("kapitola II: scéna 2 „Ganymedova fontána“ po scéne 1, bez artefaktu a bez bodu na mape", ch2.scenes.length === 2 && scene.id === "ganymedova-fontana" && scene.title === "Ganymedova fontána" && !scene.artifact && scene.mapPoint === null);
 check("karta miesta: „Ďalšie miesto“, „Ganymedova fontána“, veta, „Som pri fontáne“; bez adresy a máp", scene.arrival?.cardTitle === "Ďalšie miesto" && scene.arrival.name === "Ganymedova fontána" && scene.arrival.note === "Stojí priamo pred historickou budovou divadla." && scene.arrival.arriveLabel === "Som pri fontáne" && Boolean(scene.arrival.seenFlagId) && !("mapsQuery" in scene.arrival) && !("address" in scene.arrival) && !scene.route);
-check("pátračova poznámka podľa zadania", scene.cinematicText === "Dar nesie meno darcu. Darca písal po maďarsky, lebo tak sa písalo v meste, ktoré sa vtedy volalo inak. Obíď podstavec a prečítaj, čo sa na ňom skrýva." && scene.opening?.eyebrow === "Pátračova poznámka" && scene.opening.continueLabel === "Pokračovať" && Boolean(scene.opening.seenFlagId));
-check("úloha: otázka podľa zadania", pz.question === "Aká inštitúcia daruje mestu túto fontánu? Napíš jej druh jedným slovom po slovensky." && scene.investigation?.objective === pz.question);
-check("nápovedy 1 a 2 podľa zadania, 3 nápovedy", pz.hints.length === 3 && pz.hints[0] === "Telefón vie preložiť text z fotky. Skús fotoaparát s prekladačom." && pz.hints[1] === "Prvá časť slova znamená šetriť, druhá pokladnicu.");
-// Odpoveď je v histórii (ukáže sa až po vyriešení); v teste sa nepíše, berie sa z dát.
-check("história: text podľa zadania", scene.history.title === "História miesta" && scene.history.fullText === `Fontánu v roku 1888 mestu darovala Prvá bratislavská ${pz.acceptedAnswers[0]}, autorom je bratislavský rodák Viktor Tilgner. Na vrchole orol unáša Ganymeda, na podstavci deti s dunajskými rybami. Pôvodný prúd vody z misky v Ganymedovej ruke sa po poslednej rekonštrukcii nezachoval.`);
+check("pátračova poznámka podľa zadania", scene.cinematicText === "Najvyššia postava fontány niečo dvíha k oblohe. Postav sa tak, aby si ju dobre videl, a pozri sa jej do ruky." && scene.opening?.eyebrow === "Pátračova poznámka" && scene.opening.continueLabel === "Pokračovať" && Boolean(scene.opening.seenFlagId));
+check("úloha: otázka podľa zadania, id bez odpovede", pz.question === "Čo drží Ganymedes v zdvihnutej ruke? Napíš jedno slovo." && scene.investigation?.objective === pz.question && pz.id === "kap2-fontana-ganymedes");
+check("nápovedy 1 a 2 podľa zadania, 3 nápovedy", pz.hints.length === 3 && pz.hints[0] === "Ganymedes sedí na orlovi úplne hore. Pozri sa, čo dvíha nad hlavu." && pz.hints[1] === "Je to nádoba na pitie.");
+check("zlá odpoveď: „Pozri sa na vrch fontány ešte raz.“", pz.wrongText === "Pozri sa na vrch fontány ešte raz.");
+check("žiadny odkaz na preklad maďarského nápisu", ![scene.cinematicText, pz.question, ...pz.hints, pz.wrongText, scene.history.fullText].some(t => /maďar|preklad|nápis|podstav(ec|ca) a prečítaj/i.test(t)));
+// Odpoveď je v histórii (ukáže sa až po vyriešení) v tvare 2. pádu; v teste sa nepíše, berie sa z dát.
+check("história: text podľa zadania", scene.history.title === "História miesta" && scene.history.fullText === `Fontánu v roku 1888 mestu darovala Prvá bratislavská sporiteľňa, autorom je bratislavský rodák Viktor Tilgner. Na vrchole orol unáša Ganymeda, na podstavci deti s dunajskými rybami. Pôvodný prúd vody z ${pz.acceptedAnswers[0]}a v Ganymedovej ruke sa po poslednej rekonštrukcii nezachoval.`);
 check("dočasná karta po scéne 2: „Ďalšia zastávka: Rybné námestie – pripravujeme“", ch2.upcoming?.title === "Ďalšia zastávka: Rybné námestie – pripravujeme" && ch2.upcoming.backLabel === "Späť do menu");
 const plateAction = (scene.events ?? []).flatMap(e => e.actions.map(a => ({ ...a, trigger: e.trigger }))).find(a => a.type === "addInventoryItem");
 const plate = plateAction?.item;
@@ -37,23 +39,35 @@ check("obrázok v Histórii: fontána s popisom pre čítačku", scene.solvedIma
 const answers = pz.acceptedAnswers;
 const answer = answers[0] ?? "";
 const plain = t => String(t).normalize("NFD").replace(/\p{M}/gu, "");
-check("odpoveď je v dátach (jedno slovo, nie zástupný text)", answers.length >= 1 && /^\p{L}+$/u.test(answer) && !/ODPOVED|DOPLNI/i.test(answers.join(" ")), String(answers.length));
+check("odpovede sú v dátach (6 slov podľa Miloša, nie zástupný text)", answers.length === 6 && answers.every(a => /^\p{L}+$/u.test(a)) && !/ODPOVED|DOPLNI/i.test(answers.join(" ")), String(answers.length));
 check("úloha odpúšťa preklepy (allowTypos)", pz.allowTypos === true);
 const ok = a => E.isAnswerAccepted(a, answers);
+check("prijme každú odpoveď, veľké písmená, bez diakritiky, s medzerami", answers.every(a => ok(a) && ok(a.toUpperCase()) && ok(plain(a)) && ok(` ${a} `)));
 const typo1 = answer.slice(0, 2) + answer.slice(3); // chýbajúce písmeno
 const swap = answer.slice(0, 1) + answer[2] + answer[1] + answer.slice(3); // dve susedné písmená vymenené
-check("prijme odpoveď, veľké písmená, bez diakritiky, s medzerami", ok(answer) && ok(answer.toUpperCase()) && ok(plain(answer)) && ok(` ${answer} `));
 check("prijme drobný preklep (chýbajúce písmeno, vymenené susedné písmená)", ok(typo1) && ok(swap) && ok(plain(typo1)));
-check("neprijme iné slová ani prázdnu odpoveď", !["banka", "mesto", "divadlo", "nadacia", "spolok", "cirkev", ""].some(ok));
-check("3. nápoveda prezradí odpoveď", pz.hints[2].includes(answer));
+check("neprijme iné slová ani prázdnu odpoveď", !["orol", "voda", "kamen", "flasa", "dzban", "ryba", "vaza", "hrnček", "koruna", ""].some(ok));
+check("3. nápoveda prezradí odpoveď", pz.hints[2] === `Odpoveď: ${answer}.`);
+const words = t => plain(t).toLowerCase().match(/\p{L}+|\d+/gu) ?? [];
+const q = words(pz.question);
+const repeats4 = h => { const w = words(h); for (let i = 0; i + 4 <= w.length; i++) { const g = w.slice(i, i + 4).join(" "); for (let j = 0; j + 4 <= q.length; j++) if (q.slice(j, j + 4).join(" ") === g) return true; } return false; };
+check("nápovedy neopakujú 4 a viac slov z úlohy po sebe", !pz.hints.some(repeats4));
 check("úloha používa porovnanie s preklepmi iba s allowTypos", /scene\.puzzle\.allowTypos\s*\?\s*isAnswerAccepted\(answer, scene\.puzzle\.acceptedAnswers\)\s*:\s*isPuzzleAnswerCorrect\(answer, scene\.puzzle\.acceptedAnswers\)/.test(read("components/screens/PuzzleScreen.tsx")));
 
 // 3) odpoveď nie je pred vyriešením nikde
-const wordRe = new RegExp(plain(answer).slice(0, 6), "i"); // aj tvary slova (začiatok slova)
-const leaks = t => wordRe.test(plain(t));
+// Kmene všetkých odpovedí z dát (bez poslednej hlásky, aby sa chytili aj tvary slov).
+// S diakritikou sa hľadajú na začiatku slova v pôvodnom texte; bez diakritiky iba kmene
+// so 4 a viac písmenami (krátke kmene bez mäkčeňov by sa plietli s inými slovami).
+const esc = t => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const stems = [...new Set(answers.map(a => a.toLowerCase().slice(0, -1)))];
+const plainStems = [...new Set(stems.map(plain).filter(st => st.length >= 4))];
+const wordRe = new RegExp(`(?<!\\p{L})(${stems.map(esc).join("|")})`, "iu");
+const plainRe = new RegExp(`(?<!\\p{L})(${plainStems.map(esc).join("|")})`, "iu");
+const leaks = t => wordRe.test(String(t)) || plainRe.test(plain(t));
+check("kontrola úniku pozná všetky odpovede", answers.every(a => leaks(a) && leaks(a.toUpperCase())) && stems.length === 6);
 const beforeSolve = [
   scene.location, scene.title, scene.cinematicText, ...Object.values(scene.arrival).filter(v => typeof v === "string"), scene.opening.eyebrow, scene.opening.continueLabel,
-  pz.question, pz.hints[0], pz.hints[1], scene.investigation.objective,
+  pz.question, pz.hints[0], pz.hints[1], pz.wrongText, pz.id, scene.investigation.objective,
   scene1.history.fullText, scene1.title, ...Object.values(ch2.prologue.place).filter(v => typeof v === "string"),
 ];
 const leaked = beforeSolve.filter(leaks);
@@ -62,7 +76,8 @@ check("doska, obrázok a dočasná karta neprezrádzajú odpoveď", ![plate?.tit
 const files = [];
 const walk = d => { for (const f of readdirSync(ROOT + d)) { const rel = d + "/" + f; if (/node_modules|\.next|\.git$/.test(rel)) continue; if (statSync(ROOT + rel).isDirectory()) walk(rel); else files.push(rel); } };
 ["app", "components", "data", "engine", "public", "docs/nahlady", "lib", "tests"].forEach(walk);
-check("žiadny názov súboru neobsahuje odpoveď", !files.some(f => wordRe.test(plain(f))));
+const fileRe = new RegExp(plainStems.map(esc).join("|"), "i");
+check("žiadny názov súboru neobsahuje odpoveď", !files.some(f => fileRe.test(plain(f))), files.filter(f => fileRe.test(plain(f))).join(" | "));
 const art = read("components/chapter-two/FountainArt.tsx") + read("components/items/ShadowPlateArt.tsx") + read("components/screens/SceneArrivalScreen.tsx");
 check("kresby a karta miesta bez odpovede a bez textu v kresbe fontány", !leaks(art) && !/<text/.test(read("components/chapter-two/FountainArt.tsx")));
 

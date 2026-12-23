@@ -172,7 +172,7 @@ export const chapterTwo: Chapter = {
       mapPoint: null,
       title: "Ganymedova fontána",
       cinematicText:
-        "Dar nesie meno darcu. Darca písal po maďarsky, lebo tak sa písalo v meste, ktoré sa vtedy volalo inak. Obíď podstavec a prečítaj, čo sa na ňom skrýva.",
+        "Najvyššia postava fontány niečo dvíha k oblohe. Postav sa tak, aby si ju dobre videl, a pozri sa jej do ruky.",
       voiceLine: "",
       arrival: {
         cardTitle: "Ďalšie miesto",
@@ -187,29 +187,28 @@ export const chapterTwo: Chapter = {
         seenFlagId: "kap2_fontana_poznamka_precitana",
       },
       investigation: {
-        objective:
-          "Aká inštitúcia daruje mestu túto fontánu? Napíš jej druh jedným slovom po slovensky.",
+        objective: "Čo drží Ganymedes v zdvihnutej ruke? Napíš jedno slovo.",
         observationType: "observation",
       },
       puzzle: {
-        id: "kap2-fontana-darca",
-        question:
-          "Aká inštitúcia daruje mestu túto fontánu? Napíš jej druh jedným slovom po slovensky.",
-        // Diakritiku, veľké písmená a drobné preklepy porovnanie odpúšťa.
-        acceptedAnswers: ["sporiteľňa", "sporiteľne", "sporiteľňu", "sporiteľňou"],
+        id: "kap2-fontana-ganymedes",
+        question: "Čo drží Ganymedes v zdvihnutej ruke? Napíš jedno slovo.",
+        // Diakritiku, veľké písmená a drobné preklepy porovnanie odpúšťa; iné slová nie.
+        acceptedAnswers: ["pohár", "čaša", "číša", "kalich", "miska", "šálka"],
         allowTypos: true,
         hints: [
-          "Telefón vie preložiť text z fotky. Skús fotoaparát s prekladačom.",
-          "Prvá časť slova znamená šetriť, druhá pokladnicu.",
-          "Odpoveď: sporiteľňa.",
+          "Ganymedes sedí na orlovi úplne hore. Pozri sa, čo dvíha nad hlavu.",
+          "Je to nádoba na pitie.",
+          "Odpoveď: pohár.",
         ],
+        wrongText: "Pozri sa na vrch fontány ešte raz.",
       },
       history: {
         id: "kap2-fontana-historia",
         title: "História miesta",
         shortText: "",
         fullText:
-          "Fontánu v roku 1888 mestu darovala Prvá bratislavská sporiteľňa, autorom je bratislavský rodák Viktor Tilgner. Na vrchole orol unáša Ganymeda, na podstavci deti s dunajskými rybami. Pôvodný prúd vody z misky v Ganymedovej ruke sa po poslednej rekonštrukcii nezachoval.",
+          "Fontánu v roku 1888 mestu darovala Prvá bratislavská sporiteľňa, autorom je bratislavský rodák Viktor Tilgner. Na vrchole orol unáša Ganymeda, na podstavci deti s dunajskými rybami. Pôvodný prúd vody z pohára v Ganymedovej ruke sa po poslednej rekonštrukcii nezachoval.",
       },
       // Odmena za úlohu: druhá tieňová doska (zástupná kresba, silueta fontány
       // vo výreze a ryba na okraji). V kroku 3b sa presunie na koniec mini hry.

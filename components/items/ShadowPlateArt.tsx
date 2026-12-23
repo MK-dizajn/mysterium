@@ -104,13 +104,13 @@ export function ShadowPlateArt({
       {/* Silueta fontány vo výreze (doska II) – zástupná kresba, bez čísel a textu. */}
       {cutout === "fountain" && (
         <g data-plate-cutout-art="fountain" fill="#5a4220" opacity="0.85">
-          {/* Ganymedes s miskou a orol */}
+          {/* Zástupná silueta: postava na vrchole a orol */}
           <circle cx="160" cy="104" r="7" />
           <path d="M156 111 L150 140 L170 140 L164 111 Z" />
           <path d="M163 114 L176 94 L180 96 L169 117 Z" />
           <path d="M172 88 h14 l-3 6 h-8 Z" />
           <path d="M126 146 Q140 132 160 142 Q180 132 194 146 Q178 150 160 152 Q142 150 126 146 Z" />
-          {/* stĺp a horná miska */}
+          {/* stĺp a vrchná nádrž */}
           <path d="M154 152 h12 l3 40 h-18 Z" />
           <path d="M112 196 Q160 214 208 196 L202 206 Q160 222 118 206 Z" />
           {/* podstavec s deťmi */}

@@ -47,8 +47,13 @@ const h1 = () => evaluate(`document.querySelector('h1')?.textContent.trim() ?? n
 const tileInfo = n => evaluate(`(() => { const t = document.querySelector('[data-chapter-tile="${n}"]'); if (!t) return null; return { text: t.innerText.replace(/\\s+/g, ' '), state: t.dataset.chapterState }; })()`);
 const layoutOk = W => evaluate(`document.documentElement.scrollWidth <= ${W} && [...document.querySelectorAll('main button, main a')].filter(b => b.offsetParent && !b.classList.contains('sr-only')).every(b => b.getBoundingClientRect().height >= 44)`);
 // odpoveď scény 2 (aj tvar bez diakritiky, aj začiatok slova) nikde na obrazovke ani v textoch pre čítačku
-const ANSWER_STEM = plainText(ANSWER).slice(0, 6).toLowerCase();
-const answerHidden = () => evaluate(`(() => { const t = document.body.innerText + ' ' + [...document.querySelectorAll('[aria-label], [alt]')].map(e => (e.getAttribute('aria-label') ?? '') + ' ' + (e.getAttribute('alt') ?? '')).join(' '); return !t.normalize('NFD').replace(/\\p{M}/gu, '').toLowerCase().includes(${JSON.stringify(ANSWER_STEM)}); })()`);
+// Kmene všetkých prijímaných odpovedí (bez poslednej hlásky, aby sa chytili aj tvary slova):
+// s diakritikou na začiatku slova; bez diakritiky iba kmene so 4 a viac písmenami.
+const ALL_ANSWERS = FX.chapterTwoAnswers(S2);
+const STEMS = [...new Set(ALL_ANSWERS.map(a => a.toLowerCase().slice(0, -1)))];
+const PLAIN_STEMS = [...new Set(STEMS.map(plainText).filter(s => s.length >= 4))];
+const answerHidden = () => evaluate(`(() => { const t = (document.body.innerText + ' ' + [...document.querySelectorAll('[aria-label], [alt]')].map(e => (e.getAttribute('aria-label') ?? '') + ' ' + (e.getAttribute('alt') ?? '')).join(' ')).toLowerCase(); const p = t.normalize('NFD').replace(/\\p{M}/gu, ''); const at = (s, x) => new RegExp('(?<!\\\\p{L})' + x, 'u').test(s); return !${JSON.stringify(STEMS)}.some(x => at(t, x)) && !${JSON.stringify(PLAIN_STEMS)}.some(x => at(p, x)); })()`);
+check("fixtures: 6 odpovedí scény 2, kontrola úniku ich pozná", ALL_ANSWERS.length === 6 && STEMS.length === 6);
 async function reloadAndContinue() {
   await send("Page.reload"); await sleep(3000);
   return (await labels())[0] === "Pokračovať" && await click("Pokračovať", 1500);
@@ -102,32 +107,32 @@ check("staré uloženie na dočasnej karte po scéne 1: po načítaní karta mie
 await click("Som pri fontáne", 1500);
 const sNote = await saved();
 check("„Som pri fontáne“: príznak uložený, pátračova poznámka", sNote?.flags?.kap2_fontana_prichod === true && await evaluate(`!!document.querySelector('[data-scene-opening="${S2}"]')`) && await h1() === "Ganymedova fontána");
-check("poznámka: text podľa zadania, „Pokračovať“, odpoveď nikde, rozloženie", (await bodyText()).includes("Dar nesie meno darcu. Darca písal po maďarsky, lebo tak sa písalo v meste, ktoré sa vtedy volalo inak. Obíď podstavec a prečítaj, čo sa na ňom skrýva.") && JSON.stringify(await labels()) === JSON.stringify(["Pokračovať"]) && await answerHidden() && await layoutOk(360));
+check("poznámka: text podľa zadania, „Pokračovať“, odpoveď nikde, rozloženie", (await bodyText()).includes("Najvyššia postava fontány niečo dvíha k oblohe. Postav sa tak, aby si ju dobre videl, a pozri sa jej do ruky.") && JSON.stringify(await labels()) === JSON.stringify(["Pokračovať"]) && await answerHidden() && await layoutOk(360));
 await shot("2-poznamka");
 check("F5 na poznámke: znova poznámka (nie karta miesta)", await reloadAndContinue() && await evaluate(`!!document.querySelector('[data-scene-opening="${S2}"]')`) && !(await arrivalCard()));
 
 // úloha
 await click("Pokračovať", 1500);
 let text = await bodyText();
-check("úloha: otázka, odpoveď nikde, fontána ešte nie, rozloženie", text.includes("Aká inštitúcia daruje mestu túto fontánu? Napíš jej druh jedným slovom po slovensky.") && await answerHidden() && !(await evaluate(`!!document.querySelector('[data-fountain-art]')`)) && await layoutOk(360));
+check("úloha: otázka, odpoveď nikde, fontána ešte nie, rozloženie", text.includes("Čo drží Ganymedes v zdvihnutej ruke? Napíš jedno slovo.") && await answerHidden() && !(await evaluate(`!!document.querySelector('[data-fountain-art]')`)) && await layoutOk(360));
 await shot("3-uloha");
-await typeAnswer("banka"); await click("Overiť", 800);
-check("zlá odpoveď: História nie, odpoveď nikde", !(await bodyText()).includes("Fontánu v roku 1888") && (await saved())?.screen === "puzzle" && await answerHidden());
+await typeAnswer("orol"); await click("Overiť", 800);
+check("zlá odpoveď: „Pozri sa na vrch fontány ešte raz.“, História nie, odpoveď nikde", (await bodyText()).includes("Pozri sa na vrch fontány ešte raz.") && !(await bodyText()).includes("Fontánu v roku 1888") && (await saved())?.screen === "puzzle" && await answerHidden());
 await clickExpr(btnStart("Prečítať ďalšiu poznámku"), 800);
-check("nápoveda 1 (−5)", (await bodyText()).includes("Telefón vie preložiť text z fotky. Skús fotoaparát s prekladačom.") && (await saved())?.hintsUsed?.["kap2-fontana-darca"] === 1);
+check("nápoveda 1 (−5)", (await bodyText()).includes("Ganymedes sedí na orlovi úplne hore. Pozri sa, čo dvíha nad hlavu.") && (await saved())?.hintsUsed?.["kap2-fontana-ganymedes"] === 1);
 await clickExpr(btnStart("Prečítať ďalšiu poznámku"), 800);
-check("nápoveda 2 (−5), odpoveď stále nikde", (await bodyText()).includes("Prvá časť slova znamená šetriť, druhá pokladnicu.") && await answerHidden());
+check("nápoveda 2 (−5), odpoveď stále nikde", (await bodyText()).includes("Je to nádoba na pitie.") && await answerHidden());
 check("tlačidlo 3. nápovedy: „Ukázať odpoveď (−10 bodov)“", await evaluate(`!!${btnStart("Ukázať odpoveď")} && ${btnStart("Ukázať odpoveď")}.textContent.includes('−10 bodov')`));
 await clickExpr(btnStart("Ukázať odpoveď"), 800);
-check("nápoveda 3 ukáže odpoveď; História až po napísaní", plainText(await bodyText()).toLowerCase().includes(ANSWER_STEM) && (await saved())?.screen === "puzzle");
-check("F5 po nápovedách: tri nápovedy ostali", await reloadAndContinue() && (await saved())?.hintsUsed?.["kap2-fontana-darca"] === 3);
+check("nápoveda 3 ukáže odpoveď; História až po napísaní", (await bodyText()).includes(`Odpoveď: ${ANSWER}.`) && (await saved())?.screen === "puzzle");
+check("F5 po nápovedách: tri nápovedy ostali", await reloadAndContinue() && (await saved())?.hintsUsed?.["kap2-fontana-ganymedes"] === 3);
 
 // odpoveď s preklepom, bez diakritiky, veľkými písmenami
 await typeAnswer(TYPO); await click("Overiť", 1800);
 const sH = await saved();
 text = await bodyText();
 check("odpoveď s drobným preklepom a bez diakritiky: prijatá, 100 + 80 = 180 bodov, História", sH?.screen === "history" && sH.score === 180 && text.includes("Fontánu v roku 1888 mestu darovala Prvá bratislavská"), JSON.stringify({ s: sH?.screen, score: sH?.score }));
-check("História: text podľa zadania, bez artefaktu a „Ďalšej stopy“", text.includes("Pôvodný prúd vody z misky v Ganymedovej ruke sa po poslednej rekonštrukcii nezachoval.") && !text.includes("Získaný artefakt") && !text.includes("Ďalšia stopa"));
+check("História: text podľa zadania, bez artefaktu a „Ďalšej stopy“", text.includes(`Pôvodný prúd vody z ${ANSWER}a v Ganymedovej ruke sa po poslednej rekonštrukcii nezachoval.`) && !text.includes("Získaný artefakt") && !text.includes("Ďalšia stopa"));
 let f = await fountain();
 check("História: fontána s popisom pre čítačku, obrázok WebP, bez textu", f?.label === "Ganymedova fontána pred historickou budovou divadla" && f.href === "/images/chapter-two/fontana-ganymed.webp" && f.text === 0, JSON.stringify(f));
 check("História: fontána stmavená (skutočná priehľadnosť stmavenia 0,62, tmavá farba)", f?.lit === "false" && Math.abs(parseFloat(f.opacity) - 0.62) < 0.005 && f.fill === "rgb(4, 6, 11)", JSON.stringify(f));

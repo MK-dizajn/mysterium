@@ -294,8 +294,10 @@ Stav k 20. 11. 2026. Dokument opisuje, čo hra **robí dnes**. Návrh zmien je v
      - Fontána stojí priamo pred divadlom, preto karta nemá adresu, mapy ani navigáciu.
      - Po ťuknutí sa uloží príznak `kap2_fontana_prichod`, F5 sa ku karte nevráti.
   2. „Pátračova poznámka“ ako v scéne 1.
-  3. **Úloha:**
+  3. **Úloha** (zmena 23. 12. 2026: hráč hľadá, čo drží Ganymedes v zdvihnutej ruke; id `kap2-fontana-ganymedes`):
      - nápovedy −5, −5, −10 bodov, tretia „Ukázať odpoveď“,
+     - vlastný text zlej odpovede (`wrongText`),
+     - prijímaných je niekoľko slov podľa Miloša (iba v `acceptedAnswers`), iné slová nie,
      - úloha má `allowTypos`: odpustí diakritiku, veľké písmená aj drobné preklepy, rovnakým porovnaním ako otázka na miesto vo finále kapitoly I (`isAnswerAccepted`: od 5 znakov 1 preklep, od 10 znakov 2),
      - úlohy bez `allowTypos` (všetky ostatné) porovnávajú ako doteraz.
   4. **História miesta:**
