@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { getMapsSearchUrl } from "../../engine";
 import type { Scene, SceneArrival } from "../../types/game";
 import { ActionButton } from "../ui/ActionButton";
 import { ScreenContainer } from "../ui/ScreenContainer";
@@ -12,9 +13,9 @@ type SceneArrivalScreenProps = {
 };
 
 /**
- * Karta miesta pred scénou (kapitola II, scéna 2): miesto je hneď vedľa
- * predchádzajúceho, preto bez adresy, máp a navigácie. „Som pri …“ zapíše
- * príznak, takže F5 sa ku karte nevráti.
+ * Karta miesta pred scénou (kapitola II): bez adresy a navigácie. Scéna 2 je
+ * hneď vedľa, preto bez máp; scéna 3 má „Otvoriť v mapách“ iba podľa názvu
+ * (bez presného bodu). „Som pri …“ zapíše príznak, F5 sa ku karte nevráti.
  */
 export function SceneArrivalScreen({ scene, arrival, onArrive }: SceneArrivalScreenProps) {
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -48,6 +49,18 @@ export function SceneArrivalScreen({ scene, arrival, onArrive }: SceneArrivalScr
         </p>
 
         <div className="mt-6 flex flex-col gap-3">
+          {/* Mapy iba podľa názvu miesta (bez presného bodu), ak ich karta má. */}
+          {arrival.mapsLabel && arrival.mapsQuery && (
+            <a
+              data-arrival-maps
+              href={getMapsSearchUrl(arrival.mapsQuery)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex min-h-[54px] w-full items-center justify-center rounded-2xl border border-slate-600 bg-slate-900 px-5 py-4 text-sm font-black uppercase tracking-[0.1em] text-slate-100 transition hover:border-amber-300/40 hover:bg-slate-800 motion-reduce:transition-none"
+            >
+              {arrival.mapsLabel}
+            </a>
+          )}
           <ActionButton
             onClick={onArrive}
             className="motion-reduce:transition-none motion-reduce:active:scale-100"

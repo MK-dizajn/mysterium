@@ -1,4 +1,5 @@
 import {
+  getQuietStopStep,
   getSceneMiniGameState,
   isSceneMiniGameDone,
   type CodeItemInfo,
@@ -11,6 +12,7 @@ import type {
 } from "../../types/game";
 import { GameLayout } from "../layout/GameLayout";
 import { HistoryScreen } from "../screens/HistoryScreen";
+import { QuietMomentScreen, QuietSymbolScreen } from "../screens/QuietStopScreens";
 import { SceneMiniGameScreen } from "../screens/SceneMiniGameScreen";
 
 type HistoryFlowProps = {
@@ -30,6 +32,10 @@ type HistoryFlowProps = {
   onMiniGameStateChange: (state: MiniGameSavedState) => void;
   /** Hra skončila: vyriešená, alebo preskočená (free = bez pokuty pre čítačku). */
   onMiniGameComplete: (result: { skipped: boolean; free?: boolean }) => void;
+  /** Tichá zastávka: História prečítaná (ďalej tichý okamih). */
+  onQuietHistoryRead: () => void;
+  /** Tichá zastávka: tichý okamih skončil (scéna splnená, symbol). */
+  onQuietMomentDone: () => void;
   onContinue: () => void;
 };
 
@@ -47,9 +53,13 @@ export function HistoryFlow({
   onInspectItem,
   onMiniGameStateChange,
   onMiniGameComplete,
+  onQuietHistoryRead,
+  onQuietMomentDone,
   onContinue,
 }: HistoryFlowProps) {
   const sceneMiniGame = scene.minigame;
+  // Tichá zastávka: História → tichý okamih → symbol (podľa príznakov, F5).
+  const quietStep = getQuietStopStep(gameState, scene);
 
   return (
     <GameLayout
@@ -59,7 +69,21 @@ export function HistoryFlow({
       onOpenArtifacts={onOpenArtifacts}
       onOpenQuests={onOpenQuests}
     >
-      {sceneMiniGame && !isSceneMiniGameDone(gameState, scene) ? (
+      {quietStep === "moment" && scene.quietStop ? (
+        // Tichá zastávka: tichý okamih po Histórii miesta, potom symbol.
+        <QuietMomentScreen
+          scene={scene}
+          quietStop={scene.quietStop}
+          onContinue={onQuietMomentDone}
+        />
+      ) : quietStep === "symbol" && scene.quietStop && scene.symbolReward ? (
+        <QuietSymbolScreen
+          scene={scene}
+          symbol={scene.symbolReward}
+          continueLabel={scene.quietStop.continueLabel}
+          onContinue={onContinue}
+        />
+      ) : sceneMiniGame && !isSceneMiniGameDone(gameState, scene) ? (
         // Úloha je vyriešená: najprv mini hra, História miesta až po nej (príznak, F5).
         <SceneMiniGameScreen
           key={sceneMiniGame.id}
@@ -76,7 +100,7 @@ export function HistoryFlow({
           clue={clue}
           guidance={guidance}
           onInspectItem={onInspectItem}
-          onContinue={onContinue}
+          onContinue={quietStep === "history" ? onQuietHistoryRead : onContinue}
         />
       )}
     </GameLayout>

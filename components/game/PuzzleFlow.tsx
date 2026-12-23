@@ -3,6 +3,7 @@ import type {
   ChapterGuidance,
   GameAction,
   GameState,
+  PuzzleScene,
   Scene,
 } from "../../types/game";
 import { getHintsUsed } from "../../engine";
@@ -28,6 +29,8 @@ type PuzzleFlowProps = {
   /** Video Strážcu skončilo alebo bolo preskočené (tie isté akcie ako po rozhovore). */
   onCompleteGuardianVideo: (actions: GameAction[]) => void;
   onReadDetectiveNote: (flagId: string) => void;
+  /** Tichá zastávka: po pátračovej poznámke História miesta (bez úlohy). */
+  onEnterQuietStop: () => void;
   onRevealHint: () => void;
   onSolved: () => void;
 };
@@ -44,6 +47,7 @@ export function PuzzleFlow({
   onOpenNpcDialogue,
   onCompleteGuardianVideo,
   onReadDetectiveNote,
+  onEnterQuietStop,
   onRevealHint,
   onSolved,
 }: PuzzleFlowProps) {
@@ -166,16 +170,19 @@ export function PuzzleFlow({
           arrival={scene.arrival}
           onArrive={() => scene.arrival && onReadDetectiveNote(scene.arrival.seenFlagId)}
         />
-      ) : opening && !gameState.flags[opening.seenFlagId] ? (
+      ) : opening && (scene.quietStop || !gameState.flags[opening.seenFlagId]) ? (
         // Úvodná obrazovka scény (pátračova poznámka), príznak sa uloží ako pri zápise.
+        // Tichá zastávka nemá úlohu: po poznámke rovno História miesta.
         <SceneOpeningScreen
           scene={scene}
           opening={opening}
-          onContinue={() => onReadDetectiveNote(opening.seenFlagId)}
+          onContinue={() =>
+            scene.quietStop ? onEnterQuietStop() : onReadDetectiveNote(opening.seenFlagId)
+          }
         />
-      ) : (
+      ) : !scene.puzzle ? null : (
         <PuzzleScreen
-          scene={scene}
+          scene={scene as PuzzleScene}
           hintsUsed={getHintsUsed(gameState, scene)}
           arrivalRoute={arrivalRoute}
           guidance={guidance}

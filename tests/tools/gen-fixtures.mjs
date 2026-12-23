@@ -85,7 +85,7 @@ writeFileSync(
     itemDigits: Object.fromEntries(items.map((item) => [item.id, item.secretCode])),
     finaleAnswers: chapter.finale?.nextPlace?.acceptedAnswers ?? [],
     // nápovedy úloh (tretia obsahuje odpoveď) a špeciálne hlášky pre takmer správne odpovede
-    hints: Object.fromEntries(chapter.scenes.map((scene) => [scene.id, scene.puzzle.hints ?? []])),
+    hints: Object.fromEntries(chapter.scenes.map((scene) => [scene.id, scene.puzzle?.hints ?? []])),
     nearMisses: Object.fromEntries(chapter.scenes.map((scene) => [scene.id, scene.puzzle.nearMisses ?? []])),
     // riešenia číselníkov dátumu (mini hra predmetu), podľa id predmetu
     dateDials: Object.fromEntries(
@@ -95,8 +95,8 @@ writeFileSync(
     ),
     // kapitola II (od kroku 2a): odpovede a nápovedy úloh podľa id scény
     chapterTwo: {
-      answers: Object.fromEntries((game.chapters[1]?.scenes ?? []).map((scene) => [scene.id, scene.puzzle.acceptedAnswers ?? []])),
-      hints: Object.fromEntries((game.chapters[1]?.scenes ?? []).map((scene) => [scene.id, scene.puzzle.hints ?? []])),
+      answers: Object.fromEntries((game.chapters[1]?.scenes ?? []).map((scene) => [scene.id, scene.puzzle?.acceptedAnswers ?? []])),
+      hints: Object.fromEntries((game.chapters[1]?.scenes ?? []).map((scene) => [scene.id, scene.puzzle?.hints ?? []])),
       // číslice predmetov kapitoly II (od kroku 3b: minca z fontány), podľa id predmetu
       itemDigits: Object.fromEntries(
         (game.chapters[1]?.scenes ?? [])

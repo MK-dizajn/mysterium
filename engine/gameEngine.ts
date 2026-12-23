@@ -37,13 +37,15 @@ export function createNewGameState(): GameState {
 }
 
 export function getHintsUsed(gameState: GameState, scene: Scene): number {
-  return gameState.hintsUsed[scene.puzzle.id] ?? 0;
+  // Tichá zastávka nemá úlohu ani nápovedy.
+  return scene.puzzle ? gameState.hintsUsed[scene.puzzle.id] ?? 0 : 0;
 }
 
 export function revealHint(gameState: GameState, scene: Scene): GameState {
   const hintsUsed = getHintsUsed(gameState, scene);
 
   if (
+    !scene.puzzle ||
     gameState.flags[getPuzzleSolvedFlagId(scene)] ||
     hintsUsed >= scene.puzzle.hints.length
   ) {
@@ -196,6 +198,11 @@ export function solvePuzzle(
   scene: Scene,
   questDefinitions: Quest[]
 ): GameState {
+  // Tichá zastávka nemá úlohu: žiadne body (engine/quietStop.ts).
+  if (!scene.puzzle) {
+    return gameState;
+  }
+
   const solvedFlagId = getPuzzleSolvedFlagId(scene);
 
   if (gameState.flags[solvedFlagId]) {

@@ -310,11 +310,65 @@ export const chapterTwo: Chapter = {
       },
       nextReflection: "",
     },
+
+    /*
+     * Scéna 3 – Rybné námestie, pamätník holokaustu (23. 12. 2026): TICHÁ
+     * ZASTÁVKA. Bez úlohy, nápovedí, mini hry, bodov, pokuty, zvukov a
+     * predmetov. Karta miesta (mapy iba podľa názvu), pátračova poznámka,
+     * História miesta, tichý okamih a symbol „prázdny rám“ do Zápisníka
+     * symbolov. Nápis na pamätníku, mená autorov, počty ani presný názov
+     * pamätníka sa nepoužívajú (nie sú overené).
+     */
+    {
+      id: "rybne-namestie",
+      location: "Rybné námestie",
+      mapPoint: null,
+      title: "Rybné námestie",
+      cinematicText:
+        "Niektoré miesta sa nepýtajú. Pýtajú si ticho. Postav sa pred pamätník a chvíľu sa len pozeraj.",
+      voiceLine: "",
+      arrival: {
+        cardTitle: "Ďalšie miesto",
+        name: "Rybné námestie",
+        note: "Pár minút pešo od fontány.",
+        arriveLabel: "Som pri pamätníku",
+        seenFlagId: "kap2_ryby_prichod",
+        mapsLabel: "Otvoriť v mapách",
+        mapsQuery: "Rybné námestie, Bratislava",
+      },
+      opening: {
+        eyebrow: "Pátračova poznámka",
+        continueLabel: "Pokračovať",
+        seenFlagId: "kap2_ryby_poznamka_precitana",
+      },
+      quietStop: {
+        momentText: "Ak chceš, zostaň tu chvíľu ticho.",
+        continueLabel: "Pokračovať",
+        historyReadFlagId: "kap2_ryby_historia_precitana",
+        scoreLabel: "Tichá zastávka",
+      },
+      history: {
+        id: "kap2-ryby-historia",
+        title: "História miesta",
+        shortText: "",
+        fullText:
+          "Na tomto mieste stála neologická synagóga, postavená v rokoch 1893 až 1894 podľa návrhu Dezidera Milcha. V roku 1969 ju zbúrali, aby mohol vzniknúť Most SNP. Dnes tu stojí pamätník holokaustu.",
+      },
+      // Symbol bez náboženského znaku: obrys budovy bez budovy.
+      symbolReward: {
+        id: "prazdny-ram",
+        title: "Prázdny rám",
+        art: "emptyFrame",
+        alt: "Prázdny rám",
+        notice: "Do Zápisníka pribudol symbol: prázdny rám.",
+      },
+      nextReflection: "",
+    },
   ],
 
-  // Scéna 3 (Rybné námestie) ešte nie je: po scéne 2 dočasná karta.
+  // Scéna 4 (Most SNP) ešte nie je: po scéne 3 dočasná karta.
   upcoming: {
-    title: "Ďalšia zastávka: Rybné námestie – pripravujeme",
+    title: "Ďalšie miesto: Most SNP, pripravujeme",
     backLabel: "Späť do menu",
   },
 

@@ -144,7 +144,7 @@ check("pokuta za preskočenie mini hry scény je preč (engine)", !("getSceneMin
 // 5) obrazovky
 const page = read("app/page.tsx"), puzzle = read("components/screens/PuzzleScreen.tsx"), history = read("components/screens/HistoryScreen.tsx"), inv = read("components/screens/InventoryScreen.tsx"), menu = read("components/screens/ChapterMenuScreen.tsx"), flow = read("components/game/PuzzleFlow.tsx"), prologueScreen = read("components/screens/ChapterPrologueScreen.tsx"), css = read("app/globals.css");
 check("karta: „Som pri …“ iba keď kapitola má scény", /onArrive=\{\s*currentScene/.test(page) && /onArrive && prologue\.arriveLabel/.test(prologueScreen));
-check("úvodná obrazovka scény pred úlohou (príznak po „Pokračovať“)", /opening && !gameState\.flags\[opening\.seenFlagId\]/.test(flow) && flow.includes("<SceneOpeningScreen"));
+check("úvodná obrazovka scény pred úlohou (príznak po „Pokračovať“)", /opening && \(scene\.quietStop \|\| !gameState\.flags\[opening\.seenFlagId\]\)/.test(flow) && flow.includes("<SceneOpeningScreen"));
 check("úloha: vlastný text zlej odpovede, poznámka pod úlohou, bez prázdneho citátu", puzzle.includes("scene.puzzle.wrongText") && puzzle.includes("data-field-note") && /\{scene\.voiceLine && \(/.test(puzzle) && /\{!scene\.opening && \(/.test(puzzle));
 check("história: obrázok, symbol; artefakt a ďalšia stopa iba ak sú", history.includes("data-solved-image") && history.includes("data-symbol-reward") && /\{scene\.artifact && \(/.test(history) && /scene\.nextReflection \|\| clue \|\| scene\.route/.test(history));
 check("Inventár: Zápisník symbolov iba s nájdenými, Zápisník kódov iba so zámkami", /symbols\.length > 0 && <SymbolNotebook/.test(inv) && /codeNotebook\.length > 0 && <CodeNotebook/.test(inv));

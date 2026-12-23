@@ -2,7 +2,7 @@ import { getSceneMapsUrl, type CodeItemInfo } from "../../engine";
 import type { ChapterGuidance, InventoryItem, Scene } from "../../types/game";
 import { FountainArt } from "../chapter-two/FountainArt";
 import { StageLightsArt } from "../chapter-two/StageLightsArt";
-import { TheatreMaskArt } from "../chapter-two/TheatreMaskArt";
+import { SymbolArt } from "../chapter-two/SymbolArt";
 import { ShadowPlateArt } from "../items/ShadowPlateArt";
 import { ActionButton } from "../ui/ActionButton";
 import { RouteHint } from "../ui/RouteHint";
@@ -123,14 +123,14 @@ export function HistoryScreen({
           </SectionCard>
         )}
 
-        {/* Symbol do Zápisníka symbolov (kapitola II). */}
-        {scene.symbolReward && (
+        {/* Symbol do Zápisníka symbolov (kapitola II); tichá zastávka ho ukáže až po tichom okamihu. */}
+        {scene.symbolReward && !scene.quietStop && (
           <div
             data-symbol-reward={scene.symbolReward.id}
             role="status"
             className="flex items-center gap-4 rounded-2xl border border-amber-300/30 bg-amber-400/10 p-4"
           >
-            <TheatreMaskArt className="h-16 w-16 shrink-0" />
+            <SymbolArt art={scene.symbolReward.art} className="h-16 w-16 shrink-0" />
             <p className="text-[16px] font-bold leading-snug text-amber-100">
               {scene.symbolReward.notice}
             </p>

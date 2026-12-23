@@ -312,7 +312,7 @@ Stav k 20. 11. 2026. Dokument opisuje, čo hra **robí dnes**. Návrh zmien je v
   5. **História miesta:**
      - obrázok fontány rozsvietený a s prúdmi vody (História je až po mini hre),
      - text a karty „Pribudlo do Inventára: Minca z fontány“ (bez číslice) a „Pribudlo do Inventára: Tieňová doska II“ (pole `itemNotices`).
-  6. „Pokračovať“: dočasná karta „Ďalšia zastávka: Rybné námestie – pripravujeme“ a „Späť do menu“.
+  6. „Pokračovať“: scéna 3 „Rybné námestie“ (do kroku 4 tu bola dočasná karta).
 - **Body:** úloha 100 bodov (po troch nápovedách 80), bez artefaktu; preskočenie mini hry −10 bodov.
 - **Odmeny za mini hru** (nová udalosť `minigameDone`, aj pri preskočení; `completeSceneMiniGame` v `engine/minigames/stageLights.ts`):
   - **Minca z fontány** s číslicou (`secretCode`, pole `codeItemId` mini hry): po vyriešení je číslica nájdená, po preskočení odhalená s pokutou (`skipCodeDigit`). Číslica je iba v Inventári v podrobnostiach mince („Vyrytá číslica“, iba v kapitole bez zámkov); Zápisník kódov kapitoly II príde vo finále,
@@ -326,6 +326,23 @@ Stav k 20. 11. 2026. Dokument opisuje, čo hra **robí dnes**. Návrh zmien je v
   - hráč, ktorý pred krokom 3a skončil na dočasnej karte po scéne 1, sa pri načítaní hry presunie na kartu miesta scény 2 (`migrateUpcomingSaveToNextScene` v `engine/gameEngine.ts`, volá ju `loadRepairedGameState`),
   - hráč, ktorý v kroku 3a skončil na dočasnej karte po scéne 2, sa vráti na mini hru (doska II sa nezdvojí, minca pribudne),
   - body a symbol ostanú; pôvodné uloženie sa odloží ako pri prevode do finále.
+
+### Kapitola II – scéna 3 „Rybné námestie“, tichá zastávka (krok 4, 23. 12. 2026)
+
+- **Dáta:** `data/chapter-two.ts`, tretia scéna (`scenes[2]`, id `rybne-namestie`). Scéna nemá úlohu (`puzzle` je od kroku 4 nepovinné), nápovedy, mini hru, predmety, body ani pokutu. Má pole `quietStop` (typ `SceneQuietStop` v `types/game.ts`).
+- **Žiadna nová odpoveď ani číslica.** V hre nie je nápis na pamätníku, mená autorov, počet obetí ani presný názov pamätníka (nie sú overené).
+- **Priebeh** (herné jadro `engine/quietStop.ts`; postup sa ukladá iba príznakmi, F5 vráti na tú istú obrazovku):
+  1. **Karta miesta:** „Ďalšie miesto“, „Rybné námestie“, „Pár minút pešo od fontány.“, odkaz „Otvoriť v mapách“ a „Som pri pamätníku“.
+     - Mapy hľadajú iba podľa názvu „Rybné námestie, Bratislava“ (polia `mapsLabel` a `mapsQuery`, bez presného bodu), otvoria sa v novom okne. Karty bez týchto polí (scéna 2) mapy nemajú.
+  2. **Pátračova poznámka** ako v iných scénach; jej „Pokračovať“ (`enterQuietStop`) vedie rovno do Histórie miesta.
+  3. **História miesta:** text o neologickej synagóge (bez obrázka a bez karty symbolu). „Pokračovať“ zapíše príznak `kap2_ryby_historia_precitana` (`readQuietHistory`).
+  4. **Tichý okamih** (`components/screens/QuietStopScreens.tsx`): „Ak chceš, zostaň tu chvíľu ticho.“ a „Pokračovať“, ktoré je dostupné hneď. Po ňom je scéna splnená (`completeQuietStop`, rovnaký príznak ako vyriešená úloha).
+  5. **Symbol:** „Do Zápisníka pribudol symbol: prázdny rám.“ a „Pokračovať“. Symbol je v Zápisníku symbolov až od tohto kroku.
+  6. „Pokračovať“: dočasná karta „Ďalšie miesto: Most SNP, pripravujeme“ a „Späť do menu“.
+- **Bez zvukov, vibrácií a efektov:** text tichého okamihu a symbolu sa iba pomaly objaví (0,6 s, trieda `quiet-reveal` v `app/globals.css`), pri vypnutých animáciách hneď. Čítačka dostane iba texty (kresba symbolu je skrytá, text sa zameria).
+- **Symbol „prázdny rám“** (`components/chapter-two/EmptyFrameArt.tsx`, výber kresby `SymbolArt.tsx`): tenký prerušovaný mosadzný obrys jednoduchej budovy so stupňovitým štítom a čiara zeme; bez kupoly, oblúkov a náboženských znakov. Zástupná kresba v kóde.
+- **Body:** tichá zastávka body nepridá ani neuberie. Pre súhrn bodov po scénach (príde so záverom kapitoly II) vracia `getSceneScoreLabel` text „Tichá zastávka“ (pole `scoreLabel`), pri ostatných scénach `null`. Samotný súhrn zatiaľ nie je.
+- **Staré uloženie:** hráč, ktorý skončil na dočasnej karte po scéne 2, sa pri načítaní presunie na kartu miesta scény 3 (`migrateUpcomingSaveToNextScene`).
 
 ### Testy
 

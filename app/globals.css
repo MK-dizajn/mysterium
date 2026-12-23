@@ -2360,6 +2360,26 @@ body {
   }
 }
 
+/* Tichá zastávka (kapitola II, scéna 3): text sa iba pomaly objaví, bez pohybu. */
+.quiet-reveal {
+  animation: quiet-reveal-in 0.6s ease both;
+}
+
+@keyframes quiet-reveal-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quiet-reveal {
+    animation: none;
+  }
+}
+
 /* Rúry v mini hre: voda sa rozleje postupne (oneskorenie podľa poradia v style). */
 .fountain-pipe-water {
   transition: stroke 0.15s ease;

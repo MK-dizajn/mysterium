@@ -8048,3 +8048,29 @@ Odpoveď úlohy dodal Miloš počas kódovania. Prvé dve správy obsahovali iba
 - Celú sériu som nespúšťal. **Krok mení herné jadro, body a ukladanie, preto je celá séria potrebná** – podľa dohody na konci kapitoly II (spustí Miloš).
 
 **Server:** dočasný server zastavený, server pre mobil beží ďalej.
+
+## 23. 12. 2026 – Krok 4: kapitola II, scéna 3 „Rybné námestie“ – tichá zastávka
+
+**Zadanie (schválený návrh):** tichá zastávka bez úlohy, nápovedí, mini hry, bodov, pokuty, predmetov, zvukov a vibrácií. Žiadna nová odpoveď ani číslica. V hre nie je nápis na pamätníku, mená autorov, počet obetí ani presný názov pamätníka (nie sú overené). Súhrn bodov po scénach počká na záver kapitoly II; teraz iba označenie v dátach a funkcia s testom.
+
+**Čo pribudlo:**
+- **Karta miesta:** „Ďalšie miesto“, „Rybné námestie“, „Pár minút pešo od fontány.“, „Otvoriť v mapách“ (hľadanie iba podľa názvu „Rybné námestie, Bratislava“, bez presného bodu, nové okno) a „Som pri pamätníku“. Mapy na karte sa ukážu iba pri scéne, ktorá ich má v dátach (scéna 2 ich nemá).
+- **Pátračova poznámka** podľa zadania → **História miesta** (text podľa zadania) → **tichý okamih** „Ak chceš, zostaň tu chvíľu ticho.“ → **symbol** „Do Zápisníka pribudol symbol: prázdny rám.“ → dočasná karta „Ďalšie miesto: Most SNP, pripravujeme“.
+- Text tichého okamihu a symbolu sa iba pomaly objaví (0,6 s), pri vypnutých animáciách hneď. Čítačka dostane iba texty.
+- **Symbol „prázdny rám“:** zástupná kresba v kóde (prerušovaný mosadzný obrys jednoduchej budovy a čiara zeme, bez kupoly, oblúkov a náboženských znakov). V Zápisníku symbolov sú teraz maska a prázdny rám.
+- **Herné jadro:** úloha je pri scéne nepovinná; nový súbor `engine/quietStop.ts` (postup tichej zastávky iba príznakmi, F5 vráti na tú istú obrazovku). Funkcia `getSceneScoreLabel` vracia „Tichá zastávka“ pri scéne 3, inak nič – pre budúci súhrn bodov.
+- **Staré uloženie:** hráč na starej dočasnej karte po scéne 2 sa pri načítaní presunie na kartu miesta scény 3.
+- **Dokumenty:** `MECHANIKY-SUPIS` (nová časť o scéne 3), `KONTROLA-PRED-VYDANIM` (hlas, zástupná kresba symbolu, overenie máp a vety v teréne).
+
+**Chyby počas kroku:**
+- Po pridaní scény 3 padlo 5 kontrol v starších testoch (`kap2s1`, `kap2s2`), ktoré čakali dočasnú kartu hneď po scéne 2 a kartu miesta bez máp. Upravené podľa nového stavu.
+- Nový test `kap2s3` našiel číslicu v „textoch“ – bola to iba vnútorná značka príznaku (`kap2_…`), nie text na obrazovke. Test ju už nezapočítava.
+- Test v prehliadači hľadal „Pátračova poznámka“, ale na obrazovke je napísaná veľkými písmenami. Chyba testu, opravené.
+
+**Testy:**
+- typecheck OK, lint zmenených súborov OK.
+- **Node: 51 z 51 OK** (nový `kap2s3`: texty, mapy, žiadne čísla okrem rokov v Histórii, neoverené údaje, „Tichá zastávka“, priebeh, body bez zmeny, F5 na každom kroku, staré uloženie, bez zvukov a vibrácií, pomalé objavenie, kresba symbolu).
+- **Prehliadač** (port 3100): nový `kap2s3` v oboch režimoch OK (karta s mapami, poznámka, História, tichý okamih, symbol, Zápisník s 2 symbolmi, dočasná karta, F5 na každom kroku, žiadna vibrácia ani zvuk, rozloženie na 360 a 320 px). `kap2s2` v oboch režimoch OK, S1 OK.
+- Celú sériu som nespúšťal. Krok mení herné jadro a ukladanie, celá séria je potrebná na konci kapitoly II (spustí Miloš).
+
+**Server:** dočasný server zastavený, server pre mobil beží ďalej.

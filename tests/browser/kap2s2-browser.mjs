@@ -4,7 +4,7 @@
 // odpoveď s preklepom a bez diakritiky) → mini hra „Oživ fontánu“ (pokazené dielce, otáčanie,
 // klávesnica, nápovedy, F5, riešenie z fixtures, rozliatie vody, rozsvietenie, prúdy, minca) →
 // História miesta s rozsvietenou fontánou a kartami mince a Tieňovej dosky II → Inventár (číslica
-// iba pri minci) → dočasná karta „Rybné námestie – pripravujeme“ → menu „Rozohraná“. F5 na každom
+// iba pri minci) → karta miesta scény 3 „Rybné námestie“ → menu „Rozohraná“. F5 na každom
 // kroku. Na 320 px rozloženie a preskočenie mini hry s pokutou.
 // Odpovede sa berú z fixtures a kontroluje sa, že odpoveď scény 2 nie je pred vyriešením na obrazovke.
 const FX = await import("../tools/fixtures.mjs");
@@ -229,15 +229,17 @@ await evaluate(`document.querySelector('[data-inventory-row="minca-z-fontany"]')
 await shot("8-inventar-minca");
 await click("Späť k pátraniu", 1200);
 
-// dočasná karta
+// ďalej scéna 3 (karta miesta Rybného námestia)
+const s3Card = () => evaluate(`!!document.querySelector('[data-scene-arrival="rybne-namestie"]')`);
 await click("Pokračovať", 1500);
-check("„Pokračovať“: dočasná karta „Ďalšia zastávka: Rybné námestie – pripravujeme“ a „Späť do menu“", await evaluate(`!!document.querySelector('[data-chapter-upcoming]')`) && await h1() === "Ďalšia zastávka: Rybné námestie – pripravujeme" && JSON.stringify(await labels()) === JSON.stringify(["Späť do menu"]) && await layoutOk(360));
-await shot("9-pripravujeme");
-check("F5 na dočasnej karte: znova karta (nič sa nepresunie)", await reloadAndContinue() && await evaluate(`!!document.querySelector('[data-chapter-upcoming]')`) && (await saved())?.currentSceneIndex === 1);
-await click("Späť do menu", 1200);
+check("„Pokračovať“: karta miesta scény 3 „Rybné námestie“ (nie dočasná karta)", await s3Card() && !(await evaluate(`!!document.querySelector('[data-chapter-upcoming]')`)) && (await saved())?.currentSceneIndex === 2 && await layoutOk(360));
+await shot("9-scena-3");
+check("F5 na karte scény 3: znova karta", await reloadAndContinue() && await s3Card() && (await saved())?.currentSceneIndex === 2);
+await send("Page.reload"); await sleep(3000);
+await click("Kapitoly", 1200);
 const t2 = await tileInfo("II");
 check("menu: kapitola II „Rozohraná“ (nie „Dokončená“), 180 bodov", t2?.state === "inProgress" && t2.text.includes("Rozohraná") && t2.text.includes("180 bodov") && !t2.text.includes("Dokončená"), JSON.stringify(t2));
-check("menu „Pokračovať“: znova dočasná karta", await clickExpr(`[...document.querySelector('[data-chapter-tile="II"]').querySelectorAll('button')].find(b => b.textContent.trim() === 'Pokračovať')`, 1500) && await evaluate(`!!document.querySelector('[data-chapter-upcoming]')`));
+check("menu „Pokračovať“: znova karta scény 3", await clickExpr(`[...document.querySelector('[data-chapter-tile="II"]').querySelectorAll('button')].find(b => b.textContent.trim() === 'Pokračovať')`, 1500) && await s3Card());
 
 // ===== 320: rozloženie, odpoveď presne bez nápovedí (100 bodov)
 await send("Emulation.setDeviceMetricsOverride", { width: 320, height: 568, deviceScaleFactor: 1, mobile: true });

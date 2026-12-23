@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import type { ChapterGuidance, Scene } from "../../types/game";
+import type { ChapterGuidance, PuzzleScene } from "../../types/game";
 import {
   getHintCost,
   getSceneMapsUrl,
@@ -19,7 +19,8 @@ import { StoryCard } from "../ui/StoryCard";
 import { VoiceButton } from "../ui/VoiceButton";
 
 type PuzzleScreenProps = {
-  scene: Scene;
+  /** Scéna s úlohou (tichá zastávka sem nepríde). */
+  scene: PuzzleScene;
   hintsUsed: number;
   /** Cesta, ktorá hráča mala doviesť sem (z predchádzajúcej scény). */
   arrivalRoute?: string;

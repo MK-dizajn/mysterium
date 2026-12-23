@@ -1,5 +1,5 @@
 import type { CodeSymbol } from "../../types/game";
-import { TheatreMaskArt } from "../chapter-two/TheatreMaskArt";
+import { SymbolArt } from "../chapter-two/SymbolArt";
 import { SectionCard } from "./SectionCard";
 
 type SymbolNotebookProps = {
@@ -27,7 +27,7 @@ export function SymbolNotebook({ symbols }: SymbolNotebookProps) {
               data-symbol={symbol.id}
               className="flex w-24 flex-col items-center gap-1.5 rounded-xl border border-amber-300/25 bg-amber-400/5 p-2 text-center"
             >
-              {symbol.art === "theatreMask" && <TheatreMaskArt className="h-14 w-14" />}
+              <SymbolArt art={symbol.art} className="h-14 w-14" />
               <span className="text-xs font-bold leading-snug text-amber-100">
                 {symbol.title}
               </span>

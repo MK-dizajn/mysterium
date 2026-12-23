@@ -1,7 +1,7 @@
 // Test kroku 3a (23. 12. 2026): kapitola II, scéna 2 „Ganymedova fontána“ (bez mini hry).
 // Karta miesta bez máp („Som pri fontáne“) → pátračova poznámka → úloha (nápovedy, preklepy)
-// → História miesta so stmavenou fontánou → Tieňová doska II do Inventára → dočasná karta
-// „Rybné námestie – pripravujeme“. Uloženie na starej dočasnej karte po scéne 1 sa presunie na scénu 2.
+// → História miesta so stmavenou fontánou → Tieňová doska II do Inventára → scéna 3
+// „Rybné námestie“ (tichá zastávka). Uloženie na starej dočasnej karte po scéne 1 sa presunie na scénu 2.
 // Odpoveď úlohy sa v teste nepíše: berie sa z dát (acceptedAnswers).
 import { readFileSync, existsSync, readdirSync, statSync } from "node:fs";
 const ROOT = "C:/Users/milos/Documents/Projekty/mysterium/";
@@ -17,7 +17,7 @@ const scene = ch2.scenes[1];
 const pz = scene?.puzzle;
 
 // 1) dáta a schválené texty
-check("kapitola II: scéna 2 „Ganymedova fontána“ po scéne 1, bez artefaktu a bez bodu na mape", ch2.scenes.length === 2 && scene.id === "ganymedova-fontana" && scene.title === "Ganymedova fontána" && !scene.artifact && scene.mapPoint === null);
+check("kapitola II: scéna 2 „Ganymedova fontána“ po scéne 1, bez artefaktu a bez bodu na mape", ch2.scenes.length >= 3 && scene.id === "ganymedova-fontana" && scene.title === "Ganymedova fontána" && !scene.artifact && scene.mapPoint === null);
 check("karta miesta: „Ďalšie miesto“, „Ganymedova fontána“, veta, „Som pri fontáne“; bez adresy a máp", scene.arrival?.cardTitle === "Ďalšie miesto" && scene.arrival.name === "Ganymedova fontána" && scene.arrival.note === "Stojí priamo pred historickou budovou divadla." && scene.arrival.arriveLabel === "Som pri fontáne" && Boolean(scene.arrival.seenFlagId) && !("mapsQuery" in scene.arrival) && !("address" in scene.arrival) && !scene.route);
 check("pátračova poznámka podľa zadania", scene.cinematicText === "Najvyššia postava fontány niečo dvíha k oblohe. Postav sa tak, aby si ju dobre videl, a pozri sa jej do ruky." && scene.opening?.eyebrow === "Pátračova poznámka" && scene.opening.continueLabel === "Pokračovať" && Boolean(scene.opening.seenFlagId));
 check("úloha: otázka podľa zadania, id bez odpovede", pz.question === "Čo drží Ganymedes v zdvihnutej ruke? Napíš jedno slovo." && scene.investigation?.objective === pz.question && pz.id === "kap2-fontana-ganymedes");
@@ -26,7 +26,7 @@ check("zlá odpoveď: „Pozri sa na vrch fontány ešte raz.“", pz.wrongText 
 check("žiadny odkaz na preklad maďarského nápisu", ![scene.cinematicText, pz.question, ...pz.hints, pz.wrongText, scene.history.fullText].some(t => /maďar|preklad|nápis|podstav(ec|ca) a prečítaj/i.test(t)));
 // Odpoveď je v histórii (ukáže sa až po vyriešení) v tvare 2. pádu; v teste sa nepíše, berie sa z dát.
 check("história: text podľa zadania", scene.history.title === "História miesta" && scene.history.fullText === `Fontánu v roku 1888 mestu darovala Prvá bratislavská sporiteľňa, autorom je bratislavský rodák Viktor Tilgner. Na vrchole orol unáša Ganymeda, na podstavci deti s dunajskými rybami. Pôvodný prúd vody z ${pz.acceptedAnswers[0]}a v Ganymedovej ruke sa po poslednej rekonštrukcii nezachoval.`);
-check("dočasná karta po scéne 2: „Ďalšia zastávka: Rybné námestie – pripravujeme“", ch2.upcoming?.title === "Ďalšia zastávka: Rybné námestie – pripravujeme" && ch2.upcoming.backLabel === "Späť do menu");
+check("po scéne 2 ide scéna 3 „Rybné námestie“ (dočasná karta až po nej)", ch2.scenes[2]?.id === "rybne-namestie" && Boolean(ch2.upcoming?.title) && ch2.upcoming.backLabel === "Späť do menu");
 const rewardActions = (scene.events ?? []).flatMap(e => e.actions.map(a => ({ ...a, trigger: e.trigger }))).filter(a => a.type === "addInventoryItem");
 const plateAction = rewardActions.find(a => a.item.id === "tienova-doska-2");
 const plate = plateAction?.item;
@@ -164,8 +164,11 @@ check("preskočená čítačkou: bez pokuty, minca aj doska", freeSkipped.score 
 check("scéna 1: mini hra bez číslice ani predmetov ako doteraz", (() => { const a = E.solvePuzzle({ ...s, currentSceneIndex: 0, flags: {} }, scene1, ch2.quests); const b = E.completeSceneMiniGame(a, scene1, { skipped: true }); return b.score === a.score && b.inventory.length === a.inventory.length; })());
 check("ryba nie je v Zápisníku symbolov (iba maska zo scény 1)", JSON.stringify(E.getFoundSymbols(ch2, won).map(x => x.id)) === JSON.stringify(["divadelna-maska"]));
 const end = E.continueAfterHistory(won, ch2);
-check("„Pokračovať“ po Histórii: dočasná karta (koniec hotových scén)", end.screen === "finish");
-check("F5 na dočasnej karte po scéne 2: ostane", E.repairGameProgress(game, end) === end && E.migrateUpcomingSaveToNextScene(end, ch2) === end);
+check("„Pokračovať“ po Histórii: scéna 3 (karta miesta), body ostanú", end.screen === "puzzle" && end.currentSceneIndex === 2 && end.score === won.score);
+check("F5 na karte scény 3: ostane", E.repairGameProgress(game, end) === end && E.migrateUpcomingSaveToNextScene(end, ch2) === end);
+const oldEnd = { ...won, screen: "finish" };
+const movedTo3 = E.migrateUpcomingSaveToNextScene(oldEnd, ch2);
+check("staré uloženie na dočasnej karte po scéne 2: presun na scénu 3, body ostanú", movedTo3.screen === "puzzle" && movedTo3.currentSceneIndex === 2 && movedTo3.score === won.score);
 check("F5 v mini hre: ostane", E.repairGameProgress(game, solved) === solved && E.migrateUpcomingSaveToNextScene(solved, ch2) === solved);
 
 // staré uloženie z kroku 3a: dočasná karta po scéne 2 bez mini hry → späť na mini hru
@@ -185,7 +188,7 @@ check("presun sa robí pri načítaní uloženej hry", /migrateUpcomingSaveToNex
 // 6) obrazovky
 const flow = read("components/game/PuzzleFlow.tsx"), history = read("components/screens/HistoryScreen.tsx"), arrivalScreen = read("components/screens/SceneArrivalScreen.tsx"), css = read("app/globals.css"), fountain = read("components/chapter-two/FountainArt.tsx");
 check("karta miesta pred pátračovou poznámkou (príznak po „Som pri fontáne“)", /scene\.arrival && !gameState\.flags\[scene\.arrival\.seenFlagId\]/.test(flow) && flow.indexOf("<SceneArrivalScreen") < flow.indexOf("<SceneOpeningScreen") && arrivalScreen.includes("data-scene-arrival"));
-check("karta miesta bez máp a adresy", !/maps|href|address/i.test(arrivalScreen));
+check("karta miesta: mapy iba keď ich má scéna v dátach (scéna 2 nie), bez adresy", /arrival\.mapsLabel && arrival\.mapsQuery/.test(arrivalScreen) && !/address/i.test(arrivalScreen) && !scene.arrival.mapsLabel);
 check("História: fontána rozsvietená (História je až po mini hre) a karty predmetov z dát", /scene\.solvedImage\?\.art === "fountain"/.test(history) && /<FountainArt\s+lit=\{Boolean\(scene\.minigame\)\}/.test(history) && history.includes("data-item-notice"));
 const page = read("app/page.tsx"), historyFlow = read("components/game/HistoryFlow.tsx"), frame = read("components/minigames/MiniGame.tsx"), inventory = read("components/screens/InventoryScreen.tsx"), game2 = read("components/minigames/FountainPipesGame.tsx");
 check("koniec mini hry posiela výsledok (preskočenie, čítačka) do herného jadra", /onMiniGameComplete=\{\(result\) =>[\s\S]{0,200}completeSceneMiniGame\(\s*currentState,\s*currentScene,\s*result,\s*currentChapter\.quests\s*\)/.test(page) && /onMiniGameComplete: \(result: \{ skipped: boolean; free\?: boolean \}\) => void/.test(historyFlow));

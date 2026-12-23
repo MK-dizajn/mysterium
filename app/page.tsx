@@ -65,6 +65,9 @@ import {
   markCodeDigitFound,
   setMinigameState,
   completeSceneMiniGame,
+  completeQuietStop,
+  enterQuietStop,
+  readQuietHistory,
   skipCodeDigit,
   markFinalePhotoAssembled,
   openFinaleChest,
@@ -570,6 +573,11 @@ export default function Home() {
               },
             }));
           }}
+          onEnterQuietStop={() => {
+            setGameState((currentState) =>
+              enterQuietStop(currentState, currentScene)
+            );
+          }}
           onRevealHint={() => {
             setGameState((currentState) =>
               revealHint(currentState, currentScene)
@@ -634,6 +642,16 @@ export default function Home() {
                 result,
                 currentChapter.quests
               )
+            );
+          }}
+          onQuietHistoryRead={() => {
+            setGameState((currentState) =>
+              readQuietHistory(currentState, currentScene)
+            );
+          }}
+          onQuietMomentDone={() => {
+            setGameState((currentState) =>
+              completeQuietStop(currentState, currentScene)
             );
           }}
           onContinue={() => {

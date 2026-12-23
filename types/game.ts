@@ -621,7 +621,14 @@ export type Scene = {
   guardianVideo?: GuardianVideo;
   npcGate?: NpcGate;
 
-  puzzle: Puzzle;
+  /** Úloha scény; tichá zastávka (`quietStop`) ju nemá. */
+  puzzle?: Puzzle;
+  /**
+   * Tichá zastávka (kapitola II, scéna 3): bez úlohy, nápovedí, mini hry,
+   * bodov, zvukov a predmetov. Po pátračovej poznámke História miesta, tichý
+   * okamih a symbol do Zápisníka symbolov.
+   */
+  quietStop?: SceneQuietStop;
   history: CodexEntry;
   /** Artefakt za scénu (scéna kapitoly II môže byť bez artefaktu). */
   artifact?: Artifact;
@@ -657,7 +664,24 @@ export type SceneArrival = {
   arriveLabel: string;
   /** Príznak v uložení: hráč je na mieste. */
   seenFlagId: string;
+  /** Tlačidlo do máp (iba hľadanie podľa názvu, bez presného bodu); bez neho karta nemá mapy. */
+  mapsLabel?: string;
+  mapsQuery?: string;
 };
+
+/** Tichá zastávka: bez úlohy a bodov, iba texty a tlačidlo „Pokračovať“ hneď. */
+export type SceneQuietStop = {
+  /** Text tichého okamihu po Histórii miesta. */
+  momentText: string;
+  continueLabel: string;
+  /** Príznak: hráč prečítal Históriu miesta (F5 sa k nej nevráti). */
+  historyReadFlagId: string;
+  /** Čo sa ukáže v súhrne bodov namiesto bodov („Tichá zastávka“). */
+  scoreLabel: string;
+};
+
+/** Scéna s úlohou (všetky okrem tichých zastávok). */
+export type PuzzleScene = Scene & { puzzle: Puzzle };
 
 /** Hláška o predmete, ktorý hráč dostal za scénu (karta v Histórii miesta). */
 export type SceneItemNotice = {
@@ -679,7 +703,7 @@ export type CodeSymbol = {
   id: string;
   title: string;
   /** Kresba symbolu v kóde. */
-  art: "theatreMask";
+  art: "theatreMask" | "emptyFrame";
   /** Popis kresby pre čítačku obrazovky. */
   alt: string;
   /** Hláška po získaní symbolu. */
