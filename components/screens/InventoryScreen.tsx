@@ -9,6 +9,7 @@ import type {
   FinalePhoto,
   InventoryItem,
 } from "../../types/game";
+import { CoinViewer } from "../chapter-two/CoinViewer";
 import { FinaleDialog } from "../finale/FinaleDialog";
 import { SHADOW_PLATE_VIEW, ShadowPlateArt } from "../items/ShadowPlateArt";
 import { ZoomPanViewer } from "../items/ZoomPanViewer";
@@ -133,6 +134,8 @@ export function InventoryScreen({
   const [openFragment, setOpenFragment] = useState<{ index: number; title: string } | null>(null);
   // Predmet s kresbou na prezretie (tieňová doska): zväčšiť a posúvať.
   const [openView, setOpenView] = useState<InventoryItem | null>(null);
+  // Minca (kapitola II): 3D okno mince, rubom s vyrytou číslicou.
+  const [openCoin, setOpenCoin] = useState<InventoryItem | null>(null);
   const ownedItemIds = inventory.map((item) => item.id);
   const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({});
   const notebookSlots = codeNotebook.flatMap((lock) => lock.slots);
@@ -146,7 +149,7 @@ export function InventoryScreen({
     const data = getItemData(item.id);
 
     return data
-      ? { ...item, title: data.title, description: data.description, view: data.view }
+      ? { ...item, title: data.title, description: data.description, view: data.view, coinView: data.coinView }
       : item;
   }).sort((firstItem, secondItem) => {
     const firstOrder = firstItem.evidenceOrder ?? Number.MAX_SAFE_INTEGER;
@@ -282,6 +285,19 @@ export function InventoryScreen({
                         </button>
                       )}
 
+                      {/* Minca: 3D okno mince (bez 3D obrázok rubu a veta s číslicou). */}
+                      {item.coinView && item.secretCode && (
+                        <button
+                          id={`inventory-coin-${item.id}`}
+                          type="button"
+                          onClick={() => setOpenCoin(item)}
+                          aria-label={`Prezrieť: ${item.title}`}
+                          className={ROW_BUTTON}
+                        >
+                          Prezrieť
+                        </button>
+                      )}
+
                       {/* Kreslený predmet (tieňová doska): zväčšiť a posúvať, bez otáčania. */}
                       {item.view && (
                         <button
@@ -389,6 +405,14 @@ export function InventoryScreen({
             />
           </ZoomPanViewer>
         </FinaleDialog>
+      )}
+
+      {openCoin && (
+        <CoinViewer
+          item={openCoin}
+          returnFocusId={`inventory-coin-${openCoin.id}`}
+          onClose={() => setOpenCoin(null)}
+        />
       )}
     </ScreenContainer>
   );

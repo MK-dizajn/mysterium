@@ -72,6 +72,7 @@ export function HistoryScreen({
           <div data-solved-image className="overflow-hidden rounded-2xl border border-amber-300/20 bg-[#0d0b08]">
             <FountainArt
               lit={Boolean(scene.minigame)}
+              coin={scene.minigame?.codeItemId ? "resting" : undefined}
               label={scene.solvedImage.alt}
               className="block h-auto w-full"
             />

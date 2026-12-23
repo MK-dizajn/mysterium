@@ -324,6 +324,17 @@ export type InventoryItem = {
    * otáčania). Predmet bez číslice kódu, napríklad tieňová doska.
    */
   view?: ItemView;
+  /**
+   * Minca na prezretie v 3D okne mince (kapitola II, minca z fontány): otvorí
+   * sa rubom s vyrytou číslicou (`secretCode`). Bez 3D obrázok rubu a veta.
+   */
+  coinView?: CoinView;
+};
+
+/** Minca v okne mince: líce s osemcípou hviezdou, rub s vyrytou číslicou. */
+export type CoinView = {
+  /** Popis mince pre čítačku obrazovky (bez číslice). */
+  alt: string;
 };
 
 /** Kreslený predmet na prezretie v Inventári. */

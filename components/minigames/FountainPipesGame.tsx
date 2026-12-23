@@ -265,7 +265,7 @@ export function FountainPipesGame({ spec, values, onChange, onSolved }: Fountain
         <div className="overflow-hidden rounded-2xl border border-amber-300/20 bg-[#0d0b08]">
           <FountainArt
             lit={isLit}
-            coin
+            coin="falling"
             label="Ganymedova fontána ožila, voda tečie a do bazéna padá minca"
             className="block h-auto w-full"
           />

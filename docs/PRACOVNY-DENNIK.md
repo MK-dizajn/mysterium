@@ -8074,3 +8074,34 @@ Odpoveď úlohy dodal Miloš počas kódovania. Prvé dve správy obsahovali iba
 - Celú sériu som nespúšťal. Krok mení herné jadro a ukladanie, celá séria je potrebná na konci kapitoly II (spustí Miloš).
 
 **Server:** dočasný server zastavený, server pre mobil beží ďalej.
+
+## 23. 12. 2026 – Scéna 2 „Ganymedova fontána“: realistickejšia voda a 3D minca
+
+**Zadanie (schválený návrh):** voda po mini hre kreslená kódom (pramienky, kvapky, hmla, rozstrek, kruhy), s ohľadom na výkon mobilu a Safari, pri vypnutých animáciách bez pohybu. Na mincu sa dá ťuknúť (aj Tab a Enter) a otvorí sa v 3D okne rubom s vyrytou číslicou, otáča sa prstom. Líce: osemcípa hviezda s bodkovaným okrajom (nie šesťcípa), bez textu a čísel. Minca leží v bazéne aj v Histórii. Náhrada pre `?bez3d`, vypnuté animácie a čítačku: obrázok rubu a veta s číslicou. Číslica iba z dát za behu. Spoločné súbory kapitoly I sa nemenia.
+
+**Čo pribudlo:**
+- **Voda** (`components/chapter-two/FountainWater.tsx`, plátno nad obrázkom namiesto starých čiar):
+  - oblúky priamo z nádoby v Ganymedovej ruke (dva dozadu, dva tenšie dopredu), končia na úrovni hornej obruče,
+  - z nádrže tečie voda cez zvieratká na okraji (jašterice, žaba, korytnačka, krab v strede) do bazéna,
+  - pramienky s rôznou rýchlosťou a priesvitnosťou, odlesky, kvapky, rozstrek, kruhy a hmla; hladina bazéna sa jemne vlní a trblieta,
+  - strop 40 častíc na mobile (70 na väčšej obrazovke) a 12 kruhov, asi 40 snímok za sekundu, ostrosť najviac 1,5; kreslenie sa zastaví pri skrytej stránke, odrolovaní a otvorenom okne mince,
+  - pri vypnutých animáciách jeden pokojný obrázok.
+- **Okno mince** (`CoinViewer.tsx`, 3D `coin3d/Coin3DView.tsx`, kresba `coinArt.ts`): otvorí sa z mince v mini hre, z mince v Histórii (aj po preskočení mini hry) a cez „Prezrieť“ v Inventári. 3D minca rubom k hráčovi, otáčanie prstom aj šípkami. Používa spoločné 3D diely kapitoly I iba ako súčasti, bez ich zmeny. 3D sa stiahne až pri prvom otvorení.
+- Minca z dát scény: `engine/sceneItems.ts` (`getSceneCodeItem`), pole `coinView` pri minci (`types/game.ts`, `data/chapter-two.ts`).
+- Upravené obrazovky: `FountainArt` (plátno s vodou, tlačidlo mince), `HistoryScreen` (minca leží v bazéne), `HistoryFlow` (dodá mincu obrázku fontány), `FountainPipesGame` (padajúca minca), `InventoryScreen` („Prezrieť“ pri minci). Spoločný rám mini hier a 3D diely kapitoly I sa nemenili.
+- **Dokumenty:** `MECHANIKY-SUPIS` (voda a okno mince), `KONTROLA-PRED-VYDANIM` (vyskúšať vodu a 3D mincu na Androide a iPhone).
+- **Úpravy podľa Miloša počas práce** (pozeral na mobile): voda priamo z nádoby v ruke, viac vody vpredu, pohyb hladiny v bazéne; oblúky končia na úrovni obruče, ďalej voda cez zvieratká na okraji; dva stredné oblúky posunuté vyššie.
+
+**Chyby počas kroku:**
+- Kontrola úniku číslice v teste bola príliš široká (zachytila hrúbku čiary v kresbe, nie číslicu). Zúžená na text a priradenia.
+- Test v prehliadači najprv neposielal klávesy Tab a Enter tak, ako ich Chrome čaká. Opravené v teste.
+- Prvá verzia vody bola na mobile príliš jemná (kvapky a hmla takmer neviditeľné). Zväčšené.
+- Pri prvom zápise do Inventára cez skript prekážali konce riadkov Windows; zmena urobená nástrojom Edit.
+
+**Testy:**
+- typecheck OK, lint zmenených súborov OK.
+- **Node: 51 z 51 OK.** `kap2s2` rozšírený (voda: časti, stropy, zastavenie, vypnuté animácie, Safari; minca: dáta, okno, 3D rubom, hviezda s 8 lúčmi, číslica iba z dát, tlačidlo, Inventár).
+- **Prehliadač** (port 3100): `kap2s2` v oboch režimoch (voda tečie aj stojí, zastavenie pri skrytej stránke, snímky za sekundu, minca Tab a Enter v mini hre, v Histórii, po preskočení na 320 px aj v Inventári, 3D rubom, ťahanie a šípky, obrázok a veta pri vypnutých animáciách aj `?bez3d`, zameranie späť, F5).
+- Mini hry ani 3D predmety kapitoly I som nespúšťal: spoločné súbory kapitoly I (rám mini hier, 3D diely) sa nezmenili. Celú sériu som nespúšťal.
+
+**Server:** dočasný server zastavený, server pre mobil beží ďalej.

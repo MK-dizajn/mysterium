@@ -1,5 +1,6 @@
 import {
   getQuietStopStep,
+  getSceneCodeItem,
   getSceneMiniGameState,
   isSceneMiniGameDone,
   type CodeItemInfo,
@@ -10,6 +11,7 @@ import type {
   MiniGameSavedState,
   Scene,
 } from "../../types/game";
+import { FountainCoinProvider } from "../chapter-two/FountainCoinContext";
 import { GameLayout } from "../layout/GameLayout";
 import { HistoryScreen } from "../screens/HistoryScreen";
 import { QuietMomentScreen, QuietSymbolScreen } from "../screens/QuietStopScreens";
@@ -69,6 +71,8 @@ export function HistoryFlow({
       onOpenArtifacts={onOpenArtifacts}
       onOpenQuests={onOpenQuests}
     >
+      {/* Minca z fontány pre obrázok fontány (mini hra aj História): ťuknutím sa otvorí. */}
+      <FountainCoinProvider value={getSceneCodeItem(scene)}>
       {quietStep === "moment" && scene.quietStop ? (
         // Tichá zastávka: tichý okamih po Histórii miesta, potom symbol.
         <QuietMomentScreen
@@ -103,6 +107,7 @@ export function HistoryFlow({
           onContinue={quietStep === "history" ? onQuietHistoryRead : onContinue}
         />
       )}
+      </FountainCoinProvider>
     </GameLayout>
   );
 }

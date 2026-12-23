@@ -271,6 +271,8 @@ export const chapterTwo: Chapter = {
                 title: "Minca z fontány",
                 icon: "🪙",
                 description: "Stará minca. Na rube je vyrytá číslica.",
+                // 3D okno mince (rub s číslicou, líce s osemcípou hviezdou).
+                coinView: { alt: "Minca z fontány" },
                 secretCode: "3",
               },
             },
