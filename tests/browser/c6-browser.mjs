@@ -17,9 +17,10 @@ const sound = () => evaluate(`(() => { const b = ${soundBtn}; return b ? { label
 const bodyText = () => evaluate(`document.body.innerText.replace(/\\s+/g, ' ')`);
 async function load(patch, clearSound = true) {
   await send("Page.navigate", { url: appUrl }); await sleep(2500);
-  await evaluate(`localStorage.removeItem("mysterium-progress-v2"); ${clearSound ? 'localStorage.removeItem("mysterium-sound-muted");' : ""} localStorage.setItem("mysterium-progress-v2", ${JSON.stringify(JSON.stringify({ ...base, currentSceneIndex: 0, currentActId: "act-1", ...patch }))}); true`);
+  // nová návšteva (aj pamäť karty sa zmaže, od 24. 12. 2026) → úvod „Pokračovať v kapitole I“
+  await evaluate(`sessionStorage.clear(); localStorage.removeItem("mysterium-progress-v2"); ${clearSound ? 'localStorage.removeItem("mysterium-sound-muted");' : ""} localStorage.setItem("mysterium-progress-v2", ${JSON.stringify(JSON.stringify({ ...base, currentSceneIndex: 0, currentActId: "act-1", ...patch }))}); true`);
   await send("Page.reload"); await sleep(3000);
-  await evaluate(`[...document.querySelectorAll('button')].find(b => ['Pokračovať', 'Pokračovať v pátraní'].includes(b.textContent.trim()))?.click()`); await sleep(2500);
+  await evaluate(`[...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Pokračovať v kapitole I')?.click()`); await sleep(2500);
 }
 
 await send("Page.enable"); await send("Runtime.enable");

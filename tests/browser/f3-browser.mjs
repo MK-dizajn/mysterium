@@ -54,7 +54,8 @@ async function type(text) {
 }
 async function fresh(save) {
   await send("Page.navigate", { url: appUrl }); await sleep(2500);
-  await evaluate(`localStorage.clear(); ${save ? `localStorage.setItem("mysterium-progress-v2", ${JSON.stringify(save)});` : ""} true`);
+  // nová návšteva (aj pamäť karty sa zmaže, od 24. 12. 2026) → úvod
+  await evaluate(`localStorage.clear(); sessionStorage.clear(); ${save ?`localStorage.setItem("mysterium-progress-v2", ${JSON.stringify(save)});` : ""} true`);
   await send("Page.reload"); await sleep(3000);
 }
 
@@ -68,7 +69,7 @@ for (const [W, H] of [[320, 568], [360, 740]]) {
   await fresh(null);
   check(`${W}: bez uloženej hry „Kapitoly“, „Mám kód“`, JSON.stringify(await labels()) === JSON.stringify(["Kapitoly", "Mám kód"]), JSON.stringify(await labels()));
   await fresh(save);
-  check(`${W}: s uloženou hrou „Pokračovať“, „Kapitoly“, „Mám kód“`, JSON.stringify(await labels()) === JSON.stringify(["Pokračovať", "Kapitoly", "Mám kód"]), JSON.stringify(await labels()));
+  check(`${W}: s uloženou hrou „Pokračovať v kapitole I“, „Kapitoly“, „Mám kód“`, JSON.stringify(await labels()) === JSON.stringify(["Pokračovať v kapitole I", "Kapitoly", "Mám kód"]), JSON.stringify(await labels()));
   const k = await evaluate(`(() => { const b = ${btn("Mám kód")}; const r = b.getBoundingClientRect(); return [Math.round(r.height), getComputedStyle(b).backgroundColor, Math.round(r.bottom)]; })()`);
   check(`${W}: „Mám kód“ tmavé, aspoň 44 px`, k[0] >= 44 && k[1] === "lab(7.78673 1.82346 -15.0537)", JSON.stringify(k));
   check(`${W}: úvodná obrazovka bez posúvania do strany`, await evaluate(`document.documentElement.scrollWidth <= ${W}`));
@@ -106,7 +107,7 @@ check("potom „Vydaj sa k Academii Istropolitane“ so štítkom „Odomknuté 
 check("uložená hra: akt II, 300 bodov, príznak kódu", s1?.screen === "intro" && s1.currentActId === "act-2" && s1.score === 300 && s1.flags?.["unlocked_by_code_kapitola-1-akt-2"] === true, JSON.stringify(s1 && [s1.screen, s1.currentActId, s1.score]));
 await shot("4-vydaj-sa");
 await send("Page.reload"); await sleep(3000);
-check("F5 → „Pokračovať“ → „Vydaj sa k Academii…“", await click("Pokračovať", 2500) && (await bodyText()).includes("Vydaj sa k Academii Istropolitane"));
+check("F5 → rovno „Vydaj sa k Academii…“ (bez úvodu)", !(await labels()).includes("Mám kód") && (await bodyText()).includes("Vydaj sa k Academii Istropolitane"));
 
 // ===== s uloženou hrou: potvrdenie
 await fresh(save);

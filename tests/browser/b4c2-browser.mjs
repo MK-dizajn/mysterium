@@ -78,7 +78,8 @@ async function setDigit2D(lock, index, value) {
 }
 const digit2D = (lock, index) => evaluate(`(() => { const b = [...document.querySelectorAll('button')].find(b => (b.getAttribute('aria-label') ?? '').startsWith('Zámok ${lock}, číslica ${index}:')); return b ? Number(b.getAttribute('aria-label').split(': ')[1]) : -1; })()`);
 const click2DUnlock = () => evaluate(`(() => { const b = [...document.querySelectorAll('button')].filter(b => b.textContent.trim() === 'Odomknúť zámok' && !${ROOT}?.contains(b)).find(b => b.checkVisibility()); if (!b) return false; b.click(); return true; })()`);
-const enterChest = async () => { await send("Page.reload"); await sleep(3500); await evaluate(`[...document.querySelectorAll('button')].find(b => ['Pokračovať', 'Pokračovať v pátraní'].includes(b.textContent.trim()))?.click()`); await sleep(1500); if (await evaluate(`(() => { const b = [...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Otvoriť truhlicu'); b?.click(); return !!b; })()`)) await sleep(2500); };
+// nová návšteva (aj pamäť karty sa zmaže, od 24. 12. 2026) → úvod „Pokračovať v kapitole I“
+const enterChest = async () => { await evaluate(`sessionStorage.clear(); true`); await send("Page.reload"); await sleep(3500); await evaluate(`[...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Pokračovať v kapitole I')?.click()`); await sleep(1500); if (await evaluate(`(() => { const b = [...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Otvoriť truhlicu'); b?.click(); return !!b; })()`)) await sleep(2500); };
 const save = () => evaluate(`localStorage.getItem("mysterium-progress-v2")`);
 const noCodes = async () => !FX.anyLockCodeRegex().test((await text()).replace(/\n/g, " "));
 

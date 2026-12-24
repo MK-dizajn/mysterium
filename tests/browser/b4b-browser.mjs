@@ -36,9 +36,10 @@ await send("Fetch.enable", { patterns: [{ urlPattern: "*/videos/strazca-truhlica
 await send("Emulation.setDeviceMetricsOverride", { width: 360, height: 900, deviceScaleFactor: 1, mobile: true });
 if (reduced === "reduced") await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
 await send("Page.navigate", { url: appUrl }); await sleep(3000);
-await evaluate(`localStorage.clear(); localStorage.setItem("mysterium-progress-v2", ${JSON.stringify(readFileSync(savePath, "utf8"))}); true`);
+// nová návšteva (aj pamäť karty sa zmaže) → úvod „Pokračovať v kapitole I“
+await evaluate(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem("mysterium-progress-v2", ${JSON.stringify(readFileSync(savePath, "utf8"))}); true`);
 await send("Page.reload"); await sleep(3000);
-await evaluate(`[...document.querySelectorAll('button')].find(b => ['Pokračovať', 'Pokračovať v pátraní'].includes(b.textContent.trim()))?.click()`); await sleep(1000);
+await evaluate(`[...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Pokračovať v kapitole I')?.click()`); await sleep(1000);
 await clickText("Otvoriť truhlicu"); await sleep(1200);
 check("„Otvoriť truhlicu“ vedie na obrazovku truhlice", (await text()).toLowerCase().includes(CHEST_TITLE));
 check("úvod z dát", (await text()).includes("Tri zámky, tri trojice číslic."));
@@ -61,8 +62,8 @@ await scrollTo('[role=group][aria-label^="Zámok I –"]'); await shot("2-zly-ko
 await setCode("I", FX.lockCode("I")); await clickText("Odomknúť zámok"); await sleep(400);
 // od B4c-2 nový text hlášky
 check("správny kód I: „Gratulujem, zámok sa otvoril. Pokračuj ďalším zámkom.“, zámok I odomknutý", (await text()).includes("Gratulujem, zámok sa otvoril. Pokračuj ďalším zámkom.") && (await lockState("I")).includes("odomknutý"));
-await send("Page.reload"); await sleep(3000);
-await evaluate(`[...document.querySelectorAll('button')].find(b => ['Pokračovať', 'Pokračovať v pátraní'].includes(b.textContent.trim()))?.click()`); await sleep(1000);
+// F5 (od 24. 12. 2026) vráti rovno do hry, bez úvodu
+await send("Page.reload"); await sleep(4000);
 check("F5: obrazovka truhlice, zámok I ostal odomknutý, na rade II", (await text()).toLowerCase().includes(CHEST_TITLE) && (await lockState("I")).includes("odomknutý") && await evaluate(`[...document.querySelectorAll('button')].some(b => (b.getAttribute('aria-label') ?? '').startsWith('Zámok II, číslica 1') && !b.disabled)`));
 
 // zápisník: Prezrieť
@@ -91,8 +92,7 @@ check("otvorenie: text a štvrtý útržok z dát", (await text()).includes("Vek
 await scrollTo('.finale-chest'); await shot("5-otvorena");
 const frag4 = async () => evaluate(`JSON.parse(localStorage.getItem("mysterium-progress-v2")).inventory.filter(i => i.id === "torn-photo-fragment-chest").length`);
 check("štvrtý útržok v uložení práve raz", (await frag4()) === 1);
-await send("Page.reload"); await sleep(3000);
-await evaluate(`[...document.querySelectorAll('button')].find(b => ['Pokračovať', 'Pokračovať v pátraní'].includes(b.textContent.trim()))?.click()`); await sleep(1200);
+await send("Page.reload"); await sleep(4200);
 check("F5 po otvorení: otvorená truhlica s útržkom a tlačidlom pokračovania", (await text()).includes("Posledný útržok, ktorý pátrač ukryl pod zámkami.") && await evaluate(`[...document.querySelectorAll('button')].some(b => b.textContent.trim() === 'Prijať útržok')`)); // nápis od D5
 await clickText("Prijať útržok"); await sleep(1000);
 check("„Prijať útržok a pokračovať“ vedie na fotografiu (od B5), útržok stále raz", (await text()).toLowerCase().includes("historická fotografia") && (await frag4()) === 1);

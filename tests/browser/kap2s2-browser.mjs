@@ -66,9 +66,10 @@ const STEMS = [...new Set(ALL_ANSWERS.map(a => a.toLowerCase().slice(0, -1)))];
 const PLAIN_STEMS = [...new Set(STEMS.map(plainText).filter(s => s.length >= 4))];
 const answerHidden = () => evaluate(`(() => { const t = (document.body.innerText + ' ' + [...document.querySelectorAll('[aria-label], [alt]')].map(e => (e.getAttribute('aria-label') ?? '') + ' ' + (e.getAttribute('alt') ?? '')).join(' ')).toLowerCase(); const p = t.normalize('NFD').replace(/\\p{M}/gu, ''); const at = (s, x) => new RegExp('(?<!\\\\p{L})' + x, 'u').test(s); return !${JSON.stringify(STEMS)}.some(x => at(t, x)) && !${JSON.stringify(PLAIN_STEMS)}.some(x => at(p, x)); })()`);
 check("fixtures: 6 odpovedí scény 2, kontrola úniku ich pozná", ALL_ANSWERS.length === 6 && STEMS.length === 6);
-async function reloadAndContinue() {
+// Od 24. 12. 2026: F5 počas hry vráti rovno do hry (bez úvodu a bez „Pokračovať“).
+async function reloadF5() {
   await send("Page.reload"); await sleep(3000);
-  return (await labels())[0] === "Pokračovať" && await click("Pokračovať", 1500);
+  return !(await labels()).includes("Mám kód") && !(await evaluate(`!!document.querySelector('[data-chapter-tile]')`));
 }
 async function typeAnswer(text) {
   await evaluate(`(() => { const i = document.querySelector('main input[type="text"], main input:not([type])'); i.focus(); i.select(); return true; })()`);
@@ -76,7 +77,7 @@ async function typeAnswer(text) {
 }
 async function startAtCard() {
   await send("Page.navigate", { url: appUrl }); await sleep(2500);
-  await evaluate(`localStorage.clear(); localStorage.setItem(${JSON.stringify(UNLOCKS)}, ${JSON.stringify(UNLOCK2)}); true`);
+  await evaluate(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem(${JSON.stringify(UNLOCKS)}, ${JSON.stringify(UNLOCK2)}); true`);
   await send("Page.reload"); await sleep(3000);
   await click("Kapitoly");
   await clickExpr(`[...document.querySelector('[data-chapter-tile="II"]').querySelectorAll('button')].find(b => b.textContent.trim() === 'Začať kapitolu')`, 1500);
@@ -154,12 +155,12 @@ check("po scéne 1: karta miesta scény 2, uložená scéna 2 (úloha), 100 bodo
 check("karta miesta: „Ďalšie miesto“, „Ganymedova fontána“, veta, iba „Som pri fontáne“, bez máp a adresy", card?.title === "Ďalšie miesto" && card.text.includes("Ganymedova fontána") && card.text.includes("Stojí priamo pred historickou budovou divadla.") && card.links === 0 && !/Otvoriť v mapách|Adresa/i.test(card.text) && JSON.stringify(await labels()) === JSON.stringify(["Som pri fontáne"]), JSON.stringify({ card, labels: await labels() }));
 check("karta miesta: odpoveď nikde, fontána ešte nie, rozloženie", await answerHidden() && !(await evaluate(`!!document.querySelector('[data-fountain-art]')`)) && await layoutOk(360));
 await shot("1-karta-miesta");
-check("F5 na karte miesta: znova karta", await reloadAndContinue() && !!(await arrivalCard()));
+check("F5 na karte miesta: znova karta", await reloadF5() && !!(await arrivalCard()));
 
 // staré uloženie: dočasná karta po scéne 1 (pred krokom 3a) → po načítaní karta miesta scény 2
 const old = await saved();
 await evaluate(`localStorage.setItem(${JSON.stringify(KEY2)}, ${JSON.stringify(JSON.stringify({ ...old, currentSceneIndex: 0, screen: "finish" }))}); true`);
-const reloadedOld = await reloadAndContinue();
+const reloadedOld = await reloadF5();
 const sMig = await saved();
 check("staré uloženie na dočasnej karte po scéne 1: po načítaní karta miesta scény 2 (nie dočasná karta)", reloadedOld && !!(await arrivalCard()) && !(await evaluate(`!!document.querySelector('[data-chapter-upcoming]')`)) && sMig?.currentSceneIndex === 1 && sMig.screen === "puzzle" && sMig.score === 100, JSON.stringify({ i: sMig?.currentSceneIndex, s: sMig?.screen }));
 
@@ -169,7 +170,7 @@ const sNote = await saved();
 check("„Som pri fontáne“: príznak uložený, pátračova poznámka", sNote?.flags?.kap2_fontana_prichod === true && await evaluate(`!!document.querySelector('[data-scene-opening="${S2}"]')`) && await h1() === "Ganymedova fontána");
 check("poznámka: text podľa zadania, „Pokračovať“, odpoveď nikde, rozloženie", (await bodyText()).includes("Najvyššia postava fontány niečo dvíha k oblohe. Postav sa tak, aby si ju dobre videl, a pozri sa jej do ruky.") && JSON.stringify(await labels()) === JSON.stringify(["Pokračovať"]) && await answerHidden() && await layoutOk(360));
 await shot("2-poznamka");
-check("F5 na poznámke: znova poznámka (nie karta miesta)", await reloadAndContinue() && await evaluate(`!!document.querySelector('[data-scene-opening="${S2}"]')`) && !(await arrivalCard()));
+check("F5 na poznámke: znova poznámka (nie karta miesta)", await reloadF5() && await evaluate(`!!document.querySelector('[data-scene-opening="${S2}"]')`) && !(await arrivalCard()));
 
 // úloha
 await click("Pokračovať", 1500);
@@ -185,7 +186,7 @@ check("nápoveda 2 (−5), odpoveď stále nikde", (await bodyText()).includes("
 check("tlačidlo 3. nápovedy: „Ukázať odpoveď (−10 bodov)“", await evaluate(`!!${btnStart("Ukázať odpoveď")} && ${btnStart("Ukázať odpoveď")}.textContent.includes('−10 bodov')`));
 await clickExpr(btnStart("Ukázať odpoveď"), 800);
 check("nápoveda 3 ukáže odpoveď; História až po napísaní", (await bodyText()).includes(`Odpoveď: ${ANSWER}.`) && (await saved())?.screen === "puzzle");
-check("F5 po nápovedách: tri nápovedy ostali", await reloadAndContinue() && (await saved())?.hintsUsed?.["kap2-fontana-ganymedes"] === 3);
+check("F5 po nápovedách: tri nápovedy ostali", await reloadF5() && (await saved())?.hintsUsed?.["kap2-fontana-ganymedes"] === 3);
 
 // odpoveď s preklepom, bez diakritiky, veľkými písmenami
 await typeAnswer(TYPO); await click("Overiť", 1800);
@@ -220,7 +221,7 @@ check("klávesnica: šípka presunie na ďalšie pole, polia majú popis pre č�
 for (let i = 0; i < 3; i++) await click("Nápoveda", 600);
 text = await bodyText();
 check("3 nápovedy zadarmo, potom „Preskočiť (−10 bodov)“", text.includes("Voda začína dole pri bazéne. Sleduj ju odspodu nahor.") && text.includes("Prasknutá ani zaslepená rúra vodu neprevedie. Tie nechaj v lište.") && text.includes("Od bazéna:") && (await saved())?.score === 180 && await evaluate(`!!${btn("Preskočiť (−10 bodov)")}`));
-check("F5 v mini hre: znova mini hra, otočenie a nápovedy ostali", await reloadAndContinue() && await mgShown() && await rotOf(PIPE) === (r0 + 1) % 4 && (await saved())?.minigameState?.["kap2-fontana-oziv"]?.hintsRead === 3);
+check("F5 v mini hre: znova mini hra, otočenie a nápovedy ostali", await reloadF5() && await mgShown() && await rotOf(PIPE) === (r0 + 1) % 4 && (await saved())?.minigameState?.["kap2-fontana-oziv"]?.hintsRead === 3);
 
 // riešenie (z fixtures, nájdené herným jadrom)
 const SOL = FX.pipesSolution("kap2-fontana-oziv");
@@ -285,7 +286,7 @@ if (!reduced) {
 }
 await click("Zavrieť", 600);
 check("Zavrieť: okno preč, zameranie späť na mincu, voda znova tečie", !(await coinViewer()) && await evaluate(`document.activeElement?.hasAttribute('data-fountain-coin-button') ?? false`) && (reduced || (await waterOf(PF))?.running === "true"));
-check("F5 po oživení: znova oživená fontána a „Pokračovať“", await reloadAndContinue() && await evaluate(`!!document.querySelector('[data-pipes-fountain]')`) && (await saved())?.score === 180);
+check("F5 po oživení: znova oživená fontána a „Pokračovať“", await reloadF5() && await evaluate(`!!document.querySelector('[data-pipes-fountain]')`) && (await saved())?.score === 180);
 await click("Pokračovať", 1500);
 
 // ===== História miesta
@@ -307,7 +308,7 @@ await pressKey("Escape"); await sleep(500);
 check("Escape zavrie okno mince, zameranie späť na mincu", !(await coinViewer()) && await evaluate(`document.activeElement?.hasAttribute('data-fountain-coin-button') ?? false`));
 check(reduced ? "vypnuté animácie: stmavenie bez prechodu" : "stmavenie s prechodom 0,8 s", reduced ? parseFloat(f?.transition ?? "1") <= 0.01 : f?.transition === "0.8s", f?.transition);
 check("obrázok fontány sa načíta", await evaluate(`fetch('/images/chapter-two/fontana-ganymed.webp').then(r => r.ok && r.headers.get('content-type')?.includes('image/webp'))`));
-check("F5 pred obradom: znova výklenok, doska ešte nie", await reloadAndContinue() && (await ritualOf())?.phase === "waiting" && countItem(await saved(), "tienova-doska-2") === 0);
+check("F5 pred obradom: znova výklenok, doska ešte nie", await reloadF5() && (await ritualOf())?.phase === "waiting" && countItem(await saved(), "tienova-doska-2") === 0);
 
 // Obrad: Tab a Enter na výklenku (vloženie sa uloží hneď), asi 3 s, iba líce mince.
 check("Tab a Enter na výklenku vložia mincu", await insertCoinByKeyboard());
@@ -342,7 +343,7 @@ await shot("6d-historia-po-obrade");
 await evaluate(`document.querySelector('[data-item-notice]')?.scrollIntoView({ block: 'center' }); true`); await sleep(300);
 await shot("7-historia-predmety");
 await evaluate(`window.scrollTo(0, 0); true`);
-check("F5 na Histórii po obrade: koniec obradu (bez opakovania), body sa nepripočítali, minca a doska raz", await reloadAndContinue() && (await saved())?.screen === "history" && (await saved())?.score === 180 && countItem(await saved(), "tienova-doska-2") === 1 && countItem(await saved(), "minca-z-fontany") === 1 && (await ritualOf())?.phase === "open" && (await ritualOf())?.continueBtn === true);
+check("F5 na Histórii po obrade: koniec obradu (bez opakovania), body sa nepripočítali, minca a doska raz", await reloadF5() && (await saved())?.screen === "history" && (await saved())?.score === 180 && countItem(await saved(), "tienova-doska-2") === 1 && countItem(await saved(), "minca-z-fontany") === 1 && (await ritualOf())?.phase === "open" && (await ritualOf())?.continueBtn === true);
 
 // Inventár: obe dosky, doska II s fontánou a rybou
 await clickSel('[aria-label^="Inventár"]', 1200);
@@ -373,8 +374,13 @@ const s3Card = () => evaluate(`!!document.querySelector('[data-scene-arrival="ry
 await click("Pokračovať", 1500);
 check("„Pokračovať“: karta miesta scény 3 „Rybné námestie“ (nie dočasná karta)", await s3Card() && !(await evaluate(`!!document.querySelector('[data-chapter-upcoming]')`)) && (await saved())?.currentSceneIndex === 2 && await layoutOk(360));
 await shot("9-scena-3");
-check("F5 na karte scény 3: znova karta", await reloadAndContinue() && await s3Card() && (await saved())?.currentSceneIndex === 2);
+check("F5 na karte scény 3: znova karta", await reloadF5() && await s3Card() && (await saved())?.currentSceneIndex === 2);
+// „Menu“ v hornej lište: úvod „Kapitola II“ a „Pokračovať v kapitole II“, F5 tam ostane
+const beforeMenu = JSON.stringify(await saved());
+check("„Menu“ v hornej lište (kapitola II): úvod „Kapitola II“ a „Pokračovať v kapitole II“", await clickSel("header [data-game-menu]", 1500) && (await labels())[0] === "Pokračovať v kapitole II" && (await evaluate(`document.querySelector('[data-landing-chapter]')?.textContent.trim()`)) === "Kapitola II", JSON.stringify(await labels()));
+await shot("9b-menu-uvod");
 await send("Page.reload"); await sleep(3000);
+check("F5 na úvode po „Menu“: ostáva úvod, uloženie bez zmeny", (await labels())[0] === "Pokračovať v kapitole II" && JSON.stringify(await saved()) === beforeMenu);
 await click("Kapitoly", 1200);
 const t2 = await tileInfo("II");
 check("menu: kapitola II „Rozohraná“ (nie „Dokončená“), 180 bodov", t2?.state === "inProgress" && t2.text.includes("Rozohraná") && t2.text.includes("180 bodov") && !t2.text.includes("Dokončená"), JSON.stringify(t2));
@@ -411,9 +417,9 @@ check("320: po obrade doska II raz, minca ostáva, body bez zmeny, „Pokračova
 await shot("320-po-obrade");
 
 // ?bez3d: okno mince z Inventára (po obrade minca v bazéne už neleží) – obrázky líca a rubu a veta
+// v tej istej karte (pamäť karty „v hre“): adresa s ?bez3d otvorí rovno hru ako F5
 await send("Page.navigate", { url: `${appUrl}?bez3d` }); await sleep(3000);
-await click("Pokračovať", 1500);
-check("?bez3d: História po obrade (F5 nič nezopakuje)", (await ritualOf())?.phase === "open" && countItem(await saved(), "tienova-doska-2") === 1);
+check("?bez3d: rovno História po obrade, bez úvodu (F5 nič nezopakuje)", !(await labels()).includes("Mám kód") && (await ritualOf())?.phase === "open" && countItem(await saved(), "tienova-doska-2") === 1);
 await clickSel('[aria-label^="Inventár"]', 1200);
 await clickSel("#inventory-coin-minca-z-fontany", 1000);
 check("?bez3d: minca sa otvorí ako obrázky líca a rubu s viditeľnou vetou", await (async () => { const v = await coinViewer(); return v?.mode === "2d" && v.faces === "obverse,reverse" && !v.canvas && v.textVisible && v.text === DIGIT_SENTENCE; })(), JSON.stringify(await coinViewer()));

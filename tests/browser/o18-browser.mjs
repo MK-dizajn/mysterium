@@ -66,9 +66,10 @@ async function drag(fromExpr, toExpr) {
 
 async function load(extra = {}) {
   await send("Page.navigate", { url: appUrl }); await sleep(2500);
-  await evaluate(`localStorage.clear(); localStorage.setItem("mysterium-progress-v2", ${JSON.stringify(JSON.stringify({ ...base, ...extra }))}); true`);
+  // nová návšteva (aj pamäť karty sa zmaže, od 24. 12. 2026) → úvod „Pokračovať v kapitole I“
+  await evaluate(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem("mysterium-progress-v2", ${JSON.stringify(JSON.stringify({ ...base, ...extra }))}); true`);
   await send("Page.reload"); await sleep(3000);
-  await tap("Pokračovať", 2500);
+  await tap("Pokračovať v kapitole I", 2500);
   await evaluate(`window.__vib = []; navigator.vibrate = p => { window.__vib.push(p); return true; }; window.__plays.length = 0; true`);
 }
 async function openScales() {
@@ -149,7 +150,7 @@ check("závažie so zameraním má viditeľný rámik", await evaluate(`getCompu
 
 // ===== F5 uprostred kola
 check("„Nápoveda“ 1 (zadarmo)", await tap("Nápoveda", 500) && (await text()).includes(MG.hints[0]));
-await send("Page.reload"); await sleep(3000); await tap("Pokračovať", 2500);
+await send("Page.reload"); await sleep(4500); // F5 (od 24. 12. 2026) rovno do hry, bez úvodu
 await openScales();
 check("F5: kolo, závažie na miske a prečítaná nápoveda ostali", (await round()) === 0 && (await onPan()).join() === "2" && (await text()).includes(MG.hints[0]));
 check("F5: body bez zmeny (nápovedy mini hry sú zadarmo)", (await saved()).score === SCORE);

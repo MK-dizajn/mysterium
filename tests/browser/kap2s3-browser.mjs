@@ -43,9 +43,10 @@ const h1 = () => evaluate(`document.querySelector('main h1')?.textContent.trim()
 const has = sel => evaluate(`!!document.querySelector(${JSON.stringify(sel)})`);
 const layoutOk = W => evaluate(`document.documentElement.scrollWidth <= ${W} && [...document.querySelectorAll('main button, main a')].filter(b => b.offsetParent && !b.classList.contains('sr-only')).every(b => b.getBoundingClientRect().height >= 44)`);
 const noPuzzle = async () => !(await evaluate(`!!document.querySelector('main input')`)) && !(await labels()).some(l => /Nápoveda|Overiť|Preskočiť/.test(l));
-async function reloadAndContinue() {
+// Od 24. 12. 2026: F5 počas hry vráti rovno do hry (bez úvodu a bez „Pokračovať“).
+async function reloadF5() {
   await send("Page.reload"); await sleep(3000);
-  return (await labels())[0] === "Pokračovať" && await click("Pokračovať", 1500);
+  return !(await labels()).includes("Mám kód") && !(await evaluate(`!!document.querySelector('[data-chapter-tile]')`));
 }
 async function typeAnswer(text) {
   await evaluate(`(() => { const i = document.querySelector('main input[type="text"], main input:not([type])'); i.focus(); i.select(); return true; })()`);
@@ -53,7 +54,7 @@ async function typeAnswer(text) {
 }
 async function playToSceneThree() {
   await send("Page.navigate", { url: appUrl }); await sleep(2500);
-  await evaluate(`localStorage.clear(); localStorage.setItem(${JSON.stringify(UNLOCKS)}, ${JSON.stringify(UNLOCK2)}); true`);
+  await evaluate(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem(${JSON.stringify(UNLOCKS)}, ${JSON.stringify(UNLOCK2)}); true`);
   await send("Page.reload"); await sleep(3000);
   await click("Kapitoly");
   await clickExpr(`[...document.querySelector('[data-chapter-tile="II"]').querySelectorAll('button')].find(b => b.textContent.trim() === 'Začať kapitolu')`, 1500);
@@ -89,14 +90,14 @@ check("karta miesta: „Ďalšie miesto“, „Rybné námestie“, „Pár min�
 check("karta miesta: „Otvoriť v mapách“ podľa názvu, v novom okne; „Som pri pamätníku“", card?.links === 1 && card.mapsText === "Otvoriť v mapách" && card.href === "https://www.google.com/maps/search/?api=1&query=Rybn%C3%A9%20n%C3%A1mestie%2C%20Bratislava" && card.target === "_blank" && card.rel === "noopener noreferrer" && card.mapsH >= 44 && JSON.stringify(await labels()) === JSON.stringify(["Som pri pamätníku"]), JSON.stringify(card));
 check("karta miesta: rozloženie", await layoutOk(360));
 await shot("1-karta-miesta");
-check("F5 na karte miesta: znova karta", await reloadAndContinue() && !!(await arrivalCard()));
+check("F5 na karte miesta: znova karta", await reloadF5() && !!(await arrivalCard()));
 const arrivalSave = await saved();
 await evaluate(watchQuiet);
 
 await click("Som pri pamätníku", 1500);
 check("pátračova poznámka: text podľa zadania, „Pokračovať“, bez úlohy", await has(`[data-scene-opening="${S3}"]`) && (await bodyText()).includes("Niektoré miesta sa nepýtajú. Pýtajú si ticho. Postav sa pred pamätník a chvíľu sa len pozeraj.") && (await bodyText()).toLowerCase().includes("pátračova poznámka") && JSON.stringify(await labels()) === JSON.stringify(["Pokračovať"]) && await noPuzzle() && await layoutOk(360));
 await shot("2-poznamka");
-check("F5 na poznámke: znova poznámka", await reloadAndContinue() && await has(`[data-scene-opening="${S3}"]`));
+check("F5 na poznámke: znova poznámka", await reloadF5() && await has(`[data-scene-opening="${S3}"]`));
 await evaluate(watchQuiet);
 
 await click("Pokračovať", 1500);
@@ -104,7 +105,7 @@ const HISTORY = "Na tomto mieste stála neologická synagóga, postavená v roko
 let sH = await saved();
 check("História miesta: text podľa zadania, bez úlohy, bez symbolu, body bez zmeny", (await bodyText()).includes(HISTORY) && (await bodyText()).includes("História miesta") && sH?.screen === "history" && sH.score === SCORE && await noPuzzle() && !(await has("[data-symbol-reward]")) && !(await has("[data-quiet-moment]")) && await layoutOk(360), JSON.stringify({ s: sH?.screen, score: sH?.score }));
 await shot("3-historia");
-check("F5 na Histórii: znova História", await reloadAndContinue() && (await bodyText()).includes(HISTORY) && !(await has("[data-quiet-moment]")));
+check("F5 na Histórii: znova História", await reloadF5() && (await bodyText()).includes(HISTORY) && !(await has("[data-quiet-moment]")));
 await evaluate(watchQuiet);
 
 await click("Pokračovať", 1500);
@@ -112,7 +113,7 @@ check("tichý okamih: „Ak chceš, zostaň tu chvíľu ticho.“ a iba „Pokra
 check("tichý okamih: text sa pomaly objaví (pri vypnutých animáciách hneď), zameraný pre čítačku", await fadeOk("[data-quiet-moment]") && await focusedText() === "Ak chceš, zostaň tu chvíľu ticho.");
 check("tichý okamih: symbol ešte nie je, body bez zmeny", !(await saved()).flags["puzzle-solved-rybne-namestie"] && (await saved()).score === SCORE);
 await shot("4-ticho");
-check("F5 v tichom okamihu: znova tichý okamih", await reloadAndContinue() && await has(`[data-quiet-moment="${S3}"]`));
+check("F5 v tichom okamihu: znova tichý okamih", await reloadF5() && await has(`[data-quiet-moment="${S3}"]`));
 await evaluate(watchQuiet);
 
 await click("Pokračovať", 1500);
@@ -121,7 +122,7 @@ check("symbol: prázdny rám (kresba skrytá pre čítačku) a „Do Zápisníka
 check("symbol: text sa pomaly objaví, zameraný; body bez zmeny", await fadeOk("[data-quiet-symbol]") && await focusedText() === "Do Zápisníka pribudol symbol: prázdny rám." && (await saved()).score === SCORE);
 await shot("5-symbol");
 check("tichá zastávka: žiadna vibrácia ani zvuk", JSON.stringify(await evaluate(`window.__quiet`)) === JSON.stringify({ vib: 0, audio: 0 }), JSON.stringify(await evaluate(`window.__quiet`)));
-check("F5 pri symbole: znova symbol", await reloadAndContinue() && await has(`[data-quiet-symbol="${S3}"]`));
+check("F5 pri symbole: znova symbol", await reloadF5() && await has(`[data-quiet-symbol="${S3}"]`));
 
 // Zápisník symbolov: maska a prázdny rám
 await clickSel('[aria-label^="Inventár"]', 1200);
@@ -135,12 +136,12 @@ check("späť z Inventára: znova symbol", await has(`[data-quiet-symbol="${S3}"
 await click("Pokračovať", 1500);
 check("„Pokračovať“: dočasná karta „Ďalšie miesto: Most SNP, pripravujeme“ a „Späť do menu“, body bez zmeny", await has("[data-chapter-upcoming]") && await h1() === "Ďalšie miesto: Most SNP, pripravujeme" && JSON.stringify(await labels()) === JSON.stringify(["Späť do menu"]) && (await saved()).score === SCORE && await layoutOk(360), await h1());
 await shot("7-pripravujeme");
-check("F5 na dočasnej karte: znova karta", await reloadAndContinue() && await has("[data-chapter-upcoming]") && (await saved())?.currentSceneIndex === 2);
+check("F5 na dočasnej karte: znova karta", await reloadF5() && await has("[data-chapter-upcoming]") && (await saved())?.currentSceneIndex === 2);
 
 // ===== 320: rozloženie každej obrazovky (z uloženia na karte miesta)
 await send("Emulation.setDeviceMetricsOverride", { width: 320, height: 568, deviceScaleFactor: 1, mobile: true });
 await evaluate(`localStorage.setItem(${JSON.stringify(KEY2)}, ${JSON.stringify(JSON.stringify(arrivalSave))}); true`);
-check("320: karta miesta – rozloženie", await reloadAndContinue() && !!(await arrivalCard()) && await layoutOk(320));
+check("320: karta miesta – rozloženie", await reloadF5() && !!(await arrivalCard()) && await layoutOk(320));
 await shot("320-karta");
 await click("Som pri pamätníku", 1500);
 check("320: poznámka – rozloženie", await has(`[data-scene-opening="${S3}"]`) && await layoutOk(320));

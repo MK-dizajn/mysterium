@@ -46,9 +46,10 @@ listeners.push(async m => {
 const base = JSON.parse(readFileSync(savePath, "utf8"));
 async function load(patch, tapContinue = true) {
   await send("Page.navigate", { url: appUrl }); await sleep(2500);
-  await evaluate(`localStorage.clear(); localStorage.setItem("mysterium-progress-v2", ${JSON.stringify(JSON.stringify({ ...base, ...patch }))}); true`);
+  // nová návšteva (aj pamäť karty sa zmaže, od 24. 12. 2026) → úvod „Pokračovať v kapitole I“
+  await evaluate(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem("mysterium-progress-v2", ${JSON.stringify(JSON.stringify({ ...base, ...patch }))}); true`);
   await send("Page.reload"); await sleep(3000);
-  if (tapContinue) await tap("Pokračovať", 2500); else await click("Pokračovať", 2500);
+  if (tapContinue) await tap("Pokračovať v kapitole I", 2500); else await click("Pokračovať v kapitole I", 2500);
 }
 
 await send("Page.enable"); await send("Runtime.enable");
@@ -77,8 +78,10 @@ check("koniec videa → hneď truhlica", await atChest() && (await saved()).scre
 // F5 počas videa
 await load({ screen: "finaleGuardian" });
 await isPlaying();
-await send("Page.reload"); await sleep(3000); await click("Pokračovať", 3000);
+// F5 (od 24. 12. 2026) vráti rovno na video Strážcu, bez úvodu a bez ťuknutia
+await send("Page.reload"); await sleep(3000);
 await waitFor(`!!${V}`); await sleep(1500);
+check("F5 počas videa: rovno video od začiatku, bez úvodu", !(await bodyText()).includes("Mám kód") && (await evaluate(`${V}?.currentTime`)) < 1);
 check("F5 počas videa: video znova, zablokované → zlatá pečať „Prehrať“", (await evaluate(`${V}?.paused`)) === true && await evaluate(`!!document.querySelector('[data-story-play-seal]')`) && (await saved()).screen === "finaleGuardian");
 check("F5: ťuknutie na „Prehrať“ spustí video", await tap("Prehrať video", 800) && await isPlaying());
 // staré uloženie: dohraná hra bez finále → presun do finále → video

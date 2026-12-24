@@ -33,7 +33,7 @@ async function scenario(name, { query, opened }, body) {
     ? { ...base, screen: "finaleChest", flags: { ...base.flags, ...OPEN_FLAGS }, inventory: [...base.inventory.filter(i => i.id !== chestFragment.id), chestFragment] }
     : base;
   await send("Page.navigate", { url: appUrl + query }); await sleep(2500);
-  await evaluate(`localStorage.clear(); localStorage.setItem("mysterium-progress-v2", ${JSON.stringify(JSON.stringify(save))}); true`);
+  await evaluate(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem("mysterium-progress-v2", ${JSON.stringify(JSON.stringify(save))}); true`);
   await send("Page.reload"); await sleep(3500);
   await evaluate(`[...document.querySelectorAll('button')].find(b => b.textContent.includes('Pokračovať'))?.click(); true`); await sleep(1500);
   await evaluate(`[...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Otvoriť truhlicu')?.click(); true`); await sleep(5000);

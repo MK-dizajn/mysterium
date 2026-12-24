@@ -52,7 +52,7 @@ async function type(text) {
 const UNLOCKED = JSON.stringify({ version: 1, chapters: { "bratislava-chapter-1": { unlockedAt: "2026-10-28T10:00:00Z", via: "code" } } });
 async function fresh(storage = {}) {
   await send("Page.navigate", { url: appUrl }); await sleep(2500);
-  await evaluate(`localStorage.clear(); ${Object.entries(storage).map(([k, v]) => `localStorage.setItem(${JSON.stringify(k)}, ${JSON.stringify(v)});`).join(" ")} true`);
+  await evaluate(`localStorage.clear(); sessionStorage.clear(); ${Object.entries(storage).map(([k, v]) => `localStorage.setItem(${JSON.stringify(k)}, ${JSON.stringify(v)});`).join(" ")} true`);
   await send("Page.reload"); await sleep(3000);
 }
 

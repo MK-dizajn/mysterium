@@ -32,9 +32,10 @@ await send("Emulation.setDeviceMetricsOverride", { width: 360, height: 800, devi
 if (variant === "reduced") await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
 async function load(patch, muted = false) {
   await send("Page.navigate", { url: appUrl }); await sleep(2500);
-  await evaluate(`localStorage.clear(); localStorage.setItem("mysterium-progress-v2", ${JSON.stringify(JSON.stringify({ ...base, ...patch }))}); ${muted ? `localStorage.setItem("mysterium-sound-muted", "true");` : ""} true`);
+  // nová návšteva (aj pamäť karty sa zmaže, od 24. 12. 2026) → úvod „Pokračovať v kapitole I“
+  await evaluate(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem("mysterium-progress-v2", ${JSON.stringify(JSON.stringify({ ...base, ...patch }))}); ${muted ? `localStorage.setItem("mysterium-sound-muted", "true");` : ""} true`);
   await send("Page.reload"); await sleep(3000);
-  await evaluate(`[...document.querySelectorAll('button')].find(b => b.textContent.trim().toLowerCase() === 'pokračovať')?.click(); true`); await sleep(2500);
+  await evaluate(`[...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Pokračovať v kapitole I')?.click(); true`); await sleep(2500);
 }
 async function tapEl(expr) {
   const c = await evaluate(`(() => { const b = ${expr}; if (!b) return null; b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);

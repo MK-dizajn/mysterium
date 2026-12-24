@@ -88,9 +88,10 @@ async function chestBox(name) {
 async function load(patch, w, h, cont = true) {
   await send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: w < 640 });
   await send("Page.navigate", { url: appUrl }); await sleep(2500);
-  await evaluate(`localStorage.clear(); localStorage.setItem("mysterium-progress-v2", ${JSON.stringify(JSON.stringify({ ...base, currentSceneIndex: 0, currentActId: "act-1", returnScreen: "puzzle", ...patch }))}); true`);
+  // nová návšteva (aj pamäť karty sa zmaže, od 24. 12. 2026) → úvod „Pokračovať v kapitole I“
+  await evaluate(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem("mysterium-progress-v2", ${JSON.stringify(JSON.stringify({ ...base, currentSceneIndex: 0, currentActId: "act-1", returnScreen: "puzzle", ...patch }))}); true`);
   await send("Page.reload"); await sleep(3000);
-  if (cont) { await evaluate(`[...document.querySelectorAll('button')].find(b => ['Pokračovať', 'Pokračovať v pátraní'].includes(b.textContent.trim()))?.click()`); await sleep(2500); }
+  if (cont) { await evaluate(`[...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Pokračovať v kapitole I')?.click()`); await sleep(2500); }
 }
 async function setDigit2D(lock, index, value) {
   for (let i = 0; i < 12; i++) {
@@ -122,7 +123,7 @@ for (const [w, h] of sizes) {
   check(`${w}: detail artefaktu presne na šírku (bez posúvania do strany)`, sw <= w, `${sw} px`);
   // od E2: obrazovka „Vydaj sa k Michalskej bráne“ (video A už videné)
   await load({ screen: "intro", flags: { ...base.flags, seen_intro_city_video: true } }, w, h, false);
-  await evaluate(`[...document.querySelectorAll('button')].find(b => ['Pokračovať', 'Pokračovať v pátraní'].includes(b.textContent.trim()))?.click()`); await sleep(3500);
+  await evaluate(`[...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Pokračovať v kapitole I')?.click()`); await sleep(3500);
   const isw = await evaluate(`document.documentElement.scrollWidth`);
   check(`${w}: úvod kapitoly presne na šírku`, isw <= w, `${isw} px`);
   // ===== 2) nápisy na jeden riadok (360 a 768)
@@ -184,9 +185,9 @@ for (const [w, h] of sizes) {
   // ===== 3) Strážca bez videa + 4) truhlica
   await send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: w < 640 });
   await send("Page.navigate", { url: appUrl }); await sleep(2500);
-  await evaluate(`localStorage.clear(); localStorage.setItem("mysterium-progress-v2", ${JSON.stringify(baseText)}); true`);
+  await evaluate(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem("mysterium-progress-v2", ${JSON.stringify(baseText)}); true`);
   await send("Page.reload"); await sleep(3000);
-  await evaluate(`[...document.querySelectorAll('button')].find(b => ['Pokračovať', 'Pokračovať v pátraní'].includes(b.textContent.trim()))?.click()`); await sleep(2000);
+  await evaluate(`[...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Pokračovať v kapitole I')?.click()`); await sleep(2000);
   check("Strážca bez videa: iba „Otvoriť truhlicu“, bez „Preskočiť“", await has("Otvoriť truhlicu") && !(await has("Preskočiť")));
   await shot("strazca");
   await evaluate(`${findBtn("Otvoriť truhlicu")}[0]?.click(); true`); await sleep(4000);

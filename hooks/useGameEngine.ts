@@ -11,6 +11,7 @@ import {
   setActiveChapterId,
   switchToChapter,
 } from "../engine";
+import { readSessionView } from "../lib/sessionView";
 
 /** Uložené hry po kapitolách (id kapitoly → uložená hra). */
 export type SavedGames = Record<ChapterId, GameState>;
@@ -44,6 +45,9 @@ export function useGameEngine(game: Game) {
   const [hasSavedProgress, setHasSavedProgress] =
     useState(false);
 
+  // Uloženie je načítané (a po F5 počas hry už obnovené); dovtedy sa úvod neukáže.
+  const [isLoaded, setIsLoaded] = useState(false);
+
   useEffect(() => {
     // Pred prvým načítaním: jednorazová záloha uloženia kapitoly I.
     ensureChaptersBackup();
@@ -57,6 +61,7 @@ export function useGameEngine(game: Game) {
       null;
 
     setSavedGames(allSaved);
+    setIsLoaded(true);
 
     if (!savedProgress) {
       setSavedGameState(null);
@@ -66,6 +71,17 @@ export function useGameEngine(game: Game) {
 
     setSavedGameState(savedProgress);
     setHasSavedProgress(true);
+
+    // F5 počas hry (v tejto karte): rovno späť do uloženej hry, ako po „Pokračovať“.
+    if (readSessionView() === "game") {
+      const chapter = game.chapters[savedProgress.currentChapterIndex];
+
+      if (chapter) {
+        setActiveChapterId(chapter.id);
+      }
+
+      setGameState(savedProgress);
+    }
   }, [game]);
 
   useEffect(() => {
@@ -128,5 +144,6 @@ export function useGameEngine(game: Game) {
     // Pre menu kapitol (stav dlaždice: rozohraná, dokončená) po kapitolách.
     savedGames,
     savedGameState,
+    isLoaded,
   };
 }

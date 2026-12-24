@@ -42,6 +42,8 @@ if (reduced) await send("Emulation.setEmulatedMedia", { features: [{ name: "pref
 async function enter(withSave = true) {
   await send("Page.navigate", { url: appUrl + "?bez3d" }); await sleep(2500);
   if (withSave) await evaluate(`localStorage.clear(); localStorage.setItem("mysterium-progress-v2", ${JSON.stringify(JSON.stringify(save))}); true`);
+  // nová návšteva (pamäť karty sa zmaže, od 24. 12. 2026) → úvod „Pokračovať v kapitole I“
+  await evaluate(`sessionStorage.clear(); true`);
   await send("Page.reload"); await sleep(3500);
   await evaluate(`[...document.querySelectorAll('button')].find(b => b.textContent.includes('Pokračovať'))?.click(); true`); await sleep(1500);
   await evaluate(`[...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Otvoriť truhlicu')?.click(); true`); await sleep(2500);
@@ -126,9 +128,8 @@ check(reduced ? "vypnuté animácie: vibrácia otvorenia ostáva" : "vibrácie p
 check("po otvorení už žiadna animácia nebeží", (await chest("animating")) === "0");
 await shot("6-otvorena");
 
-// 6) F5: otvorená truhlica ostáva otvorená
-await send("Page.reload"); await sleep(3500);
-await evaluate(`[...document.querySelectorAll('button')].find(b => b.textContent.includes('Pokračovať'))?.click(); true`); await sleep(2500);
+// 6) F5: otvorená truhlica ostáva otvorená (od 24. 12. 2026 rovno, bez úvodu)
+await send("Page.reload"); await sleep(6000);
 check("F5: truhlica otvorená, bez animácie", (await chest("opening")) === "open" && (await chest("animating")) === "0" && !(await evaluate(`!!document.querySelector('[data-lock-button]')`)));
 
 // 7) úzky telefón 320 px: plochy zámkov

@@ -1,6 +1,7 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useContext, useSyncExternalStore } from "react";
+import { GameMenuContext } from "../layout/GameMenuContext";
 import type {
   Artifact,
   InventoryItem,
@@ -51,7 +52,7 @@ function NavButton({ icon, label, badge, ariaLabel, tone, onClick }: NavButtonPr
       type="button"
       onClick={onClick}
       aria-label={ariaLabel}
-      className={`relative flex h-11 min-w-14 flex-col items-center justify-center rounded-xl border px-1.5 transition ${tone}`}
+      className={`relative flex h-11 min-w-14 flex-col items-center justify-center rounded-xl border px-1.5 transition max-[359px]:min-w-12 max-[359px]:px-1 ${tone}`}
     >
       <span aria-hidden="true" className="text-base leading-none">
         {icon}
@@ -72,8 +73,9 @@ function NavButton({ icon, label, badge, ariaLabel, tone, onClick }: NavButtonPr
 }
 
 /**
- * Hlavička počas hry v jednom riadku (asi 56 px): Úlohy, Inventár a Artefakty
- * s odznakmi, skóre a zvuk. Názov „Denník pátrača“ má iba čítačka.
+ * Hlavička počas hry v jednom riadku (asi 56 px): Menu (od 24. 12. 2026),
+ * Úlohy, Inventár a Artefakty s odznakmi, skóre a zvuk. Názov „Denník pátrača“
+ * má iba čítačka.
  */
 export function CodexBar({
   artifacts,
@@ -90,6 +92,9 @@ export function CodexBar({
     () => soundManager.isMuted(),
     () => false
   );
+
+  // „Menu“ (úvod s „Pokračovať v kapitole …“); bez neho sa tlačidlo neukáže.
+  const openMenu = useContext(GameMenuContext);
 
   const activeQuests = quests.filter(
     (quest) => quest.status === "active"
@@ -114,9 +119,23 @@ export function CodexBar({
   return (
     <header
       aria-label="Denník pátrača"
-      className="sticky top-0 z-50 border-b border-amber-300/15 bg-slate-950/95 px-2 py-1.5 shadow-xl shadow-amber-950/20 backdrop-blur sm:px-4"
+      className="sticky top-0 z-50 border-b border-amber-300/15 bg-slate-950/95 px-2 py-1.5 shadow-xl shadow-amber-950/20 backdrop-blur max-[359px]:px-1 sm:px-4"
     >
-      <div className="mx-auto flex max-w-md items-center gap-1">
+      {/* Pod 360 px (s „Menu“) menšie medzery a skóre bez hviezdičky, aby sa všetko zmestilo do riadku. */}
+      <div className="mx-auto flex max-w-md items-center gap-1 max-[359px]:gap-0.5">
+        {openMenu && (
+          <button
+            type="button"
+            onClick={openMenu}
+            aria-label="Menu – úvodná obrazovka"
+            title="Menu"
+            data-game-menu
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-slate-600/50 bg-slate-800/70 text-base text-slate-100 transition hover:border-amber-300/40 hover:bg-slate-700"
+          >
+            <span aria-hidden="true">☰</span>
+          </button>
+        )}
+
         <NavButton
           icon="🕵️"
           label="Úlohy"
@@ -150,12 +169,15 @@ export function CodexBar({
           onClick={onOpenArtifacts}
         />
 
-        <div className="ml-auto flex items-center gap-1">
+        <div className="ml-auto flex items-center gap-1 max-[359px]:gap-0.5">
           <p
             aria-label={`Skóre: ${score}`}
-            className="flex h-11 items-center rounded-full border border-amber-300/20 bg-amber-400/10 px-1.5 text-xs font-semibold text-amber-200"
+            className="flex h-11 items-center whitespace-nowrap rounded-full border border-amber-300/20 bg-amber-400/10 px-1.5 text-xs font-semibold text-amber-200 max-[359px]:px-1"
           >
-            <span aria-hidden="true">⭐ {score}</span>
+            <span aria-hidden="true">
+              <span className="max-[359px]:hidden">⭐ </span>
+              {score}
+            </span>
           </p>
 
           <button

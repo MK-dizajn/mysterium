@@ -41,9 +41,10 @@ const flags = Object.fromEntries(Object.entries(base.flags).filter(([k]) => !k.s
 const patch = { screen: "history", currentSceneIndex: 8, currentActId: "act-3", flags, foundCodeItemIds: (base.foundCodeItemIds ?? []).filter(i => i !== ITEM), revealedCodeItemIds: [], skippedCodeItemIds: [], minigameState: {}, score: 900 };
 async function load(extra = {}) {
   await send("Page.navigate", { url: appUrl }); await sleep(2500);
-  await evaluate(`localStorage.clear(); localStorage.setItem("mysterium-progress-v2", ${JSON.stringify(JSON.stringify({ ...base, ...patch, ...extra }))}); true`);
+  // nová návšteva (aj pamäť karty sa zmaže, od 24. 12. 2026) → úvod „Pokračovať v kapitole I“
+  await evaluate(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem("mysterium-progress-v2", ${JSON.stringify(JSON.stringify({ ...base, ...patch, ...extra }))}); true`);
   await send("Page.reload"); await sleep(3000);
-  await tap("Pokračovať", 2500);
+  await tap("Pokračovať v kapitole I", 2500);
   await evaluate(`window.__vib = []; navigator.vibrate = p => { window.__vib.push(p); return true; }; true`);
 }
 async function setDials(target) {
@@ -78,7 +79,9 @@ for (const [W, H] of [[320, 568], [360, 740]]) {
 check("„Nápoveda“ 1", await tap("Nápoveda", 500) && (await text()).includes("Dátum je na pamätnej tabuli"));
 await tapEl(`document.querySelector('[data-dial-index="1"] [data-dial-up]')`, 200);
 const afterOne = await dialValues();
-await send("Page.reload"); await sleep(3000); await tap("Pokračovať", 2500);
+// F5 (od 24. 12. 2026) vráti rovno do hry, okno „Prezrieť“ je zavreté
+await send("Page.reload"); await sleep(4500);
+check("F5 v mini hre: rovno scéna, okno „Prezrieť“ zavreté", !(await text()).includes("Mám kód") && await evaluate(`!document.querySelector('[role="dialog"]')`));
 await tap("Prezrieť", 1200);
 check("F5: nastavenie číselníkov a prečítaná nápoveda ostali", JSON.stringify(await dialValues()) === JSON.stringify(afterOne) && (await text()).includes("Dátum je na pamätnej tabuli"), JSON.stringify(await dialValues()));
 // zlý dátum

@@ -29,9 +29,10 @@ const patch = { screen: "puzzle", currentSceneIndex: 8, currentActId: "act-3", f
 
 async function load() {
   await send("Page.navigate", { url: appUrl }); await sleep(2500);
-  await evaluate(`localStorage.clear(); localStorage.setItem("mysterium-progress-v2", ${JSON.stringify(JSON.stringify({ ...base, ...patch }))}); true`);
+  // nová návšteva (aj pamäť karty sa zmaže, od 24. 12. 2026) → úvod „Pokračovať v kapitole I“
+  await evaluate(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem("mysterium-progress-v2", ${JSON.stringify(JSON.stringify({ ...base, ...patch }))}); true`);
   await send("Page.reload"); await sleep(3000);
-  await click("Pokračovať", 2500);
+  await click("Pokračovať v kapitole I", 2500);
 }
 async function answer(text) {
   await evaluate(`(() => { const i = document.querySelector('main input[type="text"], main input:not([type])'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(i, ${JSON.stringify(text)}); i.dispatchEvent(new Event('input', { bubbles: true })); return true; })()`);

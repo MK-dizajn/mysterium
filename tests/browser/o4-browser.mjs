@@ -29,7 +29,7 @@ async function scenario(name, { query = "", memory = 8, cores = 8, throttle = 1 
   await send("Emulation.setDeviceMetricsOverride", { width: 360, height: 900, deviceScaleFactor: 2, mobile: true });
   if (reduced) await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
   await send("Page.navigate", { url: appUrl + query }); await sleep(2500);
-  await evaluate(`localStorage.clear(); localStorage.setItem("mysterium-progress-v2", ${JSON.stringify(base)}); true`);
+  await evaluate(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem("mysterium-progress-v2", ${JSON.stringify(base)}); true`);
   if (throttle > 1) await send("Emulation.setCPUThrottlingRate", { rate: throttle });
   await send("Page.reload"); await sleep(3500 * Math.min(throttle, 2));
   await evaluate(`[...document.querySelectorAll('button')].find(b => b.textContent.includes('Pokračovať'))?.click(); true`); await sleep(1500 * Math.min(throttle, 2));

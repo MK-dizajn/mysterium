@@ -30,6 +30,8 @@ import {
   unlockChapter,
 } from "../lib/unlockStore";
 import { applyDevUnlock } from "../lib/devUnlock";
+import { readSessionView, writeSessionView } from "../lib/sessionView";
+import { GameMenuContext } from "../components/layout/GameMenuContext";
 import { chaptersCatalog } from "../data/chapters-catalog";
 import { ChapterMenuScreen } from "../components/screens/ChapterMenuScreen";
 import { ChapterPrologueScreen } from "../components/screens/ChapterPrologueScreen";
@@ -96,7 +98,13 @@ export default function Home() {
     continueSavedGame,
     startGame,
     savedGames,
+    savedGameState,
+    isLoaded,
   } = useGameEngine(mysteriumGame);
+
+  // Uloženie je načítané (po F5 počas hry už obnovené); dovtedy tmavé pozadie,
+  // aby úvod pri F5 počas hry nezablikal.
+  const isSessionReady = isLoaded;
 
   // Novú kapitolu sa nepodarilo uložiť (plné úložisko): krátke upozornenie v menu.
   const [chapterMenuNotice, setChapterMenuNotice] = useState<string | null>(null);
@@ -125,12 +133,19 @@ export default function Home() {
   const [isFinaleVideoUnavailable, setIsFinaleVideoUnavailable] =
     useState(false);
 
-  // Úvodná obrazovka, menu kapitol alebo obrazovka kódu (neukladá sa).
+  // Úvodná obrazovka, menu kapitol alebo obrazovka kódu (neukladá sa do hry).
+  // F5 v menu kapitol ostane v menu (pamäť karty, lib/sessionView.ts). Na serveri
+  // sa číta iba „landing“; kým sa nenačíta uloženie, ukazuje sa tmavé pozadie,
+  // preto sa úvod a menu nemôžu pri načítaní líšiť.
   const [menuView, setMenuView] = useState<
     | { view: "landing" }
     | { view: "chapters" }
     | { view: "code"; returnTo: "landing" | "chapters"; chapter?: ChapterCatalogEntry }
-  >({ view: "landing" });
+  >(() =>
+    typeof window !== "undefined" && readSessionView() === "chapters"
+      ? { view: "chapters" }
+      : { view: "landing" }
+  );
 
   // Odomknuté kapitoly v tomto zariadení (prekreslí menu po odomknutí).
   const unlockedChapterIdsKey = useSyncExternalStore(
@@ -147,6 +162,25 @@ export default function Home() {
     migrateLegacySave(mysteriumGame);
     applyDevUnlock(chaptersCatalog);
   }, []);
+
+  // Kde hráč v tejto karte je (hra, úvod, menu kapitol) – pre F5.
+  useEffect(() => {
+    if (!isSessionReady) {
+      return;
+    }
+
+    const isInChapters =
+      menuView.view === "chapters" ||
+      (menuView.view === "code" && menuView.returnTo === "chapters");
+
+    writeSessionView(
+      gameState.screen !== "landing"
+        ? "game"
+        : isInChapters
+          ? "chapters"
+          : "landing"
+    );
+  }, [isSessionReady, gameState.screen, menuView]);
 
   const fallbackChapter = mysteriumGame.chapters[0];
 
@@ -346,6 +380,14 @@ export default function Home() {
       ...currentState,
       activeDialogueNodeId: nodeId,
     }));
+  }
+
+  /** „Menu“ v hornej lište: úvod s „Pokračovať v kapitole …“, uloženie ostane. */
+  function openMenuFromGame() {
+    resetSessionScreens();
+    setInspectedItemId(null);
+    setMenuView({ view: "landing" });
+    updateGameScreen("landing");
   }
 
   function finishActEnding() {
@@ -972,9 +1014,18 @@ export default function Home() {
       );
     }
 
+    // Rozohraná kapitola podľa uloženej hry (napríklad „Pokračovať v kapitole II“).
+    const continueChapterId = savedGameState
+      ? mysteriumGame.chapters[savedGameState.currentChapterIndex]?.id
+      : undefined;
+    const continueChapterNumber = chaptersCatalog.find(
+      (entry) => entry.id === continueChapterId
+    )?.number;
+
     return (
       <LandingScreen
         hasSavedProgress={hasSavedProgress}
+        continueChapterNumber={continueChapterNumber}
         onContinueGame={() => continueSavedGame()}
         onOpenChapters={() => setMenuView({ view: "chapters" })}
         onOpenUnlockCode={() =>
@@ -985,8 +1036,13 @@ export default function Home() {
     );
   }
 
+  // Kým sa nenačíta uloženie a pamäť karty: iba tmavé pozadie (bez bliknutia úvodu pri F5).
+  if (!isSessionReady) {
+    return <main aria-busy="true" className="min-h-screen bg-[#03050a]" />;
+  }
+
   return (
-    <>
+    <GameMenuContext.Provider value={openMenuFromGame}>
       <CityAmbient currentScreen={ambientScreen} />
       {renderCurrentScreen()}
 
@@ -1008,6 +1064,6 @@ export default function Home() {
           }
         />
       )}
-    </>
+    </GameMenuContext.Provider>
   );
 }

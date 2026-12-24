@@ -67,9 +67,10 @@ async function mouseDrag(points, { release = true } = {}) {
 }
 async function load(extra = {}) {
   await send("Page.navigate", { url: appUrl }); await sleep(2500);
-  await evaluate(`localStorage.clear(); localStorage.setItem("mysterium-progress-v2", ${JSON.stringify(JSON.stringify({ ...base, ...extra }))}); true`);
+  // nová návšteva (aj pamäť karty sa zmaže, od 24. 12. 2026) → úvod „Pokračovať v kapitole I“
+  await evaluate(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem("mysterium-progress-v2", ${JSON.stringify(JSON.stringify({ ...base, ...extra }))}); true`);
   await send("Page.reload"); await sleep(3000);
-  await tap("Pokračovať", 2500);
+  await tap("Pokračovať v kapitole I", 2500);
   await evaluate(`window.__vib = []; navigator.vibrate = p => { window.__vib.push(p); return true; }; window.__plays.length = 0; true`);
 }
 async function openGame() { await tap("Prezrieť", 1200); return waitFor(`!!${G}`, 3000); }
@@ -117,7 +118,7 @@ check("objavené miesta sa ukladajú", savedCells === (await cells()), `${savedC
 await shot("3-ciara");
 
 // F5 uprostred hry
-await send("Page.reload"); await sleep(3000); await tap("Pokračovať", 2500);
+await send("Page.reload"); await sleep(4500); // F5 (od 24. 12. 2026) rovno do hry, bez úvodu
 await openGame();
 check("po F5: mapa obrátená, čiara ostala, rovnaké miesta", (await evaluate(`${G}.dataset.flipped`)) === "true" && (await stage()) === 1 && (await cells()) === savedCells);
 await evaluate(`window.__vib = []; navigator.vibrate = p => { window.__vib.push(p); return true; }; window.__plays.length = 0; true`);
@@ -140,7 +141,7 @@ await shot("5-odhalenie");
 check("číslica zapísaná do zápisníka, bez pokuty, zaznie digit-reveal", await waitFor(`JSON.parse(localStorage.getItem('mysterium-progress-v2')).foundCodeItemIds.includes(${JSON.stringify(ITEM)})`, 8000) && (await saved()).score === SCORE && !(await saved()).revealedCodeItemIds.includes(ITEM) && (await plays("digit-reveal")) === 1);
 check("pokojný obrázok: celá kresba, číslica iba v strede ružice", await waitFor(`!!document.querySelector('[data-compartment-still] [data-ink-map="open"]')`, 4000) && await evaluate(`(() => { const ts = [...document.querySelectorAll('[role=dialog] svg text')].filter(t => t.textContent.includes(${JSON.stringify(DIGIT)})); return ts.length === 1 && ts[0].hasAttribute('data-secret-ink-digit') && Number(ts[0].getAttribute('x')) === ${ROSE.x}; })()`));
 await shot("6-pokojny");
-await send("Page.reload"); await sleep(3000); await tap("Pokračovať", 2500);
+await send("Page.reload"); await sleep(4500); // F5 (od 24. 12. 2026) rovno do hry, bez úvodu
 await tap("Prezrieť", 1500);
 check("po F5: pokojný obrázok bez hry, bez animácie a zvuku", await evaluate(`!!document.querySelector('[data-compartment-still] [data-ink-map="open"]') && !${G} && !document.querySelector('.secret-ink-center--animated')`) && (await plays("digit-reveal")) === 0);
 
@@ -282,13 +283,13 @@ await shot("11-prst-na-ciare");
 
 // po F5: predná strana s nápovedou a ťah obráti; po obrátení nápoveda pri plameni znova
 await load();
-await send("Page.reload"); await sleep(3000); await tap("Pokračovať", 2500);
+await send("Page.reload"); await sleep(4500); // F5 (od 24. 12. 2026) rovno do hry, bez úvodu
 await openGame();
 check("po F5: predná strana s nápovedou", (await evaluate(`${G}.dataset.flipped`)) === "false" && (await hintInfo("[data-flip-hint]"))?.text === MG.flipHint);
 fr = await rectOf(FR);
 await touchDrag([[150, 150], [190, 150], [230, 150], [270, 150]].map(p => artToScreen(fr, p)));
 check("po F5: ťah po prednej strane mapu obráti", (await evaluate(`${G}.dataset.flipped`)) === "true");
-await send("Page.reload"); await sleep(3000); await tap("Pokračovať", 2500);
+await send("Page.reload"); await sleep(4500); // F5 (od 24. 12. 2026) rovno do hry, bez úvodu
 await openGame();
 const beforeF5 = await cells();
 { const r = await rectOf(P); await touchDrag([[60, 270], [120, 270], [180, 270]].map(p => artToScreen(r, p))); }

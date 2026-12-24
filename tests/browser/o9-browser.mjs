@@ -35,10 +35,11 @@ if (reduced) await send("Emulation.setEmulatedMedia", { features: [{ name: "pref
 let loaded = false;
 async function load(save) {
   if (!loaded) { await send("Page.navigate", { url: appUrl }); await sleep(2500); loaded = true; }
-  await evaluate(`localStorage.clear(); localStorage.setItem("mysterium-progress-v2", ${JSON.stringify(JSON.stringify(save))}); true`);
+  // nová návšteva (aj pamäť karty sa zmaže, od 24. 12. 2026)
+  await evaluate(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem("mysterium-progress-v2", ${JSON.stringify(JSON.stringify(save))}); true`);
   await send("Page.reload"); await sleep(3000);
-  // titulná obrazovka hry → „Pokračovať“ v uloženej hre
-  await evaluate(`[...document.querySelectorAll('button')].find(b => b.textContent.trim().toLowerCase() === 'pokračovať')?.click(); true`); await sleep(1500);
+  // titulná obrazovka hry → „Pokračovať v kapitole I“ v uloženej hre
+  await evaluate(`[...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Pokračovať v kapitole I')?.click(); true`); await sleep(1500);
 }
 const mapLinks = () => evaluate(`[...document.querySelectorAll('a')].filter(a => a.offsetParent && a.textContent.includes('Otvoriť v mapách')).map(a => ({ href: a.href, target: a.target, rel: a.rel }))`);
 const clickText = t => evaluate(`(() => { const b = [...document.querySelectorAll('button')].filter(b => b.offsetParent && b.textContent.trim() === ${JSON.stringify(t)}).pop(); if (!b) return false; b.scrollIntoView({ block: "center" }); b.click(); return true; })()`);

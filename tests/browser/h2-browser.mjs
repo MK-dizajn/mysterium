@@ -47,9 +47,10 @@ const base = JSON.parse(readFileSync(savePath, "utf8"));
 const patch = { screen: "puzzle", currentSceneIndex: 0, currentActId: "act-1", returnScreen: undefined };
 async function load({ muted = false } = {}) {
   await send("Page.navigate", { url: appUrl }); await sleep(2500);
-  await evaluate(`localStorage.clear(); localStorage.setItem("mysterium-progress-v2", ${JSON.stringify(JSON.stringify({ ...base, ...patch }))}); ${muted ? `localStorage.setItem("mysterium-sound-muted", "true");` : ""} true`);
+  // nová návšteva (aj pamäť karty sa zmaže, od 24. 12. 2026) → úvod „Pokračovať v kapitole I“
+  await evaluate(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem("mysterium-progress-v2", ${JSON.stringify(JSON.stringify({ ...base, ...patch }))}); ${muted ? `localStorage.setItem("mysterium-sound-muted", "true");` : ""} true`);
   await send("Page.reload"); await sleep(3000);
-  await tapEl(btn("Pokračovať"), 3000);
+  await tapEl(btn("Pokračovať v kapitole I"), 3000);
 }
 
 await send("Page.enable"); await send("Runtime.enable");
@@ -84,7 +85,8 @@ check("po návrate nič nehrá", (await playing()) === "" && (await info(N))?.pr
 // prepínač zvuku
 await tapEl(vb(N), 1200);
 check("vypnutie zvuku v lište hlas zastaví", await tapEl(btn("Vypnúť zvuk"), 800) && (await playing()) === "");
-await send("Page.reload"); await sleep(3000); await tapEl(btn("Pokračovať"), 3000);
+// F5 (od 24. 12. 2026) vráti rovno do hry; hlas sa potom spustí ťuknutím na „Prečítať nahlas“
+await send("Page.reload"); await sleep(4500);
 check("vypnutý zvuk sa pamätá po F5", await evaluate(`!!${btn("Zapnúť zvuk")}`) && (await playing()) === "");
 check("„Prečítať nahlas“ pri vypnutom zvuku zvuk zapne a prehrá", await tapEl(vb(P), 1500) && (await playing()) === P && await evaluate(`!!${btn("Vypnúť zvuk")}`));
 await tapEl(vb(P), 600);

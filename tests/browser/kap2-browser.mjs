@@ -63,14 +63,17 @@ const tileInfo = n => evaluate(`(() => { const t = document.querySelector('[data
 const layoutOk = W => evaluate(`document.documentElement.scrollWidth <= ${W} && [...document.querySelectorAll('main button, main a')].filter(b => b.offsetParent).every(b => b.getBoundingClientRect().height >= 44)`);
 async function fresh(storage = {}) {
   await send("Page.navigate", { url: appUrl }); await sleep(2500);
-  await evaluate(`localStorage.clear(); ${Object.entries(storage).map(([k, v]) => `localStorage.setItem(${JSON.stringify(k)}, ${JSON.stringify(v)});`).join(" ")} true`);
+  // nová návšteva: aj pamäť karty (sessionStorage) sa zmaže → úvod
+  await evaluate(`localStorage.clear(); sessionStorage.clear(); ${Object.entries(storage).map(([k, v]) => `localStorage.setItem(${JSON.stringify(k)}, ${JSON.stringify(v)});`).join(" ")} true`);
   await send("Page.reload"); await sleep(3000);
 }
-async function reloadAndContinue() {
+// Od 24. 12. 2026: F5 počas hry vráti rovno do hry (bez úvodu a bez „Pokračovať“).
+const onLanding = async () => (await labels()).includes("Mám kód");
+async function reloadF5() {
   await send("Page.reload"); await sleep(3000);
-  const first = (await labels())[0];
-  return first === "Pokračovať" && await click("Pokračovať", 1500);
+  return !(await onLanding()) && !(await evaluate(`!!document.querySelector('[data-chapter-tile]')`));
 }
+const CONTINUE2 = "Pokračovať v kapitole II";
 async function typeCode(code) {
   await evaluate(`(() => { const i = document.querySelector('input[data-unlock-code]'); i.focus(); return true; })()`);
   await send("Input.insertText", { text: code }); await sleep(300);
@@ -107,7 +110,7 @@ for (const [W, H] of [[360, 740], [320, 568]]) {
   check(`${S}: uložené pod kľúčom kapitoly II, ukazovateľ na II, kapitola I bez uloženia`, s0?.currentChapterIndex === 1 && s0.screen === "intro" && JSON.parse((await get(ACTIVE)) ?? "null")?.chapterId === CH2 && (await get(KEY)) === null);
   check(`${S}: úvod – rozloženie (bez posúvania do strany, tlačidlá 44 px)`, await layoutOk(W));
   if (W === 360) await shot("2-uvod");
-  check(`${S}: F5 na úvode – „Pokračovať“ vráti na úvod`, await reloadAndContinue() && await step() === "intro");
+  check(`${S}: F5 na úvode kapitoly – rovno znova úvod kapitoly`, await reloadF5() && await step() === "intro");
 
   // ===== krok 2: Strážca
   await click("Pokračovať", 1200);
@@ -116,7 +119,7 @@ for (const [W, H] of [[360, 740], [320, 568]]) {
   check(`${S}: Strážca – lišta s Inventárom (prázdny), bez videa`, await evaluate(`!!document.querySelector('[aria-label^="Inventár"]') && !document.querySelector('video')`));
   check(`${S}: Strážca – rozloženie`, await layoutOk(W));
   if (W === 360) await shot("3-strazca");
-  check(`${S}: F5 na Strážcovi – znova Strážca, Inventár prázdny`, await reloadAndContinue() && await step() === "guardian" && (await saved2())?.inventory.length === 0);
+  check(`${S}: F5 na Strážcovi – znova Strážca, Inventár prázdny`, await reloadF5() && await step() === "guardian" && (await saved2())?.inventory.length === 0);
 
   // ===== krok 3: hláška a doska v Inventári
   await click("Prevziať dosku", 1200);
@@ -125,7 +128,7 @@ for (const [W, H] of [[360, 740], [320, 568]]) {
   check(`${S}: doska v uložení, 0 bodov, 0 artefaktov`, s3?.inventory.length === 1 && s3.inventory[0].title === "Tieňová doska I" && s3.score === 0 && s3.artifacts.length === 0);
   check(`${S}: lišta – Inventár 1 predmet, Artefakty 0 z 0`, await evaluate(`(() => { const a = [...document.querySelectorAll('[aria-label]')].map(e => e.getAttribute('aria-label')); return a.some(l => /^Inventár – 1/.test(l)) && a.some(l => l === 'Artefakty – 0 z 0 objavených'); })()`));
   if (W === 360) await shot("4-hlaska");
-  check(`${S}: F5 na hláške – znova hláška, doska iba raz`, await reloadAndContinue() && await step() === "received" && (await saved2())?.inventory.length === 1);
+  check(`${S}: F5 na hláške – znova hláška, doska iba raz`, await reloadF5() && await step() === "received" && (await saved2())?.inventory.length === 1);
 
   // Inventár: riadok, popis, Prezrieť (zväčšenie a posúvanie, bez otáčania)
   await clickSel('[aria-label^="Inventár"]', 1200);
@@ -170,7 +173,7 @@ for (const [W, H] of [[360, 740], [320, 568]]) {
   check(`${S}: karta – pod ňou „Som pri divadle“ a „Späť do menu“`, JSON.stringify(card?.buttons) === JSON.stringify(["Som pri divadle", "Späť do menu"]), JSON.stringify(card?.buttons));
   check(`${S}: karta – rozloženie`, await layoutOk(W));
   if (W === 360) await shot("6-karta");
-  check(`${S}: F5 na karte – znova karta`, await reloadAndContinue() && await step() === "place");
+  check(`${S}: F5 na karte – znova karta`, await reloadF5() && await step() === "place");
 
   // ===== späť do menu: kapitola II „Rozohraná“
   await click("Späť do menu", 1200);
@@ -180,8 +183,13 @@ for (const [W, H] of [[360, 740], [320, 568]]) {
   check(`${S}: uloženie ostalo na karte`, (await saved2())?.screen === "intro" && (await saved2())?.flags?.prologue_place_opened === true);
   if (W === 360) await shot("7-menu-rozohrana");
   await send("Page.reload"); await sleep(3000);
-  check(`${S}: F5 v menu – úvod „Pokračovať“, menu „Rozohraná“`, (await labels())[0] === "Pokračovať" && await click("Kapitoly") && (await tileInfo("II"))?.state === "inProgress");
+  check(`${S}: F5 v menu kapitol – ostáva menu, kapitola II „Rozohraná“`, !(await onLanding()) && (await tileInfo("II"))?.state === "inProgress");
   check(`${S}: menu „Pokračovať“ – znova karta`, await click("Pokračovať", 1500) && await step() === "place");
+  // nová návšteva (nová karta): úvod „Kapitola II“ a „Pokračovať v kapitole II“
+  await evaluate(`sessionStorage.clear(); true`); await send("Page.reload"); await sleep(3000);
+  check(`${S}: nová návšteva – úvod „Kapitola II“ a „${CONTINUE2}“`, (await labels())[0] === CONTINUE2 && (await evaluate(`document.querySelector('[data-landing-chapter]')?.textContent.trim()`)) === "Kapitola II", JSON.stringify(await labels()));
+  if (W === 360) await shot("7b-uvod-kapitola-2");
+  check(`${S}: úvod „${CONTINUE2}“ – znova karta`, await click(CONTINUE2, 1500) && await step() === "place");
 
   // ===== „Začať odznova“: znova úvod, Inventár prázdny, odomknutie ostáva
   await click("Späť do menu", 1200);
@@ -203,15 +211,19 @@ check("obe kapitoly: kapitola II prejdená až po kartu, kapitola I bez zmeny", 
 await click("Späť do menu", 1200);
 const i1 = await tileInfo("I"), i2 = await tileInfo("II");
 check("obe kapitoly: menu – I „Rozohraná“ s jej bodmi, II „Rozohraná“ 0 bodov", i1?.state === "inProgress" && i1.text.includes(`${JSON.parse(saveI).score} bodov`) && i2?.state === "inProgress" && i2.text.includes("0 bodov"), JSON.stringify([i1?.text, i2?.text]));
-await send("Page.reload"); await sleep(3000);
-check("obe kapitoly: úvod „Pokračovať“ otvorí poslednú hranú (II, karta)", await click("Pokračovať", 1500) && await step() === "place");
+await evaluate(`sessionStorage.clear(); true`); await send("Page.reload"); await sleep(3000);
+check(`obe kapitoly: nová návšteva – úvod „${CONTINUE2}“ otvorí poslednú hranú (II, karta)`, await click(CONTINUE2, 1500) && await step() === "place");
 await click("Späť do menu", 1200);
 await evaluate(`[...document.querySelector('[data-chapter-tile="I"]').querySelectorAll('button')].find(b => b.textContent.trim() === 'Pokračovať').click()`); await sleep(2500);
 check("obe kapitoly: menu „Pokračovať“ pri I otvorí kapitolu I, ukazovateľ na I, uloženie I bez zmeny", !(await step()) && JSON.parse((await get(ACTIVE)) ?? "null")?.chapterId === CH1 && (await get(KEY)) === saveI);
+// nová návšteva → úvod ukáže kapitolu I (posledná hraná)
+await evaluate(`sessionStorage.clear(); true`); await send("Page.reload"); await sleep(3000);
+check("obe kapitoly: nová návšteva – úvod „Pokračovať v kapitole I“", (await labels())[0] === "Pokračovať v kapitole I");
 
 // ===== poškodené uloženie kapitoly II („dohraná“): F5 nespadne, vráti úvod
 await fresh({ [UNLOCKS]: BOTH, [ACTIVE]: JSON.stringify({ version: 1, chapterId: CH2 }), [KEY2]: JSON.stringify({ screen: "finish", currentChapterIndex: 1, currentSceneIndex: 3, currentActId: "act-1", score: 0, artifacts: [], inventory: [], quests: [], flags: { prologue_intro_seen: true }, hintsUsed: {} }) });
-check("uloženie kapitoly II na „finish“: úvod „Pokračovať“ otvorí Strážcu (nie koniec)", await click("Pokračovať", 1500) && await step() === "guardian");
+check(`uloženie kapitoly II na „finish“: úvod „${CONTINUE2}“ otvorí Strážcu (nie koniec)`, await click(CONTINUE2, 1500) && await step() === "guardian");
+check("uloženie kapitoly II na „finish“: F5 – znova Strážca", await reloadF5() && await step() === "guardian");
 
 
 check("bez chýb v prehliadači", errors.length === 0, errors.join(" | ").slice(0, 300));

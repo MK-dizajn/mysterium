@@ -21,10 +21,10 @@ await send("Fetch.enable", { patterns: [{ urlPattern: "*/videos/strazca-truhlica
 await send("Emulation.setDeviceMetricsOverride", { width: 420, height: 1400, deviceScaleFactor: 1, mobile: false });
 if (reduced === "reduced") await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
 await send("Page.navigate", { url: appUrl }); await sleep(3000);
-await evaluate(`localStorage.setItem("mysterium-progress-v2", ${JSON.stringify(readFileSync(savePath, "utf8"))}); true`);
+await evaluate(`sessionStorage.clear(); localStorage.setItem("mysterium-progress-v2", ${JSON.stringify(readFileSync(savePath, "utf8"))}); true`);
 await send("Page.reload"); await sleep(3000);
-// od F1 (27. 10. 2026) má úvodná obrazovka „Pokračovať“
-await evaluate(`[...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Pokračovať')?.click()`); await sleep(1500);
+// od F1 (27. 10. 2026) má úvodná obrazovka „Pokračovať“, od 24. 12. 2026 „Pokračovať v kapitole I“
+await evaluate(`[...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Pokračovať v kapitole I')?.click()`); await sleep(1500);
 const text = () => evaluate(`document.body.innerText`);
 check("obrazovka konca aktu III", (await text()).includes("Akt III"), "");
 check("zložený kľúč je na obrazovke (3 časti brady)", await evaluate(`document.querySelectorAll('[data-key-piece]').length === 3`));

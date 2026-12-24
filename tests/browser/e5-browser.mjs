@@ -33,9 +33,10 @@ for (const [act, title, text, maps, sceneIndex, place] of [
 ]) {
   const save = readFileSync(`${saveDir}/save-${act}.json`, "utf8");
   await send("Page.navigate", { url: appUrl }); await sleep(2500);
-  await evaluate(`localStorage.clear(); localStorage.setItem("mysterium-progress-v2", ${JSON.stringify(save)}); true`);
+  // nová návšteva (aj pamäť karty sa zmaže, od 24. 12. 2026) → úvod „Pokračovať v kapitole I“
+  await evaluate(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem("mysterium-progress-v2", ${JSON.stringify(save)}); true`);
   await send("Page.reload"); await sleep(3500);
-  check(`${act}: úvodná obrazovka ponúkne „Pokračovať“`, await click("Pokračovať", 3000));
+  check(`${act}: úvodná obrazovka ponúkne „Pokračovať v kapitole I“`, await click("Pokračovať v kapitole I", 3000));
   const t = await bodyText();
   check(`${act}: „${title}“ a pokyn`, t.includes(title) && t.includes(text));
   check(`${act}: bez videa A a bez náhradného textu`, !(await evaluate(`!!document.querySelector('[data-story-video]')`)) && !t.toLowerCase().includes("pátračov denník"));
@@ -45,8 +46,8 @@ for (const [act, title, text, maps, sceneIndex, place] of [
   check(`${act}: „Som na mieste“ aspoň 44 px`, b >= 44, String(b));
   check(`${act}: bez posúvania do strany`, await evaluate(`document.documentElement.scrollWidth <= ${W}`));
   await shot(`${act}-vydaj-sa`);
-  await send("Page.reload"); await sleep(3500); await click("Pokračovať", 3000);
-  check(`${act}: F5 – ostáva „${title}“`, (await bodyText()).includes(title));
+  await send("Page.reload"); await sleep(4500);
+  check(`${act}: F5 – rovno ostáva „${title}“ (bez úvodu)`, (await bodyText()).includes(title) && !(await bodyText()).includes("Mám kód"));
   const clicked = await click("Som na mieste", 2500);
   const after = await saved(); const afterText = (await bodyText()).toLowerCase();
   // názov miesta je na obrazovke veľkými písmenami (CSS), preto porovnanie bez veľkosti písmen

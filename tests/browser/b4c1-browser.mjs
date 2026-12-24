@@ -25,7 +25,8 @@ async function setDigit(lock, index, value) {
   }
 }
 const unlock = async (lock, code) => { for (let i = 0; i < 3; i++) await setDigit(lock, i + 1, Number(code[i])); await clickText("Odomknúť zámok"); await sleep(300); };
-const enterChest = async () => { await send("Page.reload"); await sleep(3500); await evaluate(`[...document.querySelectorAll('button')].find(b => ['Pokračovať', 'Pokračovať v pátraní'].includes(b.textContent.trim()))?.click()`); await sleep(1500); if (await clickText("Otvoriť truhlicu")) await sleep(2500); };
+// nová návšteva (aj pamäť karty sa zmaže, od 24. 12. 2026) → úvod „Pokračovať v kapitole I“
+const enterChest = async () => { await evaluate(`sessionStorage.clear(); true`); await send("Page.reload"); await sleep(3500); await evaluate(`[...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Pokračovať v kapitole I')?.click()`); await sleep(1500); if (await clickText("Otvoriť truhlicu")) await sleep(2500); };
 const scrollToChest = () => evaluate(`(document.querySelector('canvas') ?? document.querySelector('.finale-chest'))?.scrollIntoView({ block: "center" }); true`);
 let failed = 0;
 const check = (n, ok, d = "") => { console.log(`${ok ? "OK  " : "FAIL"} ${n}${d ? " – " + d : ""}`); if (!ok) failed++; };

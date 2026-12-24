@@ -70,9 +70,10 @@ async function setRings(digits) {
 
 async function load(extra = {}) {
   await send("Page.navigate", { url: appUrl }); await sleep(2500);
-  await evaluate(`localStorage.clear(); localStorage.setItem("mysterium-progress-v2", ${JSON.stringify(JSON.stringify({ ...base, ...extra }))}); true`);
+  // nová návšteva (aj pamäť karty sa zmaže, od 24. 12. 2026) → úvod „Pokračovať v kapitole I“
+  await evaluate(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem("mysterium-progress-v2", ${JSON.stringify(JSON.stringify({ ...base, ...extra }))}); true`);
   await send("Page.reload"); await sleep(3000);
-  await tap("Pokračovať", 2500);
+  await tap("Pokračovať v kapitole I", 2500);
   await evaluate(`window.__vib = []; navigator.vibrate = p => { window.__vib.push(p); return true; }; window.__plays.length = 0; true`);
 }
 async function openCryptex() {
@@ -138,7 +139,7 @@ check("ďalšie otočenie skryje text o zlom roku", !(await text()).includes("Kr
 // ===== nápoveda a F5
 check("„Nápoveda“ 1 (zadarmo): kovová tabuľa", await tap("Nápoveda", 500) && (await text()).includes("Rok je na tmavej kovovej tabuli pri vchode"));
 const beforeF5 = await rings();
-await send("Page.reload"); await sleep(3000); await tap("Pokračovať", 2500);
+await send("Page.reload"); await sleep(4500); // F5 (od 24. 12. 2026) rovno do hry, bez úvodu
 await openCryptex();
 check("F5: krúžky a prečítaná nápoveda ostali", (await rings()).join() === beforeF5.join() && (await text()).includes("Rok je na tmavej kovovej tabuli"));
 check("F5: body bez zmeny (nápovedy mini hry sú zadarmo)", (await saved()).score === SCORE);

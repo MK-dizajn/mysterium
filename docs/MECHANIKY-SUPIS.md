@@ -203,12 +203,24 @@ Stav k 20. 11. 2026. Dokument opisuje, čo hra **robí dnes**. Návrh zmien je v
 
 - Kľúč `mysterium-progress-v2` v prehliadači (kapitola I).
 - **Uloženie po kapitolách (krok 1b, 21. 12. 2026):** každá kapitola má vlastné uloženie. Kapitola I ostáva pod `mysterium-progress-v2`, ďalšie kapitoly pod `mysterium-progress-v2:<id kapitoly>` (rovnaký tvar). Začatie inej kapitoly neprepíše kapitolu I.
-- **Posledná hraná kapitola:** `mysterium-active-chapter-v1` (`{ version: 1, chapterId }`), podľa nej „Pokračovať“ na úvodnej obrazovke. Ak chýba, je poškodený alebo ukazuje na kapitolu, ktorá v hre nie je, platí kapitola I.
+- **Posledná hraná kapitola:** `mysterium-active-chapter-v1` (`{ version: 1, chapterId }`), podľa nej „Pokračovať v kapitole …“ na úvodnej obrazovke. Ak chýba, je poškodený alebo ukazuje na kapitolu, ktorá v hre nie je, platí kapitola I.
 - **Prepnutie na inú kapitolu:** 1. zápis jej uloženia, 2. overenie spätným prečítaním, 3. až potom prepnutie ukazovateľa. Uloženie inej kapitoly sa pri tom nezapisuje. Zavretie karty medzi krokmi nechá hráča v pôvodnej kapitole. Ak sa novú kapitolu nepodarí uložiť (plné úložisko), nespustí sa a menu ukáže upozornenie.
 - **Záloha:** pri prvom spustení s uložením po kapitolách sa uloženie kapitoly I raz skopíruje pod `mysterium-progress-v2-backup-before-chapters`. Záloha sa overí a už sa neprepíše.
 - Menu kapitol berie stav, akt a body každej kapitoly z jej uloženia. „Začať odznova“ zmaže iba svoju kapitolu.
 - Ukladá sa: obrazovka, scéna, akt, body, predmety, artefakty, úlohy, príznaky, prečítané nápovedy, nájdené a odhalené číslice.
 - Stav hľadania v okne „Prezrieť“ (koľko veží je už označených) sa **neukladá**. Po F5 alebo zatvorení okna hráč začína odznova.
+- **F5 a úvodná obrazovka (24. 12. 2026):**
+  - Hra si v otvorenej karte prehliadača pamätá, kde hráč je: v hre, na úvode alebo v menu kapitol (`lib/sessionView.ts`, kľúč `mysterium-session-view` v `sessionStorage`). F5 túto pamäť nezmaže, zatvorenie karty áno. Uloženie hry sa tým nemení.
+  - **F5 počas hry** vráti hráča rovno do uloženej hry, na tú istú obrazovku, ako keby ťukol „Pokračovať“. Kým sa uloženie načíta, ukáže sa iba tmavé pozadie, úvod nezabliká.
+  - **F5 na úvode alebo v menu kapitol** ostane na úvode alebo v menu (aj na obrazovke kódu: vráti sa tam, odkiaľ hráč kód otváral).
+  - **Nová návšteva** (nová karta, nové otvorenie stránky): úvodná obrazovka. Nadpis „Kapitola …“ a tlačidlo „Pokračovať v kapitole …“ podľa uloženej hry (poslednej hranej kapitoly). Bez uloženej hry nadpis „Kapitola I“ a iba „Kapitoly“ a „Mám kód“.
+  - Pamäť „v hre“ bez uloženej hry (napríklad po vymazaní dát) ukáže úvod.
+  - **„Menu“ v hornej lište** (ikona ☰, vľavo, 44 × 44 px, pre čítačku „Menu – úvodná obrazovka“): otvorí úvod s „Pokračovať v kapitole …“. Nič nezmaže ani neuloží znova. Okno „Prezrieť“ sa zavrie. Pod 360 px má lišta menšie medzery a skóre bez hviezdičky, aby sa všetko zmestilo do riadku.
+  - „Menu“ je všade, kde je horná lišta. Obrazovky bez lišty (videá, koniec aktu, finále, prológ kapitoly II) ju nemajú; prológ a dočasná karta majú vlastné „Späť do menu“.
+  - **F5 počas videa** (video A, Strážca, Strážca s truhlicou): video začne od začiatku. Prehliadač bez ťuknutia nepustí zvuk, preto sa ukáže zlatá pečať „Prehrať“ a „Preskočiť“ ostáva. **F5 počas hlasu:** hlas stíchne, tlačidlo „Prečítať nahlas“ ostane.
+  - **F5 v mini hre a pri otvorenom okne (aj 3D):** stav z uloženia ostáva ako doteraz (otočenia, dielce, prečítané nápovedy), okno sa zavrie.
+  - **F5 na záverečnej obrazovke kapitoly** alebo na dočasnej karte „pripravujeme“: hráč sa vráti tam.
+  - Parametre v adrese (`?ladenie=1`, `?bez3d`, `?dev-odomknut=1`) ostanú po F5 v adrese a fungujú ako doteraz.
 - Pred prvým testerom je plánovaný prechod na v3 (`docs/KONTROLA-PRED-VYDANIM.md`).
 
 ### Kapitola II – úvod (krok 1c, 22. 12. 2026)

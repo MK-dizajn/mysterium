@@ -13,7 +13,8 @@ const shot = async name => { const r = await send("Page.captureScreenshot", { fo
 const clickText = text => evaluate(`(() => { const b = [...document.querySelectorAll('button')].filter(b => b.textContent.trim() === ${JSON.stringify(text)}).pop(); if (!b) return false; b.scrollIntoView({ block: "center" }); b.click(); return true; })()`);
 const text = () => evaluate(`document.body.innerText`);
 const saved = () => evaluate(`(() => { const s = JSON.parse(localStorage.getItem("mysterium-progress-v2")); return { score: s.score, hints: JSON.stringify(s.hintsUsed), screen: s.screen }; })()`);
-const load = async file => { await evaluate(`localStorage.clear(); localStorage.setItem("mysterium-progress-v2", ${JSON.stringify(readFileSync(`${saveDir}/${file}`, "utf8"))}); true`); await send("Page.reload"); await sleep(3000); await evaluate(`[...document.querySelectorAll('button')].find(b => ['Pokračovať', 'Pokračovať v pátraní'].includes(b.textContent.trim()))?.click()`); await sleep(1500); };
+// nová návšteva (aj pamäť karty sa zmaže, od 24. 12. 2026) → úvod „Pokračovať v kapitole I“
+const load = async file => { await evaluate(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem("mysterium-progress-v2", ${JSON.stringify(readFileSync(`${saveDir}/${file}`, "utf8"))}); true`); await send("Page.reload"); await sleep(3000); await evaluate(`[...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Pokračovať v kapitole I')?.click()`); await sleep(1500); };
 const ROUTE3 = "Pokračuj po Panskej ulici späť na Ventúrsku. Zastav sa pri budove Academie Istropolitany s pamätnou tabuľou.";
 const CLUE3 = "Vráť sa na ulicu, kde sa v meste prvýkrát učilo ako na univerzite. Hľadaj dom poznania.";
 let failed = 0;

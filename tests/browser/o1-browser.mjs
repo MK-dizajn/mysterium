@@ -27,9 +27,10 @@ const setInput = (sel, v) => evaluate(`(() => { const i = document.querySelector
 const base = JSON.parse(readFileSync(savePath, "utf8"));
 async function load(patch) {
   await send("Page.navigate", { url: appUrl }); await sleep(2500);
-  await evaluate(`localStorage.clear(); localStorage.setItem("mysterium-progress-v2", ${JSON.stringify(JSON.stringify({ ...base, ...patch }))}); true`);
+  // nová návšteva (aj pamäť karty sa zmaže, od 24. 12. 2026) → úvod „Pokračovať v kapitole I“
+  await evaluate(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem("mysterium-progress-v2", ${JSON.stringify(JSON.stringify({ ...base, ...patch }))}); true`);
   await send("Page.reload"); await sleep(3000);
-  await click("Pokračovať", 2500);
+  await click("Pokračovať v kapitole I", 2500);
 }
 
 await send("Page.enable"); await send("Runtime.enable");

@@ -50,9 +50,10 @@ const tileInfo = n => evaluate(`(() => { const t = document.querySelector('[data
 const layoutOk = W => evaluate(`document.documentElement.scrollWidth <= ${W} && [...document.querySelectorAll('main button, main a')].filter(b => b.offsetParent && !b.classList.contains('sr-only')).every(b => b.getBoundingClientRect().height >= 44)`);
 // odpoveď (číslo ako samostatné číslo, alebo slovo) nikde na obrazovke ani v textoch pre čítačku
 const answerHidden = () => evaluate(`(() => { const t = document.body.innerText + ' ' + [...document.querySelectorAll('[aria-label]')].map(e => e.getAttribute('aria-label')).join(' '); const plain = t.normalize('NFD').replace(/\\p{M}/gu, '').toLowerCase(); return !new RegExp('(^|[^0-9])${DIGIT}([^0-9]|$)').test(t.replace(/\\d+ bod(ov|y)?|\\d+ z \\d+/gi, '')) && !new RegExp('(^|[^\\\\p{L}])' + ${JSON.stringify(WORD.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase())} + '([^\\\\p{L}]|$)', 'u').test(plain); })()`);
-async function reloadAndContinue() {
+// Od 24. 12. 2026: F5 počas hry vráti rovno do hry (bez úvodu a bez „Pokračovať“).
+async function reloadF5() {
   await send("Page.reload"); await sleep(3000);
-  return (await labels())[0] === "Pokračovať" && await click("Pokračovať", 1500);
+  return !(await labels()).includes("Mám kód") && !(await evaluate(`!!document.querySelector('[data-chapter-tile]')`));
 }
 async function typeAnswer(text) {
   await evaluate(`(() => { const i = document.querySelector('main input[type="text"], main input:not([type])'); i.focus(); i.select(); return true; })()`);
@@ -108,7 +109,7 @@ async function dragLabel(zone, targetZone) {
 }
 async function startAtCard() {
   await send("Page.navigate", { url: appUrl }); await sleep(2500);
-  await evaluate(`localStorage.clear(); localStorage.setItem(${JSON.stringify(UNLOCKS)}, ${JSON.stringify(UNLOCK2)}); true`);
+  await evaluate(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem(${JSON.stringify(UNLOCKS)}, ${JSON.stringify(UNLOCK2)}); true`);
   await send("Page.reload"); await sleep(3000);
   await click("Kapitoly");
   await clickExpr(`[...document.querySelector('[data-chapter-tile="II"]').querySelectorAll('button')].find(b => b.textContent.trim() === 'Začať kapitolu')`, 1500);
@@ -130,7 +131,7 @@ check("„Som pri divadle“: uložená scéna 1 (úloha), úvod kapitoly skonč
 check("pátračova poznámka: „Pátračova poznámka“, „Svetlá na javisku“, text, „Pokračovať“", await evaluate(`!!document.querySelector('[data-scene-opening]')`) && await h1() === "Svetlá na javisku" && (await evaluate(`document.querySelector('[data-scene-opening] p')?.textContent.trim()`)) === "Pátračova poznámka" && (await bodyText()).includes("Divadlo sa nezačína oponou, ale pohľadom. Predtým než rozsvietiš scénu, nauč sa pomenovať, čo na priečelí vidíš.") && JSON.stringify(await labels()) === JSON.stringify(["Pokračovať"]), JSON.stringify(await labels()));
 check("pátračova poznámka: odpoveď nikde, rozloženie", await answerHidden() && await layoutOk(360));
 await shot("1-poznamka");
-check("F5 na poznámke: znova poznámka", await reloadAndContinue() && await evaluate(`!!document.querySelector('[data-scene-opening]')`));
+check("F5 na poznámke: znova poznámka", await reloadF5() && await evaluate(`!!document.querySelector('[data-scene-opening]')`));
 
 // pred vyriešením: kresba priečelia (s medailónmi) nie je v obsahu stránky – ani skrytá, ani v popisoch pre čítačku
 const artAbsent = () => evaluate(`(() => { const html = document.documentElement.outerHTML; const labelsText = [...document.querySelectorAll('[aria-label], [alt], title, desc')].map(e => (e.getAttribute('aria-label') ?? '') + ' ' + (e.getAttribute('alt') ?? '') + ' ' + e.textContent).join(' '); return !document.querySelector('[data-stage-art], [data-stage-zone], [data-scene-minigame], [data-solved-image]') && !html.includes('data-stage') && !/silueta priečelia|priečelie divadla|Rozsvietené priečelie/i.test(html) && !/silueta|priečelie/i.test(labelsText); })()`);
@@ -142,7 +143,7 @@ check("úloha: otázka a poznámka pri lešení, bez zopakovanej poznámky a bez
 check("úloha: odpoveď nikde, mini hra a história ešte nie, rozloženie", await answerHidden() && !text.includes("Nové mestské divadlo") && !text.includes("Priraď každý štítok") && await layoutOk(360));
 check("pred vyriešením: kresba priečelia ani medailóny nie sú v stránke (ani skryté, ani pre čítačku)", await artAbsent());
 await shot("2-uloha");
-check("F5 na úlohe: znova úloha (nie poznámka), kresba stále nie", await reloadAndContinue() && (await bodyText()).includes("Koľko medailónov s bustami zdobí priečelie?") && !(await evaluate(`!!document.querySelector('[data-scene-opening]')`)) && await artAbsent());
+check("F5 na úlohe: znova úloha (nie poznámka), kresba stále nie", await reloadF5() && (await bodyText()).includes("Koľko medailónov s bustami zdobí priečelie?") && !(await evaluate(`!!document.querySelector('[data-scene-opening]')`)) && await artAbsent());
 
 // zlá odpoveď
 await typeAnswer(WRONG); await click("Overiť", 800);
@@ -158,7 +159,7 @@ check("tlačidlo 3. nápovedy: „Ukázať odpoveď (−10 bodov)“", await eva
 await clickExpr(btnStart("Ukázať odpoveď"), 800);
 text = await bodyText();
 check("nápoveda 3 ukáže odpoveď; mini hra a história až po napísaní odpovede", new RegExp(`Poznámka 3:[^]*(^|[^0-9])${DIGIT}([^0-9]|$)`).test(text) && !text.includes("Nové mestské divadlo") && (await saved())?.screen === "puzzle" && await artAbsent());
-check("F5 po nápovedách: tri nápovedy ostali", await reloadAndContinue() && (await bodyText()).includes("Poznámka 3:") && (await saved())?.hintsUsed?.["kap2-divadlo-medailony"] === 3);
+check("F5 po nápovedách: tri nápovedy ostali", await reloadF5() && (await bodyText()).includes("Poznámka 3:") && (await saved())?.hintsUsed?.["kap2-divadlo-medailony"] === 3);
 
 // správna odpoveď slovom (veľkými písmenami) → mini hra
 await typeAnswer(WORD.toUpperCase()); await click("Overiť", 1800);
@@ -173,7 +174,7 @@ check("mini hra: kresba pre čítačku, rozloženie", await evaluate(`document.q
 let c = await colors(MG_ART), cErr = colorErrors(c, [], false);
 check("farby pred priradením: všetky pásma (aj každý tvar medailónov) a celá budova tmavé", cErr.length === 0 && c.medals > 0, cErr.slice(0, 3).join(" | "));
 await shot("3-minihra");
-check("F5 na mini hre: znova mini hra (nie História)", await reloadAndContinue() && !!(await game()) && !(await bodyText()).includes("Nové mestské divadlo"));
+check("F5 na mini hre: znova mini hra (nie História)", await reloadF5() && !!(await game()) && !(await bodyText()).includes("Nové mestské divadlo"));
 
 // nápovedy mini hry (zadarmo)
 for (let i = 0; i < 3; i++) await click("Nápoveda", 500);
@@ -208,7 +209,7 @@ const ghost = await dragLabel("sudosie", "sudosie");
 g = await game();
 check("potiahnutie štítka na pásmo: počas ťahania štítok ide s prstom, najvyššie pásmo svieti", ghost && JSON.stringify(g.lit) === JSON.stringify(["sudosie", "vchody"]) && !g.labels.includes("Súsošie na streche"), JSON.stringify({ ghost, lit: g.lit }));
 check("uložené: pásma a nápovedy", JSON.stringify((await mgSaved())?.values) === JSON.stringify([0, 4]) && (await mgSaved())?.hintsRead === 3);
-check("F5 uprostred hry: rozsvietené pásma a nápovedy ostali", await reloadAndContinue() && JSON.stringify((await game())?.lit) === JSON.stringify(["sudosie", "vchody"]) && (await bodyText()).includes("Nápoveda 3:"));
+check("F5 uprostred hry: rozsvietené pásma a nápovedy ostali", await reloadF5() && JSON.stringify((await game())?.lit) === JSON.stringify(["sudosie", "vchody"]) && (await bodyText()).includes("Nápoveda 3:"));
 await shot("4-minihra-rozohrana");
 
 // dokončenie
@@ -220,7 +221,7 @@ await sleep(1200);
 c = await colors(MG_ART); cErr = colorErrors(c, ZONES, true);
 check("farby po rozsvietení všetkého: každé pásmo (aj medailóny) vo svojej farbe, koreň „all-lit“, budova vo farbách all-lit", cErr.length === 0 && c.medals > 0, cErr.slice(0, 3).join(" | "));
 await shot("5-minihra-svieti");
-check("F5 po rozsvietení: znova rozsvietené priečelie s „Pokračovať“", await reloadAndContinue() && (await game())?.lit.length === 5);
+check("F5 po rozsvietení: znova rozsvietené priečelie s „Pokračovať“", await reloadF5() && (await game())?.lit.length === 5);
 
 // História miesta
 await click("Pokračovať", 1500);
@@ -239,7 +240,7 @@ await evaluate(`window.scrollTo(0, 0); true`); await sleep(300);
 check("symbol: „Do Zápisníka symbolov pribudol symbol: divadelná maska“ s kresbou masky", await evaluate(`(() => { const s = document.querySelector('[data-symbol-reward="divadelna-maska"]'); return !!s && s.textContent.trim() === 'Do Zápisníka symbolov pribudol symbol: divadelná maska' && !!s.querySelector('[data-symbol-art="theatreMask"]'); })()`));
 check("história: bez karty artefaktu a bez „Ďalšej stopy“, rozloženie", !text.includes("Získaný artefakt") && !text.includes("Ďalšia stopa") && await layoutOk(360));
 await shot("6-historia");
-check("F5 na histórii: znova história (nie mini hra), body sa nepripočítali znova", await reloadAndContinue() && (await saved())?.screen === "history" && (await saved())?.score === 80 && !(await game()));
+check("F5 na histórii: znova história (nie mini hra), body sa nepripočítali znova", await reloadF5() && (await saved())?.screen === "history" && (await saved())?.score === 80 && !(await game()));
 
 // Inventár: Zápisník symbolov (iba nájdené), bez Zápisníka kódov
 await clickSel('[aria-label^="Inventár"]', 1200);
@@ -253,7 +254,7 @@ check("späť z Inventára na históriu", (await saved())?.screen === "history" 
 await click("Pokračovať", 1500);
 check("„Pokračovať“: karta miesta scény 2 „Som pri fontáne“ (nie dočasná karta)", await evaluate(`!!document.querySelector('[data-scene-arrival="ganymedova-fontana"]') && !document.querySelector('[data-chapter-upcoming]')`) && JSON.stringify(await labels()) === JSON.stringify(["Som pri fontáne"]) && await layoutOk(360));
 await shot("8-karta-fontany");
-check("F5 na karte fontány: znova karta", await reloadAndContinue() && await evaluate(`!!document.querySelector('[data-scene-arrival]')`));
+check("F5 na karte fontány: znova karta", await reloadF5() && await evaluate(`!!document.querySelector('[data-scene-arrival]')`));
 
 // ===== 320: rýchly priechod, odpoveď číslom bez nápovedí, mini hra preskočená tlačidlom (bez pokuty, 100 bodov)
 await send("Emulation.setDeviceMetricsOverride", { width: 320, height: 568, deviceScaleFactor: 1, mobile: true });

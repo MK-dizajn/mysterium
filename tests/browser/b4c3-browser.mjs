@@ -48,7 +48,8 @@ async function setDigit2D(lock, index, value) {
   }
 }
 const click2DUnlock = () => evaluate(`(() => { const b = [...document.querySelectorAll('button')].filter(b => b.textContent.trim() === 'Odomknúť zámok' && !${ROOT}?.contains(b)).find(b => !b.disabled && b.closest('[role=group]')?.getAttribute('aria-label')?.includes('na rade')); if (!b) return false; b.click(); return true; })()`);
-const enterChest = async () => { await send("Page.reload"); await sleep(3500); await evaluate(`[...document.querySelectorAll('button')].find(b => ['Pokračovať', 'Pokračovať v pátraní'].includes(b.textContent.trim()))?.click()`); await sleep(1500); if (await evaluate(`(() => { const b = [...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Otvoriť truhlicu'); b?.click(); return !!b; })()`)) await sleep(2500); };
+// nová návšteva (aj pamäť karty sa zmaže, od 24. 12. 2026) → úvod „Pokračovať v kapitole I“
+const enterChest = async () => { await evaluate(`sessionStorage.clear(); true`); await send("Page.reload"); await sleep(3500); await evaluate(`[...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Pokračovať v kapitole I')?.click()`); await sleep(1500); if (await evaluate(`(() => { const b = [...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Otvoriť truhlicu'); b?.click(); return !!b; })()`)) await sleep(2500); };
 const loadSave = async s => { await evaluate(`localStorage.setItem("mysterium-progress-v2", ${JSON.stringify(s)}); true`); await enterChest(); };
 // n ťuknutí na tlačidlo kľúča v jednom kroku (prvé nad scénou, ak je)
 const tapInsert = n => evaluate(`(() => { const all = [...document.querySelectorAll('button')].filter(b => b.textContent.trim() === ${JSON.stringify(T.insert)}); const b = all.find(b => ${ROOT}?.contains(b)) ?? all.find(b => b.checkVisibility()) ?? all[0]; if (!b) return false; for (let i = 0; i < ${n}; i++) b.click(); return true; })()`);

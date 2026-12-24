@@ -60,13 +60,14 @@ const gateFlags = { ...base.flags, [FLAG]: true }; delete gateFlags[TALKED]; del
 const arrivalPatch = { screen: "intro", currentSceneIndex: 0, currentActId: "act-1", flags: gateFlags, quests: (base.quests ?? []).filter(q => q.questId !== "quest-golden-key"), inventory: base.inventory.filter(i => i.id !== NOTE) };
 async function loadSave(patch) {
   await send("Page.navigate", { url: appUrl }); await sleep(2500);
-  await evaluate(`localStorage.clear(); localStorage.setItem("mysterium-progress-v2", ${JSON.stringify(JSON.stringify({ ...base, ...patch }))}); true`);
+  // nová návšteva (aj pamäť karty sa zmaže, od 24. 12. 2026) → úvod „Pokračovať v kapitole I“
+  await evaluate(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem("mysterium-progress-v2", ${JSON.stringify(JSON.stringify({ ...base, ...patch }))}); true`);
   await send("Page.reload"); await sleep(3500);
-  await tap("Pokračovať", 3000);
+  await tap("Pokračovať v kapitole I", 3000);
 }
 async function fresh() {
   await send("Page.navigate", { url: appUrl }); await sleep(2500);
-  await evaluate(`localStorage.clear(); localStorage.setItem("mysterium-unlocks-v1", ${JSON.stringify(UNLOCKED)}); true`); await send("Page.reload"); await sleep(3500);
+  await evaluate(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem("mysterium-unlocks-v1", ${JSON.stringify(UNLOCKED)}); true`); await send("Page.reload"); await sleep(3500);
 }
 // Od kroku K2: nová hra sa začína v menu „Kapitoly“ → „Začať kapitolu“ (kapitola I odomknutá).
 const UNLOCKED = JSON.stringify({ version: 1, chapters: { "bratislava-chapter-1": { unlockedAt: "2026-10-28T10:00:00Z", via: "code" } } });
@@ -118,13 +119,14 @@ await send("Input.dispatchKeyEvent", { type: "keyUp", key: " ", code: "Space", w
 await sleep(800);
 check("A: medzerník pozastaví video", (await state()).paused);
 await tap("Prehrať video", 800);
-// F5 počas videa: bez ťuknutia prehliadač prehrávanie so zvukom zablokuje → zlaté „Prehrať“
+// F5 počas videa: rovno späť na video (od 24. 12. 2026 bez úvodu), video od začiatku;
+// bez ťuknutia prehliadač prehrávanie so zvukom zablokuje → zlaté „Prehrať“
 await send("Page.reload"); await sleep(3500);
-await click("Pokračovať", 3000); // nedôveryhodné kliknutie = bez povolenia
 await waitFor(`!!document.querySelector('[data-story-video]')`);
 await sleep(1500);
 const blocked = await state();
-check("A po F5: zablokované prehrávanie ukáže zlatú pečať „Prehrať“", blocked?.paused && (await seal()) !== null, JSON.stringify(blocked));
+check("A po F5: rovno video (bez úvodu), zablokované prehrávanie ukáže zlatú pečať „Prehrať“", !(await has("Mám kód")) && blocked?.paused && (await seal()) !== null, JSON.stringify(blocked));
+check("A po F5: video od začiatku, „Preskočiť“ ostáva", (blocked?.t ?? 99) < 1 && await has("Preskočiť"), JSON.stringify(blocked));
 await shot("3-zablokovane");
 check("A po F5: ťuknutie na „Prehrať“ spustí video", await tap("Prehrať video", 800) && await isPlaying());
 // koniec videa → „Spustiť kapitolu“
@@ -142,14 +144,15 @@ check("A: príznak uložený, prehrávač preč, stránka sa zase posúva", (awa
 check("„Vydaj sa…“: bez náhradného textu (video bolo)", !(await bodyText()).toLowerCase().includes("pátračov denník"));
 const maps = await evaluate(`(() => { const a = [...document.querySelectorAll('a')].find(a => a.textContent.trim() === 'Otvoriť v mapách'); return a ? [a.href.includes('google.com/maps'), a.target, Math.round(a.getBoundingClientRect().height)] : null; })()`);
 check("„Vydaj sa…“: „Otvoriť v mapách“", maps && maps[0] && maps[1] === "_blank" && maps[2] >= 44, JSON.stringify(maps));
-await send("Page.reload"); await sleep(3500); await click("Pokračovať", 3000);
-check("F5 na „Vydaj sa…“: ostáva, bez videa", (await bodyText()).includes("Vydaj sa k Michalskej bráne") && !(await evaluate(`!!document.querySelector('[data-story-video]')`)));
+await send("Page.reload"); await sleep(4500);
+check("F5 na „Vydaj sa…“: rovno ostáva, bez videa", (await bodyText()).includes("Vydaj sa k Michalskej bráne") && !(await evaluate(`!!document.querySelector('[data-story-video]')`)));
 // „Preskočiť“ → tiež „Spustiť kapitolu“
 await fresh(); await newGame(2000);
 check("A: „Preskočiť“ → „Spustiť kapitolu“", await tap("Preskočiť", 1200) && await has("Spustiť kapitolu") && (await state()).paused);
 // „Začať odznova“ v menu pri uloženej hre (potvrdenie) → video znova
 await tap("Spustiť kapitolu", 1500);
-await send("Page.reload"); await sleep(3500);
+// nová návšteva → úvod (F5 by od 24. 12. 2026 vrátilo rovno do hry)
+await evaluate(`sessionStorage.clear(); true`); await send("Page.reload"); await sleep(3500);
 await tap("Kapitoly", 1200); await tap("Začať odznova", 1000); await tap("Áno, začať odznova", 1500);
 check("„Začať odznova“: video A znova a hneď hrá", await isPlaying());
 // chýbajúci súbor A
@@ -172,8 +175,8 @@ check("B: po konci hneď zápis č. 1 (bez medzikroku)", await waitFor(`document
 const sB = await saved();
 check("B: rozhovor zapísaný, video videné, zápis v Inventári, úloha spustená", sB.flags?.[TALKED] && sB.flags?.[SEEN_B] && sB.inventory?.some(i => i.id === NOTE) && sB.quests?.some(q => q.questId === "quest-golden-key"));
 check("B: stránka sa zase posúva", (await evaluate(`document.body.style.overflow`)) !== "hidden");
-await send("Page.reload"); await sleep(3500); await click("Pokračovať", 3000);
-check("B po F5: znova papier", (await bodyText()).includes(P1));
+await send("Page.reload"); await sleep(4500);
+check("B po F5: rovno znova papier", (await bodyText()).includes(P1));
 check("B: „Preskúmať nultý bod“ → prvá úloha", await tap("Preskúmať nultý bod", 2500) && (await bodyText()).toLowerCase().includes("tvoja úloha") && (await saved()).flags?.[READ] === true);
 // „Preskočiť“ pri B → hneď papier
 await loadSave(arrivalPatch); await tap("Som pri bráne", 2000);

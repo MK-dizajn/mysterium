@@ -42,7 +42,7 @@ await send("Emulation.setDeviceMetricsOverride", { width: 360, height: 900, devi
 if (reduced) await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
 async function enter() {
   await send("Page.navigate", { url: appUrl + "?truhlica=plna" }); await sleep(2500);
-  await evaluate(`localStorage.clear(); localStorage.setItem("mysterium-progress-v2", ${JSON.stringify(JSON.stringify(save))}); true`);
+  await evaluate(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem("mysterium-progress-v2", ${JSON.stringify(JSON.stringify(save))}); true`);
   await send("Page.reload"); await sleep(3500);
   await evaluate(`[...document.querySelectorAll('button')].find(b => b.textContent.includes('Pokračovať'))?.click(); true`); await sleep(1500);
   await evaluate(`[...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Otvoriť truhlicu')?.click(); true`); await sleep(4000);
@@ -108,9 +108,8 @@ check("hláška o otvorení bez zelenej", await evaluate(`![...document.querySel
 check("po otvorení zmizla nápoveda", !(await text()).includes("Zámok I: číslice"));
 await shot("5-odomknuty");
 
-// F5: zámok I hneď otvorený
-await send("Page.reload"); await sleep(3500);
-await evaluate(`[...document.querySelectorAll('button')].find(b => b.textContent.includes('Pokračovať'))?.click(); true`); await sleep(3000);
+// F5: zámok I hneď otvorený (od 24. 12. 2026 rovno, bez úvodu)
+await send("Page.reload"); await sleep(6500);
 check("F5: zámok I ostáva odomknutý, bez animácie", await evaluate(`(() => { const b = ${lockLabel("I")}; const r = document.querySelector('[data-chest-quality]'); return (!b || b.getAttribute('aria-label').includes('odomknutý')) && !r?.dataset.unlockingLock; })()`) && await evaluate(`JSON.parse(localStorage.getItem("mysterium-progress-v2")).flags["finale-lock-act-1"] === true || Object.keys(JSON.parse(localStorage.getItem("mysterium-progress-v2")).flags).some(k => k.includes("lock") && k.includes("act-1"))`));
 
 check("bez chýb v prehliadači", errors.length === 0, errors.join(" | ").slice(0, 300));

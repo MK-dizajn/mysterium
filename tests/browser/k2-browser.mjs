@@ -48,7 +48,7 @@ const tile = n => `document.querySelector('[data-chapter-tile="${n}"]')`;
 const tileInfo = n => evaluate(`(() => { const t = ${tile(n)}; if (!t) return null; return { text: t.innerText.replace(/\\s+/g, ' '), disabled: t.getAttribute('aria-disabled'), buttons: [...t.querySelectorAll('button')].map(b => b.textContent.trim()), state: t.dataset.chapterState }; })()`);
 async function fresh(storage = {}) {
   await send("Page.navigate", { url: appUrl }); await sleep(2500);
-  await evaluate(`localStorage.clear(); ${Object.entries(storage).map(([k, v]) => `localStorage.setItem(${JSON.stringify(k)}, ${JSON.stringify(v)});`).join(" ")} true`);
+  await evaluate(`localStorage.clear(); sessionStorage.clear(); ${Object.entries(storage).map(([k, v]) => `localStorage.setItem(${JSON.stringify(k)}, ${JSON.stringify(v)});`).join(" ")} true`);
   await send("Page.reload"); await sleep(3000);
 }
 const save = readFileSync(savePath, "utf8");
@@ -90,9 +90,11 @@ await sleep(2500);
 check("potom sa spustí kapitola I (video A)", await evaluate(`document.querySelector('[data-story-video] video')?.getAttribute('src') === '/videos/uvod-bratislava.mp4'`));
 const u1 = await unlocks();
 check("odomknutie uložené („kód“)", u1?.chapters?.["bratislava-chapter-1"]?.via === "code", JSON.stringify(u1));
-// F5 → úvod → menu: rozohraná, pokračovať / začať odznova
+// F5 počas videa A → rovno video (od 24. 12. 2026); nová návšteva → úvod → menu: rozohraná, pokračovať / začať odznova
 await send("Page.reload"); await sleep(3000);
-check("po F5 na úvode „Pokračovať“, „Kapitoly“, „Mám kód“", JSON.stringify(await labels()) === JSON.stringify(["Pokračovať", "Kapitoly", "Mám kód"]), JSON.stringify(await labels()));
+check("po F5 rovno znova video A (bez úvodu)", await evaluate(`!!document.querySelector('[data-story-video]')`) && !(await labels()).includes("Mám kód"));
+await evaluate(`sessionStorage.clear(); true`); await send("Page.reload"); await sleep(3000);
+check("nová návšteva: úvod „Pokračovať v kapitole I“, „Kapitoly“, „Mám kód“", JSON.stringify(await labels()) === JSON.stringify(["Pokračovať v kapitole I", "Kapitoly", "Mám kód"]), JSON.stringify(await labels()));
 await click("Kapitoly");
 const t1b = await tileInfo("I");
 check("menu: kapitola I rozohraná, „Pokračovať“ a „Začať odznova“", t1b?.state === "inProgress" && t1b.text.includes("Rozohraná") && JSON.stringify(t1b.buttons) === JSON.stringify(["Pokračovať", "Začať odznova", "Mám kód časti"]), JSON.stringify(t1b));

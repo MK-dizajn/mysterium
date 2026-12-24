@@ -69,11 +69,12 @@ const base = JSON.parse(readFileSync(savePath, "utf8")); // uloženie pri Strá�
 const act3 = JSON.parse(readFileSync(savePath.replace(/b4b\\after\\save-guardian\.json$/, "b3b\\after\\save-act3.json"), "utf8"));
 async function load(state) {
   await send("Page.navigate", { url: appUrl }); await sleep(2500);
-  await evaluate(`localStorage.clear(); localStorage.setItem("mysterium-progress-v2", ${JSON.stringify(JSON.stringify(state))}); true`);
+  // nová návšteva (aj pamäť karty sa zmaže, od 24. 12. 2026) → úvod „Pokračovať v kapitole I“
+  await evaluate(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem("mysterium-progress-v2", ${JSON.stringify(JSON.stringify(state))}); true`);
   await send("Page.reload"); await sleep(3000);
   // náhrada vibrácie ešte pred „Pokračovať“: skladanie fotografie začne hneď a útržky cvaknú do 2,5 s
   await evaluate(`window.__vib = []; navigator.vibrate = p => { window.__vib.push(p); return true; }; true`);
-  await tap("Pokračovať", 2500);
+  await tap("Pokračovať v kapitole I", 2500);
 }
 
 await send("Page.enable"); await send("Runtime.enable");
@@ -172,7 +173,8 @@ for (const W of [320, 360]) {
   const r = await evaluate(readability);
   check(`${W}: na rube celý text čitateľný (aspoň 12 px, celé, nad prasklinami, kontrast aspoň 4,5 : 1)`, readOk(r, W), JSON.stringify(r.out.map(e => [e.kind, e.size, e.contrast, e.inside, e.whole, e.onTop])) + (r.overlap ? " prekryv" : ""));
 }
-await send("Page.reload"); await sleep(3000); await tap("Pokračovať", 2500);
+// F5 (od 24. 12. 2026) vráti rovno na fotografiu, bez úvodu
+await send("Page.reload"); await sleep(5500);
 check("F5: fotografia hneď celá (bez opakovaného skladania)", await evaluate(ready));
 
 // Inventár: prezretie každého zo 4 kusov (všetky útržky v inventári)

@@ -8140,3 +8140,32 @@ Odpoveď úlohy dodal Miloš počas kódovania. Prvé dve správy obsahovali iba
 - Mini hry ani 3D predmety kapitoly I som nespúšťal: spoločné súbory kapitoly I sa nezmenili. Celú sériu som nespúšťal (je potrebná na konci kapitoly II: zmena engine a uloženia).
 
 **Server:** dočasný server zastavený, server pre mobil beží ďalej.
+
+## 24. 12. 2026 – F5 vracia rovno do hry, úvod podľa rozohranej kapitoly, „Menu“ v hornej lište
+
+**Zistenie:** Hra po každom otvorení stránky (aj po F5) začínala na úvodnej obrazovke a uloženú hru si iba pripravila pre „Pokračovať“. Bolo to tak napísané zámerne (aj v kapitole I, test S1 to overoval), nesúviselo to s vývojovým serverom ani s ukladaním poslednej kapitoly. Nápis „Kapitola I“ na úvode bol pevný text.
+
+**Čo som urobil (schválené Milošom):**
+- `lib/sessionView.ts`: pamäť karty prehliadača (`sessionStorage`, kľúč `mysterium-session-view`): v hre, na úvode alebo v menu kapitol. Samotné uloženie hry sa nemení.
+- `hooks/useGameEngine.ts`: po načítaní uloženia pri pamäti „v hre“ hneď otvorí uloženú hru (ako „Pokračovať“); nový príznak `isLoaded`.
+- `app/page.tsx`: kým sa uloženie nenačíta, iba tmavé pozadie (úvod pri F5 nezabliká); F5 v menu kapitol ostane v menu; zápis pamäte karty; „Menu“ (`openMenuFromGame`) iba prepne na úvod; úvod dostane číslo rozohranej kapitoly z katalógu.
+- `LandingScreen`: nadpis „Kapitola …“ a „Pokračovať v kapitole …“ podľa uloženej hry; bez uloženia „Kapitola I“.
+- **„Menu“ v hornej lište** (spoločný súbor kapitoly I `CodexBar`, Miloš to schválil): ikona ☰ vľavo, 44 × 44 px, „Menu – úvodná obrazovka“ pre čítačku, ovládanie klávesnicou. Prepojenie cez `components/layout/GameMenuContext.ts`, aby sa nemuseli meniť ďalšie súbory. Pod 360 px menšie medzery v lište a skóre bez hviezdičky (inak sa na 320 px lišta nezmestila).
+- **Testy prehliadača:** asi 40 testov robilo „F5, potom Pokračovať“. Pri kontrolách F5 teraz overujú návrat rovno do hry; pomocníci, ktorí načítavajú pripravené uloženie, robia „novú návštevu“ (zmažú aj pamäť karty) a ťukajú „Pokračovať v kapitole I“. S1 prepísaný (F5 v hre, na úvode, v menu kapitol, nová návšteva, „Menu“ klávesnicou aj ťuknutím, uloženie sa nezmení, lišta na 320, 360 a 390 px bez prekrývania, F5 po „Začať odznova“ a na záverečnej obrazovke). Kapitola II: „Pokračovať v kapitole II“, „Menu“ na karte scény 3, F5 na úvode po „Menu“, `?bez3d` v tej istej karte rovno do hry. Videá (g1, i1): po F5 video od začiatku so zlatou pečaťou „Prehrať“ a „Preskočiť“.
+- **Node:** `s1-saves` – 8 nových kontrol zapojenia.
+- **Dokumenty:** `MECHANIKY-SUPIS` (časť Uloženie: F5, nová návšteva, „Menu“, video, hlas, mini hra, záver, parametre), `KONTROLA-PRED-VYDANIM` (skúška na mobile).
+
+**Chyby počas kroku:**
+- Prvý návrh nastavoval menu kapitol v efekte; lint to hlásil ako novú chybu. Prerobené na čítanie pri štarte.
+- Na 320 px sa lišta s „Menu“ nezmestila (skóre sa zalomilo, zvuk vyšiel z obrazovky). Zistil to nový test S1 a snímka; opravené zúžením lišty iba pod 360 px.
+- V kap2 som najprv chcel skúšať „Menu“ na obrazovke konca aktu, ktorá hornú lištu nemá. Nahradené novou návštevou.
+- Čakacia slučka na výsledky testov mala chybu v príkaze (nič nepokazila), zastavil som ju.
+- Lint v `hooks/useGameEngine.ts` hlási 2 staré chyby (nastavenie stavu v efekte), ktoré tam boli aj pred zmenou; neopravoval som ich.
+
+**Testy:**
+- typecheck OK; lint zmenených súborov: iba 2 staré chyby v `useGameEngine.ts`.
+- **Node: 51 z 51 OK.**
+- **Prehliadač** (port 3100, režim 3D): S1, kap2, kap2s1, kap2s2, kap2s3, d2 (horná lišta 320 až 768 px), c1, g1, i1, h2, n1, o15, b4b, e5, f3, k2, b4c2.
+- Ostatné upravené testy (b3b, b4c1, b4c3, c6, d3a, d4, d5, h3, k3, l1, o1, o3 až o20 okrem o15) a režim s vypnutými animáciami som nespúšťal: **treba celú sériu** (zmena štartu a hornej lišty), spustí ju Miloš.
+
+**Server:** dočasný server zastavený.

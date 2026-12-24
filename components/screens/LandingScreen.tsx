@@ -4,6 +4,11 @@ import { ActionButton } from "../ui/ActionButton";
 
 type LandingScreenProps = {
   hasSavedProgress: boolean;
+  /**
+   * Rímske číslo rozohranej kapitoly (podľa uloženej hry), napríklad „II“:
+   * nadpis „Kapitola II“ a „Pokračovať v kapitole II“. Bez uloženej hry „I“.
+   */
+  continueChapterNumber?: string;
   /** „Kapitoly“: menu kapitol (nová hra sa začína pri kapitole). */
   onOpenChapters: () => void;
   onContinueGame: () => void;
@@ -17,11 +22,15 @@ const SOUND_TIP = "Najlepší zážitok dosiahneš so zapnutým zvukom.";
 
 export function LandingScreen({
   hasSavedProgress,
+  continueChapterNumber,
   onOpenChapters,
   onContinueGame,
   onOpenUnlockCode,
   previewNotice,
 }: LandingScreenProps) {
+  const chapterNumber =
+    hasSavedProgress && continueChapterNumber ? continueChapterNumber : "I";
+
   return (
     <main className="relative min-h-screen overflow-hidden bg-[#03050a] text-white">
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_28%,_rgba(217,166,55,0.22),_transparent_28%,_transparent_100%)]" />
@@ -34,8 +43,11 @@ export function LandingScreen({
 
       <section className="relative z-10 flex min-h-screen flex-col items-center justify-center px-6 py-12 text-center">
         <div className="w-full max-w-lg">
-          <p className="text-xs font-black uppercase tracking-[0.45em] text-amber-400/80">
-            Kapitola I
+          <p
+            data-landing-chapter={chapterNumber}
+            className="text-xs font-black uppercase tracking-[0.45em] text-amber-400/80"
+          >
+            Kapitola {chapterNumber}
           </p>
 
           <div className="mx-auto mt-6 flex h-20 w-20 items-center justify-center rounded-full border border-amber-300/20 bg-black/40 shadow-2xl shadow-amber-950/40">
@@ -91,7 +103,7 @@ export function LandingScreen({
           <div className="mx-auto mt-10 flex w-full max-w-sm flex-col gap-3">
             {hasSavedProgress && (
               <ActionButton onClick={onContinueGame}>
-                Pokračovať
+                Pokračovať v kapitole {chapterNumber}
               </ActionButton>
             )}
 

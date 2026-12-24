@@ -40,9 +40,10 @@ const tiltDeg = () => evaluate(`(() => { const el = document.querySelector('[dat
 async function load(patch, w, h) {
   await send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: w < 640 });
   await send("Page.navigate", { url: appUrl }); await sleep(2500);
-  await evaluate(`localStorage.clear(); localStorage.setItem("mysterium-progress-v2", ${JSON.stringify(JSON.stringify({ ...base, ...patch }))}); true`);
+  // nová návšteva (aj pamäť karty sa zmaže) → úvod „Pokračovať v kapitole I“
+  await evaluate(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem("mysterium-progress-v2", ${JSON.stringify(JSON.stringify({ ...base, ...patch }))}); true`);
   await send("Page.reload"); await sleep(3000);
-  await evaluate(`[...document.querySelectorAll('button')].find(b => ['Pokračovať', 'Pokračovať v pátraní'].includes(b.textContent.trim()))?.click()`); await sleep(3500);
+  await evaluate(`[...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Pokračovať v kapitole I')?.click()`); await sleep(3500);
   // od D3b je pred papierom obrazovka Strážcu
   if (await evaluate(`(() => { const b = [...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Prezrieť zápis'); b?.click(); return !!b; })()`)) await sleep(3000);
 }
@@ -107,8 +108,8 @@ for (const [w, h] of reduced ? [[360, 740]] : [[320, 568], [360, 740], [768, 102
     check("tlačidlo „Preskúmať nultý bod“ dosiahnuteľné (po posunutí viditeľné, aspoň 44 px)", btn?.visible && btn.h >= 44, JSON.stringify(btn));
     await evaluate(`[...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Preskúmať nultý bod')?.click(); true`); await sleep(1500);
     check("pokračuje na úlohu (Tvoja úloha)", await evaluate(`document.body.innerText.toLowerCase().includes('tvoja úloha')`));
-    await send("Page.reload"); await sleep(3000);
-    await evaluate(`[...document.querySelectorAll('button')].find(b => ['Pokračovať', 'Pokračovať v pátraní'].includes(b.textContent.trim()))?.click()`); await sleep(2500);
+    // F5 (od 24. 12. 2026) vráti rovno do hry, bez úvodu
+    await send("Page.reload"); await sleep(5500);
     check("F5: zápis sa znova neukáže, hráč je pri úlohe", !(await evaluate(`!!document.querySelector('[data-detective-paper]')`)) && await evaluate(`document.body.innerText.toLowerCase().includes('tvoja úloha')`));
     // Inventár: „Prečítať zápis“
     await load({ screen: "inventory" }, w, h);

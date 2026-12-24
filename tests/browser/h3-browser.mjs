@@ -37,9 +37,10 @@ const TALKED = "talked_to_michalska_guardian", READ = "read_detective_note_nulty
 const noteFlags = { ...base.flags, seen_intro_city_video: true, seen_guardian_handover_video: true, [TALKED]: true }; delete noteFlags[READ];
 async function load(patch, { muted = false } = {}) {
   await send("Page.navigate", { url: appUrl }); await sleep(2500);
-  await evaluate(`localStorage.clear(); localStorage.setItem("mysterium-progress-v2", ${JSON.stringify(JSON.stringify({ ...base, ...patch }))}); ${muted ? `localStorage.setItem("mysterium-sound-muted", "true");` : ""} true`);
+  // nová návšteva (aj pamäť karty sa zmaže, od 24. 12. 2026) → úvod „Pokračovať v kapitole I“
+  await evaluate(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem("mysterium-progress-v2", ${JSON.stringify(JSON.stringify({ ...base, ...patch }))}); ${muted ? `localStorage.setItem("mysterium-sound-muted", "true");` : ""} true`);
   await send("Page.reload"); await sleep(3000);
-  await tap("Pokračovať", 3500); // skutočné ťuknutie = povolenie zvuku
+  await tap("Pokračovať v kapitole I", 3500); // skutočné ťuknutie = povolenie zvuku
 }
 
 await send("Page.enable"); await send("Runtime.enable");

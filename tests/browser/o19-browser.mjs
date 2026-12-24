@@ -48,9 +48,10 @@ const bracketDigit = t => /\(\s*\d\s*\)/.test(t.replace(/\(zámok [IV]+, miesto 
 
 async function load(extra = {}) {
   await send("Page.navigate", { url: appUrl }); await sleep(2500);
-  await evaluate(`localStorage.clear(); localStorage.setItem("mysterium-progress-v2", ${JSON.stringify(JSON.stringify({ ...base, ...clean, ...extra }))}); true`);
+  // nová návšteva (aj pamäť karty sa zmaže, od 24. 12. 2026) → úvod „Pokračovať v kapitole I“
+  await evaluate(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem("mysterium-progress-v2", ${JSON.stringify(JSON.stringify({ ...base, ...clean, ...extra }))}); true`);
   await send("Page.reload"); await sleep(3000);
-  await tap("Pokračovať", 2500);
+  await tap("Pokračovať v kapitole I", 2500);
   await evaluate(`window.__plays.length = 0; true`);
 }
 async function openItem(title) {
@@ -128,7 +129,7 @@ check("v okne nikde číslica v zátvorke", !bracketDigit(await dialogText()));
 await shot("3-najdene");
 
 // po F5
-await send("Page.reload"); await sleep(3000); await tap("Pokračovať", 2500);
+await send("Page.reload"); await sleep(4500); // F5 (od 24. 12. 2026) rovno do hry, bez úvodu
 await openItem("Nahrávka Strážcu");
 check("po F5: slovo zelené, bez tlačidiel a bez zátvorky", await evaluate(`!!document.querySelector('[data-transcript-found]') && !document.querySelector('[data-transcript-word]')`) && !bracketDigit(await dialogText()));
 await key("Escape", 27);

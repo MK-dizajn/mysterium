@@ -149,4 +149,15 @@ check("menu: stav, akt a body každej kapitoly z jej uloženia; „Pokračovať�
 check("menu: text bodov bez zmeny („… bodov“, „Dokončená · … bodov“)", menu.includes("`${savedGame.score} bodov`") && menu.includes("Dokončená · {savedGame.score} bodov"));
 check("úvodná obrazovka: „Pokračovať“ pokračuje v poslednej hranej kapitole", page.includes("onContinueGame={() => continueSavedGame()}"));
 
+// 9) F5 a úvod (24. 12. 2026): pamäť karty, „Pokračovať v kapitole …“, „Menu“ v hornej lište
+const sessionView = read("lib/sessionView.ts"), landing = read("components/screens/LandingScreen.tsx"), bar = read("components/ui/CodexBar.tsx");
+check("pamäť karty iba v sessionStorage (nie v uložení hry), chyba úložiska hru nezastaví", /window\.sessionStorage\.getItem/.test(sessionView) && /window\.sessionStorage\.setItem/.test(sessionView) && !/localStorage/.test(sessionView) && (sessionView.match(/catch \{/g) ?? []).length === 2);
+check("F5 počas hry: obnoví uloženú hru iba pri pamäti „game“ a existujúcom uložení", /if \(readSessionView\(\) === "game"\) \{[^]*?setGameState\(savedProgress\)/.test(hook) && hook.indexOf('readSessionView() === "game"') > hook.indexOf("if (!savedProgress)"));
+check("F5 v menu kapitol: menu sa obnoví z pamäte karty", /readSessionView\(\) === "chapters"\s*\?\s*\{ view: "chapters" \}/.test(page));
+check("pamäť karty: hra / menu kapitol (aj kód z menu) / úvod", /gameState\.screen !== "landing"\s*\?\s*"game"/.test(page) && /menuView\.returnTo === "chapters"/.test(page));
+check("kým sa nenačíta uloženie: iba tmavé pozadie (bez bliknutia úvodu)", /if \(!isSessionReady\) \{\s*return <main aria-busy="true"/.test(page));
+check("úvod: „Kapitola …“ a „Pokračovať v kapitole …“ podľa uloženej hry, bez uloženia „I“", /hasSavedProgress && continueChapterNumber \? continueChapterNumber : "I"/.test(landing) && landing.includes("Pokračovať v kapitole {chapterNumber}") && landing.includes("Kapitola {chapterNumber}") && /chaptersCatalog\.find\([^]*?continueChapterId/.test(page));
+check("„Menu“: iba prepne na úvod, nič nemaže ani neukladá", /function openMenuFromGame\(\) \{\s*resetSessionScreens\(\);\s*setInspectedItemId\(null\);\s*setMenuView\(\{ view: "landing" \}\);\s*updateGameScreen\("landing"\);\s*\}/.test(page) && /if \(gameState\.screen === "landing"\) \{\s*return;\s*\}\s*saveGameState/.test(hook));
+check("„Menu“ v hornej lište: tlačidlo 44 × 44 px s popisom pre čítačku", /data-game-menu/.test(bar) && /aria-label="Menu – úvodná obrazovka"/.test(bar) && /h-11 w-11 shrink-0/.test(bar.slice(bar.indexOf("data-game-menu") - 300, bar.indexOf("data-game-menu") + 300)));
+
 console.log(failed ? `TEST: ${failed} chýb` : "TEST: všetko OK");
