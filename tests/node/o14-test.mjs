@@ -14,10 +14,12 @@ const configs = Object.fromEntries([...sm.matchAll(/^\s*"?([a-z-]+)"?: \{([^}]*)
 // 22. 12. 2026 stage-zone-lit a stage-all-lit (kapitola II, Svetlá na javisku, pripravené miesta): 26.
 // 23. 12. 2026 pipe-rotate, fountain-water-flow a fountain-coin-drop (kapitola II, Oživ fontánu, pripravené miesta): 29.
 // 23. 12. 2026 fountain-coin-insert a fountain-stone-slide (kapitola II, obrad s mincou, pripravené miesta): 31.
-check("soundManager: zoznam zvukov (31)", ids.length === 31, String(ids.length));
+// 24. 12. 2026 bridge-cable-tighten, bridge-deck-level, bridge-solved, cable-car-lever a cable-car-descend
+// (kapitola II, Most SNP: Napni laná a lanovka, pripravené miesta): 36.
+check("soundManager: zoznam zvukov (36)", ids.length === 36, String(ids.length));
 const REMOVED = ["artifact-unlock", "chest-unlock"];
 check("vyradené zvuky starej truhlice nie sú v hre, v zozname, v licenciách ani v public/sounds", REMOVED.every(r => !ids.includes(r) && !existsSync(`${ROOT}public/sounds/${r}.mp3`) && !read("docs/MEDIA-LICENCIE.md").includes(`${r}.mp3`) && !read("docs/ZOZNAM-ZVUKOV.md").includes(`\`${r}.mp3\` |`)) && !/soundManager\.play\("(artifact|chest)-unlock"\)/.test(read("components/ui/chest/useChestUnlockSequence.ts")));
-check("zoznam: počet 31 a poznámka o vyradení", /Hra má 31 zvukov/.test(read("docs/ZOZNAM-ZVUKOV.md")) && /Vyradené/.test(read("docs/ZOZNAM-ZVUKOV.md")));
+check("zoznam: počet 36 a poznámka o vyradení", /Hra má 36 zvukov/.test(read("docs/ZOZNAM-ZVUKOV.md")) && /Vyradené/.test(read("docs/ZOZNAM-ZVUKOV.md")));
 const code = ["components", "app", "lib", "engine"].flatMap(walk).map(p => [p, read(p)]);
 const played = new Set(code.flatMap(([, t]) => [...t.matchAll(/soundManager\.(?:play|fadeIn|fadeOut)\("([a-z-]+)"/g)].map(m => m[1])));
 check("hra púšťa iba zvuky zo zoznamu soundManager", [...played].every(id => ids.includes(id)), [...played].filter(id => !ids.includes(id)).join(", "));

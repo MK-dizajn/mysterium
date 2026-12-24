@@ -3,6 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 import { getSceneMapsUrl, type CodeItemInfo } from "../../engine";
 import type { ChapterGuidance, InventoryItem, Scene } from "../../types/game";
+import { hasSeenShow, markShowSeen } from "../../lib/seenShows";
+import {
+  BridgeArt,
+  CABLE_CAR_DESCEND_MS,
+  CABLE_CAR_OPEN_MS,
+  CABLE_CAR_SHOW_MS,
+  type CableCarPhase,
+} from "../chapter-two/BridgeArt";
 import { FountainArt, type FountainKeyPhase, KEY_RITUAL_MS } from "../chapter-two/FountainArt";
 import { StageLightsArt } from "../chapter-two/StageLightsArt";
 import { SymbolArt } from "../chapter-two/SymbolArt";
@@ -48,6 +56,9 @@ type HistoryScreenProps = {
   onContinue: () => void;
 };
 
+/** Fázy obradu: minca čaká na vloženie („waiting“), inak fázy lanovky (spoločné „playing“ a „open“). */
+type RitualPhase = "waiting" | CableCarPhase;
+
 function prefersReducedMotion() {
   return typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 }
@@ -64,23 +75,65 @@ export function HistoryScreen({
   onContinue,
 }: HistoryScreenProps) {
   const keyRitual = scene.keyRitual;
+  const isCableCar = keyRitual?.kind === "cableCar";
+  // Predstavenie lanovky v tejto karte prehliadača (po F5 sa nezopakuje).
+  const cableCarShow = `cable-car:${scene.id}`;
   // Obrad s mincou (kapitola II, scéna 2): čaká → prebieha (asi 3 s) → skrýša otvorená.
-  const [ritualPhase, setRitualPhase] = useState<FountainKeyPhase>(keyRitualDone ? "open" : "waiting");
+  // Lanovka (scéna 4): most sa rozsvecuje → kabínka sa sama spúšťa → čaká na
+  // západku → otvára sa → otvorená. Pri vypnutých animáciách a po F5 počas
+  // predstavenia rovno „kabínka pri západke“.
+  const [ritualPhase, setRitualPhase] = useState<RitualPhase>(() => {
+    if (keyRitualDone) {
+      return "open";
+    }
+
+    if (!isCableCar) {
+      return "waiting";
+    }
+
+    return prefersReducedMotion() || hasSeenShow(cableCarShow) ? "latch" : "show";
+  });
+  const coinPhase: FountainKeyPhase =
+    ritualPhase === "waiting" || ritualPhase === "playing" ? ritualPhase : "open";
   const ritualStatusRef = useRef<HTMLParagraphElement>(null);
   const rewardNoticeRef = useRef<HTMLDivElement>(null);
   const shouldFocusRewardRef = useRef(false);
+  const keyUsedRef = useRef(keyRitualDone);
   // Text Histórie, karty predmetov a „Pokračovať“ až po obrade (bez obradu hneď).
   const showRest = !keyRitual || ritualPhase === "open";
   const rewardItem = keyRitual ? getSceneEventItem(scene, keyRitual.rewardItemId) : undefined;
 
   useEffect(() => {
-    if (ritualPhase !== "playing") {
+    if (ritualPhase !== "show" && ritualPhase !== "playing" && ritualPhase !== "opening") {
       return;
     }
 
-    const timer = window.setTimeout(() => setRitualPhase("open"), KEY_RITUAL_MS);
+    const [next, delay]: [RitualPhase, number] =
+      ritualPhase === "show"
+        ? ["playing", CABLE_CAR_SHOW_MS]
+        : ritualPhase === "opening"
+          ? ["open", CABLE_CAR_OPEN_MS]
+          : isCableCar
+            ? ["latch", CABLE_CAR_DESCEND_MS]
+            : ["open", KEY_RITUAL_MS];
+    const timer = window.setTimeout(() => setRitualPhase(next), delay);
     return () => window.clearTimeout(timer);
-  }, [ritualPhase]);
+  }, [ritualPhase, isCableCar]);
+
+  // Lanovka: predstavenie začalo (F5 ho už nezopakuje).
+  useEffect(() => {
+    if (ritualPhase === "show") {
+      markShowSeen(cableCarShow);
+    }
+  }, [ritualPhase, cableCarShow]);
+
+  // Lanovka: kabínka dorazila k západke, doska III sa zapíše do Inventára (raz).
+  useEffect(() => {
+    if (isCableCar && ritualPhase === "latch" && !keyUsedRef.current) {
+      keyUsedRef.current = true;
+      onUseKey?.();
+    }
+  }, [isCableCar, ritualPhase, onUseKey]);
 
   // Po obrade sa zameria karta s doskou (klávesnica a čítačka pokračujú odtiaľ).
   useEffect(() => {
@@ -100,6 +153,38 @@ export function HistoryScreen({
     setRitualPhase(prefersReducedMotion() ? "open" : "playing");
     // Tlačidlo na výklenku zmizne: zameranie prejde na vetu o obrade.
     window.requestAnimationFrame(() => ritualStatusRef.current?.focus({ preventScroll: true }));
+  }
+
+  /** Lanovka: ťuknutie na obrázok počas rozsvecovania alebo spúšťania – hneď kabínka pri západke. */
+  function skipCableCarShow() {
+    if (ritualPhase === "show" || ritualPhase === "playing") {
+      setRitualPhase("latch");
+    }
+  }
+
+  /** Lanovka: hráč ťukol na západku kabínky (doska už je v Inventári od dorazenia). */
+  function openLatch() {
+    if (ritualPhase !== "latch") {
+      return;
+    }
+
+    shouldFocusRewardRef.current = true;
+    setRitualPhase(prefersReducedMotion() ? "open" : "opening");
+  }
+
+  /** Lanovka pre čítačku a klávesnicu: jedno tlačidlo na celý postup, hneď koniec. */
+  function runCableCarAtOnce() {
+    if (ritualPhase === "open") {
+      return;
+    }
+
+    if (!keyUsedRef.current) {
+      keyUsedRef.current = true;
+      onUseKey?.();
+    }
+
+    shouldFocusRewardRef.current = true;
+    setRitualPhase("open");
   }
 
   return (
@@ -128,7 +213,7 @@ export function HistoryScreen({
               keyRitual={
                 keyRitual
                   ? {
-                      phase: ritualPhase,
+                      phase: coinPhase,
                       buttonLabel: keyRitual.buttonLabel,
                       plate: rewardItem?.view,
                       onInsert: insertKey,
@@ -141,7 +226,30 @@ export function HistoryScreen({
           </div>
         )}
 
-        {/* Obrad s mincou: veta pod obrázkom, kým nie je skrýša otvorená (čítačka ju oznámi). */}
+        {/* Most SNP (kapitola II, scéna 4): História je až po úlohe a mini hre, obrázok rozsvietený. */}
+        {scene.solvedImage?.art === "bridge" && (
+          <div data-solved-image className="overflow-hidden rounded-2xl border border-amber-300/20 bg-[#0d0b08]">
+            <BridgeArt
+              lit
+              cableCar={
+                keyRitual && isCableCar
+                  ? {
+                      phase: ritualPhase === "waiting" ? "latch" : ritualPhase,
+                      latchLabel: keyRitual.latchLabel ?? keyRitual.buttonLabel,
+                      skipLabel: keyRitual.skipLabel,
+                      plate: rewardItem?.view,
+                      onLatch: openLatch,
+                      onSkip: skipCableCarShow,
+                    }
+                  : undefined
+              }
+              label={scene.solvedImage.alt}
+              className="block h-auto w-full"
+            />
+          </div>
+        )}
+
+        {/* Obrad: veta pod obrázkom, kým nie je skrýša otvorená (čítačka ju oznámi). */}
         {keyRitual && !showRest && (
           <p
             ref={ritualStatusRef}
@@ -150,8 +258,26 @@ export function HistoryScreen({
             tabIndex={-1}
             className="rounded-2xl border border-amber-300/30 bg-amber-400/10 px-4 py-3 text-[16px] font-bold leading-snug text-amber-100 outline-none"
           >
-            {ritualPhase === "waiting" ? keyRitual.prompt : keyRitual.playingText}
+            {ritualPhase === "waiting" || ritualPhase === "show"
+              ? keyRitual.prompt
+              : ritualPhase === "latch"
+                ? (keyRitual.latchText ?? keyRitual.playingText)
+                : ritualPhase === "opening"
+                  ? (keyRitual.openingText ?? keyRitual.playingText)
+                  : keyRitual.playingText}
           </p>
+        )}
+
+        {/* Lanovka pre čítačku a klávesnicu: jedno tlačidlo (páka a západka sú iba na ťuknutie). */}
+        {keyRitual && isCableCar && !showRest && (
+          <button
+            type="button"
+            data-cable-car-accessible
+            onClick={runCableCarAtOnce}
+            className="sr-only focus:not-sr-only focus:block focus:min-h-12 focus:w-full focus:rounded-2xl focus:border focus:border-amber-300/50 focus:bg-slate-900 focus:px-5 focus:py-4 focus:text-sm focus:font-black focus:uppercase focus:tracking-[0.1em] focus:text-amber-100 focus:outline-none focus:ring-2 focus:ring-amber-300"
+          >
+            {keyRitual.accessibleLabel ?? keyRitual.buttonLabel}
+          </button>
         )}
 
         {showRest && (

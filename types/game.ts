@@ -261,6 +261,37 @@ export type MiniGameSpec = {
       /** Tlačidlo po oživení fontány. */
       continueLabel: string;
     }
+  | {
+      /**
+       * Napni laná (kapitola II, scéna 4): mostovka pod lanami sa prehýba. Ťuknutie
+       * na lano ho napne o stupeň: nadvihne svoj úsek mostovky o 2 a susedné úseky
+       * o 1. Napnutie je cyklické (po poslednom stupni sa lano povolí na začiatok),
+       * takže hra sa nikdy nezasekne. Cieľ: každý úsek leží rovno. Laná sú v poradí
+       * od brehu k pylónu; stav úseku je pri lane s rovnakým poradím.
+       */
+      type: "bridgeCables";
+      /** Mená lán pre čítačku a pre zoznam pod schémou, od brehu k pylónu (bez čísel). */
+      cableNames: string[];
+      /**
+       * Riešenie: koľkokrát ťuknúť na každé lano od začiatku (od brehu k pylónu).
+       * Z neho sa počíta prehnutie mostovky, takže hra je vždy riešiteľná.
+       */
+      solution: number[];
+      /** Počet stupňov napnutia lana (po poslednom sa vráti na začiatok). */
+      tensionSteps: number;
+      /** Popis schémy pre čítačku (bez počtu lán). */
+      boardLabel: string;
+      /** Stav úseku (text pri kontrolke, nielen farba). */
+      stateLabels: { level: string; sag: string; tight: string };
+      /** Tlačidlo, ktoré vráti všetky laná na začiatok. */
+      resetLabel: string;
+      /** Text po vyrovnaní mosta. */
+      solvedText: string;
+      /** Tlačidlo po vyrovnaní mosta. */
+      continueLabel: string;
+      /** Text v potvrdení „Preskočiť“ (hra nedáva číslicu). */
+      skipText: string;
+    }
 );
 
 /** Poloha poľa mriežky s rúrami (riadok zhora, stĺpec zľava, od 0). */
@@ -343,7 +374,7 @@ export type ItemView = {
   /** Rímske číslo na doske (I až V). */
   numeral: string;
   /** Silueta vo výreze (zástupná kresba); bez nej je výrez tmavý. */
-  cutout?: "fountain";
+  cutout?: "fountain" | "bridge";
   /** Symbol vyrytý na okraji dosky. */
   rimSymbol?: "fish";
   /** Popis obrázka pre čítačku obrazovky. */
@@ -686,6 +717,8 @@ export type SceneArrival = {
   /** Tlačidlo do máp (iba hľadanie podľa názvu, bez presného bodu); bez neho karta nemá mapy. */
   mapsLabel?: string;
   mapsQuery?: string;
+  /** Veta o bezpečnosti v samostatnom riadku (Most SNP: „Pozeraj bezpečne…“). */
+  safetyNote?: string;
 };
 
 /** Tichá zastávka: bez úlohy a bodov, iba texty a tlačidlo „Pokračovať“ hneď. */
@@ -706,8 +739,23 @@ export type SceneQuietStop = {
  * udalostiach scény so spúšťačom `keyUsed` a príde iba raz (príznak).
  */
 export type SceneKeyRitual = {
-  /** Predmet, ktorý slúži ako kľúč (ostáva v Inventári). */
-  keyItemId: string;
+  /**
+   * Predmet, ktorý slúži ako kľúč (ostáva v Inventári). Bez neho obrad bez
+   * kľúča (Most SNP: lanovka s pákou a západkou).
+   */
+  keyItemId?: string;
+  /** Druh obradu a kresby: minca do výklenku fontány (predvolené), alebo lanovka na moste. */
+  kind?: "coin" | "cableCar";
+  /** Druhé tlačidlo lanovky (západka kapsuly), keď kapsula dorazí. */
+  latchLabel?: string;
+  /** Veta pod obrázkom, keď kapsula dorazila a čaká na západku. */
+  latchText?: string;
+  /** Veta pod obrázkom, kým sa kapsula otvára. */
+  openingText?: string;
+  /** Jedno tlačidlo pre čítačku na celý postup lanovky. */
+  accessibleLabel?: string;
+  /** Popis ťuknutia na obrázok, ktoré zrýchli rozsvietenie a lanovku na koniec. */
+  skipLabel?: string;
   /** Predmet, ktorý hráč nájde v skrýši (kvôli oprave starého uloženia). */
   rewardItemId: string;
   /** Príznak v uložení: kľúč je vložený, skrýša otvorená (F5). */
@@ -752,7 +800,7 @@ export type CodeSymbol = {
 
 /** Kreslený obrázok scény (v kóde, bez čísel), alebo obrázok fontány (kapitola II, scéna 2). */
 export type SceneImage = {
-  art: "stageLights" | "fountain";
+  art: "stageLights" | "fountain" | "bridge";
   /** Popis obrázka pre čítačku obrazovky. */
   alt: string;
 };

@@ -1,7 +1,7 @@
 // Prehliadač: krok 4 – kapitola II, scéna 3 „Rybné námestie“ (tichá zastávka).
 // Rýchly priechod scénami 1 a 2 (mini hry preskočené pre čítačku, bez pokuty) → karta miesta
 // s „Otvoriť v mapách“ (iba podľa názvu) a „Som pri pamätníku“ → pátračova poznámka → História
-// miesta → tichý okamih → symbol „prázdny rám“ → dočasná karta „Most SNP, pripravujeme“.
+// miesta → tichý okamih → symbol „prázdny rám“ → (od 24. 12. 2026) karta miesta „Most SNP“.
 // F5 na každom kroku, body sa nemenia, Zápisník symbolov má 2 symboly, bez úlohy a nápovedí.
 // Na 320 px rozloženie každej obrazovky (z uloženia na karte miesta).
 // Odpovede scén 1 a 2 sa berú z fixtures.
@@ -134,9 +134,10 @@ await click("Späť k pátraniu", 1200);
 check("späť z Inventára: znova symbol", await has(`[data-quiet-symbol="${S3}"]`));
 
 await click("Pokračovať", 1500);
-check("„Pokračovať“: dočasná karta „Ďalšie miesto: Most SNP, pripravujeme“ a „Späť do menu“, body bez zmeny", await has("[data-chapter-upcoming]") && await h1() === "Ďalšie miesto: Most SNP, pripravujeme" && JSON.stringify(await labels()) === JSON.stringify(["Späť do menu"]) && (await saved()).score === SCORE && await layoutOk(360), await h1());
-await shot("7-pripravujeme");
-check("F5 na dočasnej karte: znova karta", await reloadF5() && await has("[data-chapter-upcoming]") && (await saved())?.currentSceneIndex === 2);
+// Od 24. 12. 2026 po scéne 3 karta miesta scény 4 „Most SNP“ (dočasná karta až po moste, test kap2s4).
+check("„Pokračovať“: karta miesta scény 4 „Most SNP“ (nie dočasná karta), body bez zmeny", await has('[data-scene-arrival="most-snp"]') && !(await has("[data-chapter-upcoming]")) && (await bodyText()).includes("Most SNP") && JSON.stringify(await labels()) === JSON.stringify(["Som pri moste"]) && (await saved()).score === SCORE && (await saved()).currentSceneIndex === 3 && await layoutOk(360), await h1());
+await shot("7-karta-mosta");
+check("F5 na karte mosta: znova karta", await reloadF5() && await has('[data-scene-arrival="most-snp"]') && (await saved())?.currentSceneIndex === 3);
 
 // ===== 320: rozloženie každej obrazovky (z uloženia na karte miesta)
 await send("Emulation.setDeviceMetricsOverride", { width: 320, height: 568, deviceScaleFactor: 1, mobile: true });
@@ -153,7 +154,7 @@ await click("Pokračovať", 1500);
 check("320: symbol – rozloženie", await has("[data-quiet-symbol]") && await layoutOk(320));
 await shot("320-symbol");
 await click("Pokračovať", 1500);
-check("320: dočasná karta – rozloženie, body bez zmeny", await has("[data-chapter-upcoming]") && await layoutOk(320) && (await saved()).score === SCORE);
+check("320: karta mosta – rozloženie, body bez zmeny", await has('[data-scene-arrival="most-snp"]') && await layoutOk(320) && (await saved()).score === SCORE);
 
 check("bez chýb v prehliadači", errors.length === 0, errors.join(" | ").slice(0, 300));
 console.log(failed ? `TEST: ${failed} chýb` : "TEST: všetko OK");

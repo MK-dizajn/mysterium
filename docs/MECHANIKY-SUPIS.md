@@ -373,11 +373,39 @@ Stav k 20. 11. 2026. Dokument opisuje, čo hra **robí dnes**. Návrh zmien je v
   3. **História miesta:** text o neologickej synagóge (bez obrázka a bez karty symbolu). „Pokračovať“ zapíše príznak `kap2_ryby_historia_precitana` (`readQuietHistory`).
   4. **Tichý okamih** (`components/screens/QuietStopScreens.tsx`): „Ak chceš, zostaň tu chvíľu ticho.“ a „Pokračovať“, ktoré je dostupné hneď. Po ňom je scéna splnená (`completeQuietStop`, rovnaký príznak ako vyriešená úloha).
   5. **Symbol:** „Do Zápisníka pribudol symbol: prázdny rám.“ a „Pokračovať“. Symbol je v Zápisníku symbolov až od tohto kroku.
-  6. „Pokračovať“: dočasná karta „Ďalšie miesto: Most SNP, pripravujeme“ a „Späť do menu“.
+  6. „Pokračovať“: scéna 4 „Most SNP“ (do 24. 12. 2026 tu bola dočasná karta).
 - **Bez zvukov, vibrácií a efektov:** text tichého okamihu a symbolu sa iba pomaly objaví (0,6 s, trieda `quiet-reveal` v `app/globals.css`), pri vypnutých animáciách hneď. Čítačka dostane iba texty (kresba symbolu je skrytá, text sa zameria).
 - **Symbol „prázdny rám“** (`components/chapter-two/EmptyFrameArt.tsx`, výber kresby `SymbolArt.tsx`): tenký prerušovaný mosadzný obrys jednoduchej budovy so stupňovitým štítom a čiara zeme; bez kupoly, oblúkov a náboženských znakov. Zástupná kresba v kóde.
 - **Body:** tichá zastávka body nepridá ani neuberie. Pre súhrn bodov po scénach (príde so záverom kapitoly II) vracia `getSceneScoreLabel` text „Tichá zastávka“ (pole `scoreLabel`), pri ostatných scénach `null`. Samotný súhrn zatiaľ nie je.
 - **Staré uloženie:** hráč, ktorý skončil na dočasnej karte po scéne 2, sa pri načítaní presunie na kartu miesta scény 3 (`migrateUpcomingSaveToNextScene`).
+
+### Kapitola II – scéna 4 „Most SNP“ (24. 12. 2026)
+
+- **Dáta:** `data/chapter-two.ts`, štvrtá scéna (id `most-snp`). Odpoveď úlohy a jej tvary sú iba v dátach (`acceptedAnswers`), nie v dokumentoch ani testoch. Scéna nemá predmet s číslicou.
+- **Priebeh:**
+  1. **Karta miesta:** „Ďalšie miesto“, „Most SNP“, cesta od morového stĺpa, veta o bezpečnosti v samostatnom riadku (nové pole `safetyNote`), „Otvoriť v mapách“ (iba podľa názvu) a „Som pri moste“.
+  2. **Pátračova poznámka**, potom **úloha** o tvare pylónu s 3 nápovedami (−5, −5, −10). Odpoveď nie je v žiadnom texte pred vyriešením; obrázok mosta sa ukáže až po vyriešení úlohy.
+  3. **Mini hra „Napni laná“** (`components/minigames/BridgeCablesGame.tsx`, herné jadro `engine/minigames/bridgeCables.ts`, typ `bridgeCables` v spoločnom ráme `MiniGame.tsx`):
+     - Ťuknutie na lano ho napne o stupeň; po poslednom stupni sa lano znova povolí (cyklicky). Každé lano dvíha svoj úsek mostovky a trochu aj susedné.
+     - Kontrolky úsekov nie sú iba farebné: zelená ✓ „rovno“, modrá ▼ „prehnuté“, oranžová ▲ „príliš napnuté“ (úsek je nad čiarou).
+     - Žiadna slepá ulička: z každého stavu vedie cesta k riešeniu iba ťuknutím (overené testom všetkých stavov); „Znova“ je len pomocné. Riešenie je jediné.
+     - Laná sú aj tlačidlá v zozname (aspoň 48 px, meno a stav pre čítačku, šípky, Enter, medzerník). Čítačka ohlási počet rovných úsekov slovom. Počet lán nie je napísaný nikde.
+     - Preskočenie: −10 bodov s vlastnou vetou z dát; pre čítačku bez pokuty.
+     - Po vyriešení sa ukáže obrázok mosta ešte bez svetiel a veta „Most je vyvážený.“.
+  4. **História miesta** s obrázkom mosta (Gemini, `public/images/chapter-two/most-snp.webp`, kresba `components/chapter-two/BridgeArt.tsx`). Obrázok je stmavený obdĺžnikom; bez filtrov (Safari).
+  5. **Rozsvietenie a lanovka** (obrad `keyRitual` typu `cableCar`, bez kľúča a bez páky; časy v `BridgeArt.tsx`, Web Animations, iba priehľadnosť a transform):
+     - Tmavý záber asi 1,5 s. Potom sa lampy na moste jedna po druhej rozblikajú (od najbližšej k nám smerom k pylónu, každá nanajvýš tri záblesky za sekundu, iba malé plochy) a ostanú svietiť; potom žltý pás pozdĺž hrany mostovky a nakoniec svetlo UFO: jeden súvislý, takmer biely pás po oknách obruče (podľa vzoru `docs/nahlady/ufo-svetlo-vzor.jpeg.jpeg`) s veľmi jemnou žiarou aj na spodok disku. Laná nesvietia. S UFO sa pod ním objaví kabínka (asi 5,9 s spolu).
+     - Kabínka sa potom sama spustí po lane (dráha odmeraná z lana na fotke), obraz sa k nej priblíži a sleduje ju (asi 1,9 s). Kabínka je z Milošových kresieb (`docs/nahlady/kabinka-zatvorena.svg` a `kabinka-otvorena.svg`, v hre modul `components/chapter-two/cabinArt.ts`): skupina kolies sa otočí podľa sklonu lana okolo bodu (160, 70) a kolesá sa opierajú o lano, kabínka ostane zvislá.
+     - Kabínka dorazí: „Kapsula dorazila. Ťukni na západku…“ a **doska III sa zapíše do Inventára** (iba raz). Ťuknutie na západku (prvok „zapadka“ v kresbe) → zatvorená kresba sa plynulo vymení za otvorenú (0,4 s) a v tmavom obdĺžniku „doska-miesto“ sa ukáže Tieňová doska III a jemne zažiari (nevysúva sa); priblíženie sa vráti a kabínka ostane otvorená s doskou.
+     - **Ťuknutie kdekoľvek na obrázok** počas rozsvecovania alebo spúšťania skočí hneď na koniec (všetko svieti, kabínka visí pri západke).
+     - **F5 počas predstavenia** vráti hráča rovno ku kabínke pri západke (bez tmy a rozsvecovania). Pamätá si to karta prehliadača (`lib/seenShows.ts`, `sessionStorage`); v novej karte sa predstavenie ukáže znova. F5 po dorazení kabínky: koniec hneď (doska už je zapísaná).
+     - Pre čítačku a klávesnicu je jedno tlačidlo „Otvoriť kapsulu“ (viditeľné pri zameraní), ktoré rovno skončí obrad a zameria kartu dosky.
+     - Pri vypnutých animáciách hneď všetko svieti a kabínka visí pri západke, bez blikania; ťuknutie na západku hneď ukáže otvorenú kabínku s doskou (bez prechodu a žiarenia).
+     - Text Histórie, karta dosky a „Pokračovať“ sú až po lanovke.
+  6. „Pokračovať“: dočasná karta „Ďalšie miesto: Sad Janka Kráľa, pripravujeme“.
+- **Tieňová doska III** (`tienova-doska-3`, výrez `bridge` v spoločnej kresbe `ShadowPlateArt.tsx`, schválené): zástupná silueta mosta. Dosky I a II ostali presne ako predtým (overené odtlačkom kresby).
+- **Zvuky:** 5 pripravených miest (3 v mini hre, 2 pri lanovke), spolu 36 zvukov.
+- **Staré uloženie** na dočasnej karte po scéne 3 sa presunie na kartu mosta.
 
 ### Testy
 

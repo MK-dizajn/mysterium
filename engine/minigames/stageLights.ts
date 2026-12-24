@@ -1,6 +1,7 @@
 import type { GameState, MiniGameSavedState, Quest, Scene, StageLightsZone } from "../../types/game";
 import { markCodeDigitFound, skipCodeDigit } from "../codeNotebook";
 import { runSceneEvents } from "../events";
+import { SKIP_PENALTY } from "../constants";
 
 /**
  * Svetlá na javisku (kapitola II, scéna 1): pásma priečelia zhora nadol.
@@ -72,7 +73,7 @@ export function isSceneMiniGameDone(gameState: GameState, scene: Scene) {
 /**
  * Mini hra scény skončila: vyriešená, alebo preskočená. Uloží príznak a spustí
  * udalosti `minigameDone` (predmety za hru). Hra bez číslice (`codeItemId`)
- * body nemení. S číslicou: po vyriešení je číslica nájdená; po preskočení sa
+ * body nemení, iba preskočenie bez `freeSkip` stojí pokutu (Most SNP). S číslicou: po vyriešení je číslica nájdená; po preskočení sa
  * odhalí a strhne sa pokuta (nie pri `freeSkip` a pri preskočení pre čítačku).
  * Opakované volanie nič nezdvojí.
  */
@@ -99,7 +100,11 @@ export function completeSceneMiniGame(
   );
 
   if (!minigame.codeItemId) {
-    return doneState;
+    // Hra bez číslice s pokutou (Most SNP): preskočenie −10 bodov, pre čítačku
+    // a pri `freeSkip` (scéna 1) bez pokuty. Vyriešenie body nemení.
+    return result.skipped && !result.free && !minigame.spec.freeSkip
+      ? { ...doneState, score: Math.max(0, doneState.score - SKIP_PENALTY) }
+      : doneState;
   }
 
   return result.skipped

@@ -107,6 +107,12 @@ writeFileSync(
       ),
       // riešenia mriežky s rúrami (Oživ fontánu) podľa id mini hry, nájdené herným jadrom
       pipesSolutions,
+      // Napni laná (Most SNP): koľkokrát ťuknúť na každé lano od začiatku, podľa id mini hry
+      bridgeSolutions: Object.fromEntries(
+        (game.chapters[1]?.scenes ?? [])
+          .filter((scene) => scene.minigame?.spec.type === "bridgeCables")
+          .map((scene) => [scene.minigame.id, scene.minigame.spec.solution])
+      ),
     },
   })
 );

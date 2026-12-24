@@ -2,12 +2,13 @@
 
 Spoločný zoznam všetkých zvukov hry (kapitola I): kedy zaznejú a ako majú znieť, aby ich Miloš mohol pripraviť. Stav k 1. 12. 2026.
 
-**Hra má 31 zvukov.**
+**Hra má 36 zvukov.**
 - **23 je hotových** (19 ElevenLabs Sound Effects z 1. 12. 2026, `photo-piece-snap` a `weight-clink` dodané 8. 12. 2026, `candle-flame` a `paper-flip` z ElevenLabs Sound Effects dodané 9. 12. 2026). Zapnuté sú všetky okrem zvuku mesta (vypnutý rozhodnutím Miloša, 7. 12. 2026).
 - `button-click` je voliteľný a nezapojený (v kapitole I jediný bez súboru).
 - Kapitola II (22. 12. 2026): `stage-zone-lit` a `stage-all-lit` sú iba pripravené miesta v mini hre „Svetlá na javisku“, súbory ešte nie sú.
 - Kapitola II (23. 12. 2026): `pipe-rotate`, `fountain-water-flow` a `fountain-coin-drop` sú iba pripravené miesta v mini hre „Oživ fontánu“, súbory ešte nie sú.
 - Kapitola II (23. 12. 2026): `fountain-coin-insert` a `fountain-stone-slide` sú iba pripravené miesta pri obrade s mincou na spodnej obruči fontány, súbory ešte nie sú.
+- Kapitola II (24. 12. 2026): `bridge-cable-tighten`, `bridge-deck-level` a `bridge-solved` sú iba pripravené miesta v mini hre „Napni laná“ (Most SNP), `cable-car-lever` a `cable-car-descend` pri lanovke s Tieňovou doskou III; súbory ešte nie sú.
 - Kým súbor chýba alebo je prázdny, zvuk sa nespúšťa a nič sa nesťahuje (tiché miesto, `ready: false`).
 
 ## Spoločné pravidlá
@@ -77,6 +78,11 @@ Stĺpec „Dĺžka“ je cieľová dĺžka zo zadania; pri hotových zvukoch je 
 | `fountain-coin-drop.mp3` | minca dopadne do bazéna (po rozsvietení fontány) | cinknutie mince o kameň a tiché žbľnknutie do vody | 0,5–0,8 s | 0,6 | chýba | pripravené miesto (`ready: false`), zapojené v kóde |
 | `fountain-coin-insert.mp3` | hráč vloží mincu do výklenku na spodnej obruči fontány (po mini hre) | cinknutie mince o kameň a krátke cvaknutie, ako keď zapadne do drážky | 0,3–0,6 s | 0,6 | chýba | pripravené miesto (`ready: false`), zapojené v kóde |
 | `fountain-stone-slide.mp3` | kus bočnej steny obruče sa odsunie (asi 1,9 s po vložení mince) | tiché šúchanie kameňa o kameň | 0,6–0,9 s | 0,6 | chýba | pripravené miesto (`ready: false`), zapojené v kóde |
+| `bridge-cable-tighten.mp3` | Most SNP, mini hra „Napni laná“: hráč napne lano (ťuknutie v schéme alebo v zozname lán) | krátke napnutie oceľového lana, tiché kovové zabrnknutie | 0,2–0,4 s | 0,4 | chýba | pripravené miesto (`ready: false`), zapojené v kóde |
+| `bridge-deck-level.mp3` | po ťuknutí sa niektorý úsek mostovky vyrovná (namiesto `bridge-cable-tighten`) | jemné potvrdzujúce cvaknutie, ako keď niečo zapadne na miesto | 0,2–0,4 s | 0,4 | chýba | pripravené miesto (`ready: false`), zapojené v kóde |
+| `bridge-solved.mp3` | celá mostovka leží rovno („Most je vyvážený.“; svetlá sa rozsvietia až v Histórii) | tiché zahučanie svetiel a krátky svetlý tón | 0,8–1,2 s | 0,6 | chýba | pripravené miesto (`ready: false`), zapojené v kóde |
+| `cable-car-lever.mp3` | Most SNP, História miesta: po rozsvietení mosta sa kabínka uvoľní pod UFO (páka nie je, kabínka sa spustí sama) | kovové cvaknutie uvoľnenia | 0,2–0,4 s | 0,5 | chýba | pripravené miesto (`ready: false`), zapojené v kóde |
+| `cable-car-descend.mp3` | mosadzná kabínka sa spúšťa po lane (asi 0,5 s po uvoľnení, trvá 1,4 s) | tiché šúchanie kladky po lane | 1,0–1,4 s | 0,5 | chýba | pripravené miesto (`ready: false`), zapojené v kóde |
 
 ## Finále: truhlica (3D aj 2D)
 
@@ -117,7 +123,7 @@ Stĺpec „Dĺžka“ je cieľová dĺžka zo zadania; pri hotových zvukoch je 
   - `paper-flip`: 7 567 B, mono, 44,1 kHz, 128 kb/s, dĺžka 0,39 s (hlasitosť 0,4),
   - tajný atrament scény 5: `paper-flip` pri obrátení mapy, `candle-flame` počas ťahania sviečky, `minigame-correct-step` pri objavení čiary a vzoru, na konci `digit-reveal`. `compartment-open` tu neznie (mapa nemá veko).
 - **Chýba iba** `button-click` (voliteľný, nezapojený). Všetky ostatné zvuky kapitoly I sú hotové.
-- **Kapitola II:** chýbajú `stage-zone-lit` a `stage-all-lit` (pripravené miesta, 22. 12. 2026) a `pipe-rotate`, `fountain-water-flow`, `fountain-coin-drop`, `fountain-coin-insert`, `fountain-stone-slide` (pripravené miesta, 23. 12. 2026).
+- **Kapitola II:** chýbajú `stage-zone-lit` a `stage-all-lit` (pripravené miesta, 22. 12. 2026) a `pipe-rotate`, `fountain-water-flow`, `fountain-coin-drop`, `fountain-coin-insert`, `fountain-stone-slide` (pripravené miesta, 23. 12. 2026) a `bridge-cable-tighten`, `bridge-deck-level`, `bridge-solved`, `cable-car-lever`, `cable-car-descend` (pripravené miesta, 24. 12. 2026).
 - **Na posúdenie na mobile:** niektoré dodané zvuky sú dlhšie alebo kratšie, než predpokladalo zadanie. Ak sa niektorý počúva dobre, netreba nič meniť:
   - dlhšie: `dial-click` a `chest-dial-click` (pri rýchlom otáčaní nasledujúce cvaknutie preruší predchádzajúce, nehrajú cez seba), `tile-slide`, `minigame-correct-step`, `chest-key-insert`, `chest-key-turn`,
   - kratšie: `puzzle-success`, `minigame-wrong`, `chest-lock-open`,

@@ -28,6 +28,13 @@ export type SoundId =
   | "fountain-coin-drop"
   | "fountain-coin-insert"
   | "fountain-stone-slide"
+  // Napni laná (kapitola II, scéna 4): napnutie lana, vyrovnaný úsek, vyvážený most.
+  | "bridge-cable-tighten"
+  | "bridge-deck-level"
+  | "bridge-solved"
+  // Lanovka s doskou III: uvoľnenie kabínky pod UFO (meno z pôvodnej páky) a spúšťanie.
+  | "cable-car-lever"
+  | "cable-car-descend"
   // Zámky truhlice (úprava 4, krok T2).
   | "chest-dial-click"
   | "chest-lock-open"
@@ -107,6 +114,12 @@ const sounds: Record<SoundId, SoundConfig> = {
   // Obrad s mincou na spodnej obruči fontány (23. 12. 2026): iba pripravené miesta.
   "fountain-coin-insert": { src: "/sounds/fountain-coin-insert.mp3", volume: 0.6, ready: false },
   "fountain-stone-slide": { src: "/sounds/fountain-stone-slide.mp3", volume: 0.6, ready: false },
+  // Kapitola II, scéna 4 (24. 12. 2026): mini hra „Napni laná“ a lanovka, iba pripravené miesta.
+  "bridge-cable-tighten": { src: "/sounds/bridge-cable-tighten.mp3", volume: 0.4, ready: false },
+  "bridge-deck-level": { src: "/sounds/bridge-deck-level.mp3", volume: 0.4, ready: false },
+  "bridge-solved": { src: "/sounds/bridge-solved.mp3", volume: 0.6, ready: false },
+  "cable-car-lever": { src: "/sounds/cable-car-lever.mp3", volume: 0.5, ready: false },
+  "cable-car-descend": { src: "/sounds/cable-car-descend.mp3", volume: 0.5, ready: false },
   // Truhlica vo finále (3D aj 2D).
   "chest-dial-click": { src: "/sounds/chest-dial-click.mp3", volume: 0.4 },
   "chest-lock-open": { src: "/sounds/chest-lock-open.mp3", volume: 0.7 },

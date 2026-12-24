@@ -31,6 +31,9 @@ export const chapterTwoItemDigit = (itemId) => fixtures.chapterTwo?.itemDigits?.
 /** Kapitola II: riešenie mriežky s rúrami (uložený stav) podľa id mini hry. */
 export const pipesSolution = (minigameId) => fixtures.chapterTwo?.pipesSolutions?.[minigameId] ?? null;
 
+/** Kapitola II: Napni laná – ťuknutia na každé lano od začiatku, podľa id mini hry. */
+export const bridgeSolution = (minigameId) => fixtures.chapterTwo?.bridgeSolutions?.[minigameId] ?? null;
+
 /** Prvá prijímaná odpoveď úlohy scény (podľa id scény). */
 export const answerOf = (sceneId, index = 0) => fixtures.answers[sceneId][index];
 

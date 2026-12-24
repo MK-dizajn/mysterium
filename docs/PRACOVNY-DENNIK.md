@@ -8169,3 +8169,50 @@ Odpoveď úlohy dodal Miloš počas kódovania. Prvé dve správy obsahovali iba
 - Ostatné upravené testy (b3b, b4c1, b4c3, c6, d3a, d4, d5, h3, k3, l1, o1, o3 až o20 okrem o15) a režim s vypnutými animáciami som nespúšťal: **treba celú sériu** (zmena štartu a hornej lišty), spustí ju Miloš.
 
 **Server:** dočasný server zastavený.
+
+## 24. 12. 2026 – Kapitola II, scéna 4 „Most SNP“ (ešte necommitnuté)
+
+**Čo som urobil (schválené Milošom, potom tri kolá úprav podľa skúšky na mobile):**
+- Nová scéna `most-snp` v `data/chapter-two.ts`: karta miesta s vetou o bezpečnosti (nové pole `safetyNote`), mapy iba podľa názvu, pátračova poznámka, úloha o tvare pylónu (odpoveď a jej tvary iba v dátach), 3 nápovedy, História, dočasná karta „Sad Janka Kráľa“.
+- Mini hra „Napni laná“ (`engine/minigames/bridgeCables.ts`, `BridgeCablesGame.tsx`, nový typ v spoločnom ráme `MiniGame.tsx` – schválené): cyklické napnutie, jediné riešenie, žiadna slepá ulička (test všetkých stavov), kontrolky so značkou a textom („rovno“, „prehnuté“, „príliš napnuté“), preskočenie −10 bodov s vetou z dát. Po vyriešení „Most je vyvážený.“ a obrázok ešte bez svetiel.
+- Obrázok mosta z Gemini (`most-snp.webp`, 1000 px, 103 kB, bez EXIF a XMP), zápis v `MEDIA-LICENCIE`.
+- Tieňová doska III: zástupná silueta mosta v spoločnej kresbe dosky (schválené); dosky I a II overené odtlačkom kresby, sú presne ako predtým.
+- **Rozsvietenie a lanovka v Histórii** (po úpravách):
+  - tmavý záber 1,5 s;
+  - lampy sa od nás k pylónu rozblikajú (nanajvýš tri záblesky za sekundu, malé plochy) a ostanú svietiť;
+  - potom žltý pás na hrane mostovky a nakoniec svetlo UFO;
+  - kabínka sa sama spustí po lane a obraz ju sleduje;
+  - doska III sa zapíše, keď kabínka dorazí;
+  - ťuknutie na západku vysunie dosku.
+  - Ťuknutie na obrázok kedykoľvek skočí na koniec. F5 počas predstavenia vráti rovno ku kabínke pri západke (`lib/seenShows.ts`, pamäť karty). Pri vypnutých animáciách hneď konečný stav bez blikania. Pre čítačku jedno tlačidlo „Otvoriť kapsulu“.
+- **UFO** (posledná úprava): jeden súvislý, takmer biely, jemne teplý pás po obruči, okolo dve veľmi jemné priesvitné vrstvy a slabé rozliatie na spodok disku. Bez farieb, blikania a bodiek. Vzorový obrázok `docs/nahlady/ufo-svetlo-vzor.jpeg` v priečinku nebol, robil som podľa slovného popisu.
+- **Laná** sú bez svetla (krémové bodky preč). Dráha kabínky je odmeraná z pixelov lana na fotke (predtým bola asi o 5 bodov vedľa).
+- **Kabínka:** jeden celistvý mosadzný tvar (dočasný, čaká na Milošovu kresbu). Tmavočervené vnútro a odklápanie dvierok sú preč; doska sa vysunie hore z kabínky.
+- 5 zvukov ako pripravené miesta (36 spolu). Dokumenty: `MECHANIKY-SUPIS`, `KONTROLA-PRED-VYDANIM`, `ZOZNAM-ZVUKOV`, `MEDIA-LICENCIE`.
+
+**Chyby počas kroku:**
+- Pokuta za preskočenie mini hry bez číslice chýbala, doplnená v `completeSceneMiniGame`.
+- Úprava obrázka v sharp: orezanie pred zložením padalo, opravené poradím krokov.
+- Niekoľkokrát som slovenský text zapísal cez heredoc alebo Node skript (CSS, testy, komentáre v kóde), nie cez Edit. Overil som, že diakritika je v poriadku (UTF-8).
+- Pôvodné testy o14, kap2s1, kap2s2, kap2s3 a s1-saves sa po zmenách rozbili (kontroly presného textu kódu). Upravené; pamäť predstavení som presunul do samostatného `lib/seenShows.ts`, aby `lib/sessionView.ts` ostal bez zmeny.
+- Prvý beh testu mosta v prehliadači sa zasekol (staré spojenie s Chrome), druhý prešiel. Kontrola na 320 px skúšala zlé lano, opravené. Tlačidlo pre klávesnicu merali testy ako 1 × 1 px (bezhlavý prehliadač bez zamerania), doplnená emulácia zamerania.
+- Prvá verzia UFO (farebné LED vrstvy) a lanovky (kapsula vedľa lana, páka) sa Milošovi nepáčila; prerobené podľa jeho popisu.
+
+**Testy:**
+- typecheck OK, lint zmenených súborov OK.
+- **Node: 52 z 52 OK** (nový `kap2s4`).
+- **Prehliadač** (port 3100): kap2s4 v oboch režimoch (aj po poslednej úprave UFO a kabínky), kap2s3 a kap2s2 v oboch režimoch, N1, O15, O16, O18, O20, O19, S1 – všetko OK. Celú sériu som nespúšťal.
+
+**Server:** dočasný server zastavený, server pre mobil beží ďalej.
+
+### Doplnok: Milošove kresby kabínky a svetlo UFO podľa vzoru
+
+- **Kabínka** je teraz z Milošových kresieb `docs/nahlady/kabinka-zatvorena.svg` a `kabinka-otvorena.svg`. V hre sú ako modul `components/chapter-two/cabinArt.ts`: obsah je rovnaký ako v súboroch, iba bez zalomení riadkov a bez bloku C2PA, s predponou `cabin-` pri id. Test overuje, že modul zodpovedá zdrojovým súborom. Zdrojové súbory som nemenil.
+  - Skupina „kolesa“ sa otočí podľa sklonu lana okolo (160, 70), spodok kolies sedí na lane a kabínka ostane zvislá.
+  - Po ťuknutí na západku sa zatvorená kresba za 0,4 s vymení za otvorenú a v obdĺžniku „doska-miesto“ sa ukáže Tieňová doska III s jemnou žiarou; doska sa nevysúva.
+  - Pri vypnutých animáciách je hneď konečný stav. Bez filtrov.
+  - Doterajšia kabínka nakreslená v kóde je odstránená.
+- **UFO:** vzor `docs/nahlady/ufo-svetlo-vzor.jpeg` mal dvojitú príponu (`.jpeg.jpeg`), preto som ho prvý raz nenašiel; súbor som nepremenoval. Podľa vzoru je teraz svetlo vyplnený takmer biely pás cez celé okná obruče, odmeraný z fotky (vpredu vyšší, ku krajom užší). Okolo neho sú dve veľmi slabé vrstvy a slabé rozliatie na spodok disku.
+- `MEDIA-LICENCIE`: nový riadok pre kresby kabínky (podľa značky C2PA ich vytvoril Claude, dodal Miloš). `MECHANIKY-SUPIS` je upravený.
+- **Chyba:** modul kabínky som vytvoril Node skriptom (obsah kresieb). Slovenskú hlavičku som potom prepísal cez Edit, ale dva krátke slovenské komentáre v module zapísal skript. Overil som, že diakritika je v poriadku.
+- **Testy:** typecheck OK, lint OK, **Node 52 z 52 OK**. V prehliadači kap2s4 v oboch režimoch OK (pribudli kontroly: zatvorená kabínka, západka pod tlačidlom, otočené kolesá, otvorená kabínka s doskou v obdĺžniku). Ostatné testy som znova nespúšťal: zmena sa týka iba obrázka mosta. Ešte necommitnuté.

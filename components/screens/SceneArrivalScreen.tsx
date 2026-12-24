@@ -48,6 +48,16 @@ export function SceneArrivalScreen({ scene, arrival, onArrive }: SceneArrivalScr
           {arrival.note}
         </p>
 
+        {/* Veta o bezpečnosti v samostatnom riadku (Most SNP), ak ju karta má. */}
+        {arrival.safetyNote && (
+          <p
+            data-arrival-safety
+            className="mt-4 rounded-2xl border border-amber-300/30 bg-amber-400/10 px-4 py-3 text-center text-[16px] font-bold leading-snug text-amber-100"
+          >
+            {arrival.safetyNote}
+          </p>
+        )}
+
         <div className="mt-6 flex flex-col gap-3">
           {/* Mapy iba podľa názvu miesta (bez presného bodu), ak ich karta má. */}
           {arrival.mapsLabel && arrival.mapsQuery && (

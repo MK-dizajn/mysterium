@@ -385,11 +385,154 @@ export const chapterTwo: Chapter = {
       },
       nextReflection: "",
     },
+
+    /*
+     * Scéna 4 – Most SNP (24. 12. 2026): karta miesta (cesta od morového stĺpa
+     * na Rybnom námestí, mapy iba podľa názvu), pátračova poznámka, úloha o
+     * tvare pylónu, mini hra „Napni laná“, História miesta s obrázkom mosta
+     * (Gemini; ukáže sa až po vyriešení úlohy, lebo je na ňom tvar pylónu) a
+     * lanovka s Tieňovou doskou III. Odpoveď úlohy je iba v acceptedAnswers a v
+     * 3. nápovede. V scéne nie je predmet s číslicou.
+     */
+    {
+      id: "most-snp",
+      location: "Most SNP",
+      mapPoint: null,
+      title: "Most SNP",
+      cinematicText:
+        "Tento most visí na jedinom pylóne. Pozri sa naňho. Jeho tvar ti niečo pripomenie.",
+      voiceLine: "",
+      arrival: {
+        cardTitle: "Ďalšie miesto",
+        name: "Most SNP",
+        note: "Choď k morovému stĺpu so sochami na Rybnom námestí a pozri sa k rieke. Nad stromami uvidíš vežu mosta s UFO. Potom choď po schodoch hore k mostu a zastav sa na ich konci, pred vstupom na chodník mosta.",
+        safetyNote: "Pozeraj bezpečne a drž sa chodníka.",
+        arriveLabel: "Som pri moste",
+        seenFlagId: "kap2_most_prichod",
+        mapsLabel: "Otvoriť v mapách",
+        mapsQuery: "Morový stĺp Rybné námestie, Bratislava",
+      },
+      opening: {
+        eyebrow: "Pátračova poznámka",
+        continueLabel: "Pokračovať",
+        seenFlagId: "kap2_most_poznamka_precitana",
+      },
+      investigation: {
+        objective: "Pozri sa na pylón s UFO na vrchole. Ktoré písmeno abecedy pripomína jeho tvar?",
+        observationType: "observation",
+      },
+      puzzle: {
+        id: "kap2-most-pylon",
+        question: "Pozri sa na pylón s UFO na vrchole. Ktoré písmeno abecedy pripomína jeho tvar?",
+        // Veľké písmená, diakritiku, pomlčku a medzery porovnanie odpúšťa.
+        acceptedAnswers: ["A", "a", "písmeno A", "áčko", "A-čko", "písmeno a"],
+        hints: [
+          "Pozri sa na dve nohy pylónu: kde sa stretávajú?",
+          "Je to prvé písmeno abecedy.",
+          "Odpoveď: A (áčko).",
+        ],
+        wrongText: "Pozri sa na tvar pylónu ešte raz.",
+      },
+      // Mini hra „Napni laná“: po vyriešení úlohy, pred Históriou miesta.
+      // Preskočenie s pokutou, pre čítačku bez pokuty. Bez číslice a predmetu.
+      // Laná od brehu k pylónu; mená pre čítačku bez čísel. Napnutie je
+      // cyklické (hra sa nezasekne), riešenie overuje test kap2s4.
+      minigame: {
+        id: "kap2-most-lana",
+        eyebrow: "Most SNP",
+        title: "Napni laná",
+        doneFlagId: "kap2_most_lana_napnute",
+        spec: {
+          type: "bridgeCables",
+          intro: "Mostovka sa prehýba. Napni laná tak, aby ležala rovno.",
+          hints: [
+            "Každé lano nadvihne svoje miesto a trochu aj susedné.",
+            "Začni od lana najďalej od pylónu.",
+            "Po „Znova“ ťukni: na lano pri brehu dvakrát, na lano bližšie k brehu raz, na stredné lano raz, na lano bližšie k pylónu dvakrát a na lano pri pylóne raz.",
+          ],
+          accessibleFreeSkip: true,
+          cableNames: [
+            "Lano pri brehu",
+            "Lano bližšie k brehu",
+            "Stredné lano",
+            "Lano bližšie k pylónu",
+            "Lano pri pylóne",
+          ],
+          solution: [2, 1, 1, 2, 1],
+          tensionSteps: 4,
+          boardLabel:
+            "Schéma mosta: pylón s UFO stojí vpravo, laná vedú šikmo k mostovke. Pod každým lanom je úsek mostovky s kontrolkou.",
+          stateLabels: { level: "rovno", sag: "prehnuté", tight: "príliš napnuté" },
+          resetLabel: "Znova",
+          solvedText: "Most je vyvážený.",
+          continueLabel: "Pokračovať",
+          skipText: "Pokračuješ rovno k histórii miesta, ale strhne sa 10 bodov.",
+        },
+      },
+      history: {
+        id: "kap2-most-historia",
+        title: "História miesta",
+        shortText: "",
+        fullText:
+          "Most Slovenského národného povstania postavili v rokoch 1967 až 1972 a otvorili ho 26. augusta 1972. Je dlhý 430,8 metra a visí na jedinom pylóne vysokom 84,6 metra, ktorý stojí na dvoch šikmých nohách. V koryte Dunaja nestojí žiadna podpera. Navrhli ho architekti Jozef Lacko, Ladislav Kušnír a Ivan Slameň a statik Arpád Tesár. Do roku 2012 sa volal Nový most.",
+      },
+      // Lanovka (iný mechanizmus ako minca pri doske II): v Histórii sa most
+      // postupne rozsvieti (lampy od nás k pylónu, laná, UFO) a z UFO sa sama
+      // spustí po lane mosadzná kapsula; západka ju otvorí a v nej leží Tieňová
+      // doska III. Bez kľúča, bodov, chýb a pokuty; doska príde iba raz, keď
+      // kapsula dorazí (príznak, udalosť keyUsed).
+      keyRitual: {
+        kind: "cableCar",
+        rewardItemId: "tienova-doska-3",
+        doneFlagId: "kap2_most_lanovka_otvorena",
+        prompt: "Na moste sa rozsvecujú svetlá. Ťuknutím na obrázok to zrýchliš.",
+        buttonLabel: "Otvoriť kapsulu",
+        playingText: "Z UFO sa po lane spúšťa mosadzná kapsula. Ťuknutím na obrázok to zrýchliš.",
+        latchText: "Kapsula dorazila. Ťukni na západku a otvor ju.",
+        latchLabel: "Otvoriť kapsulu",
+        openingText: "Západka cvakla a kapsula sa otvára.",
+        accessibleLabel: "Otvoriť kapsulu",
+        skipLabel: "Zrýchliť na koniec",
+      },
+      events: [
+        {
+          trigger: "keyUsed",
+          actions: [
+            {
+              type: "addInventoryItem",
+              item: {
+                id: "tienova-doska-3",
+                title: "Tieňová doska III",
+                icon: "▣",
+                description: "Tretia doska. Výrez ukazuje most zavesený na pylóne.",
+                view: {
+                  art: "shadowPlate",
+                  numeral: "III",
+                  cutout: "bridge",
+                  alt: "Mosadzná tieňová doska so siluetou mosta s pylónom a UFO vo výreze",
+                },
+              },
+            },
+          ],
+        },
+      ],
+      itemNotices: [
+        {
+          itemId: "tienova-doska-3",
+          text: "Pribudlo do Inventára: Tieňová doska III",
+        },
+      ],
+      solvedImage: {
+        art: "bridge",
+        alt: "Most SNP s pylónom a UFO nad Dunajom",
+      },
+      nextReflection: "",
+    },
   ],
 
-  // Scéna 4 (Most SNP) ešte nie je: po scéne 3 dočasná karta.
+  // Scéna 5 (Sad Janka Kráľa) ešte nie je: po scéne 4 dočasná karta.
   upcoming: {
-    title: "Ďalšie miesto: Most SNP, pripravujeme",
+    title: "Ďalšie miesto: Sad Janka Kráľa, pripravujeme",
     backLabel: "Späť do menu",
   },
 

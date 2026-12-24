@@ -19,11 +19,15 @@ import {
   isStageLightsSolved,
   isValidFountainPipesState,
   isFountainPipesSolved,
+  createBridgeCablesState,
+  isValidBridgeCablesState,
+  isBridgeCablesSolved,
 } from "../../engine";
 import { soundManager } from "../../lib/soundManager";
 import { ActionButton } from "../ui/ActionButton";
 import { CryptexGame } from "./CryptexGame";
 import { DateDialsGame } from "./DateDialsGame";
+import { BridgeCablesGame } from "./BridgeCablesGame";
 import { FountainPipesGame } from "./FountainPipesGame";
 import { ScalesGame } from "./ScalesGame";
 import { SecretInkGame } from "./SecretInkGame";
@@ -78,6 +82,11 @@ function getInitialValues(spec: MiniGameSpec, saved?: number[]) {
   if (spec.type === "fountainPipes") {
     // Poškodený uložený stav: rúry v začiatočnom otočení, prázdne polia prázdne.
     return isValidFountainPipesState(saved, spec) ? saved : createFountainPipesState(spec);
+  }
+
+  if (spec.type === "bridgeCables") {
+    // Poškodený uložený stav: všetky laná povolené.
+    return isValidBridgeCablesState(saved, spec) ? saved : createBridgeCablesState(spec);
   }
 
   return saved ?? createDateDialsState(spec);
@@ -169,7 +178,8 @@ export function MiniGame({
   // „Pokračovať“ (bez nápovedy a preskočenia).
   const isBoardDone =
     (spec.type === "stageLights" && isStageLightsSolved(values)) ||
-    (spec.type === "fountainPipes" && isFountainPipesSolved(spec, values));
+    (spec.type === "fountainPipes" && isFountainPipesSolved(spec, values)) ||
+    (spec.type === "bridgeCables" && isBridgeCablesSolved(spec, values));
 
   return (
     <div data-minigame className="w-full" onPointerDown={registerActivity} onKeyDown={registerActivity}>
@@ -264,6 +274,18 @@ export function MiniGame({
         />
       )}
 
+      {phase === "play" && spec.type === "bridgeCables" && (
+        <BridgeCablesGame
+          spec={spec}
+          values={values}
+          onChange={(next) => {
+            setValues(next);
+            save({ values: next });
+          }}
+          onSolved={() => finish({ skipped: false })}
+        />
+      )}
+
       <div aria-live="polite" className="w-full">
         {spec.hints.slice(0, hintsRead).map((hint, index) => (
           <p
@@ -287,7 +309,7 @@ export function MiniGame({
             Preskočiť túto hru?
           </p>
           <p className="mt-1 text-sm leading-6 text-slate-300">
-            {spec.type === "stageLights"
+            {spec.type === "stageLights" || spec.type === "bridgeCables"
               ? spec.skipText
               : `Číslicu dostaneš, ale strhne sa ${SKIP_PENALTY} bodov.`}
           </p>

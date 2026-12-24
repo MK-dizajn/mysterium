@@ -2408,3 +2408,57 @@ body {
   }
 }
 
+
+/*
+ * Kapitola II, scéna 4 – Most SNP (components/chapter-two/BridgeArt.tsx).
+ * Stmavenie je obdĺžnik cez obrázok, svetlá sú kruhy s radiálnym prechodom
+ * (bez filtrov, aj Safari). V mini hre je most tmavý; v Histórii sa
+ * rozsvecuje postupne (BridgeArt, Web Animations: lampy, laná, UFO), tu sú
+ * iba konečné stavy. Lanovka: obraz sa priblíži ku kabínke a sleduje ju; po
+ * lanovke sa plynulo vráti. Západka jemne žiari.
+ */
+.bridge-art .bridge-shade {
+  fill: #04060b;
+  opacity: 0.62;
+}
+
+.bridge-art.is-lit .bridge-shade {
+  opacity: 0.22;
+}
+
+.bridge-art .bridge-lights {
+  opacity: 0;
+}
+
+.bridge-art.is-lit .bridge-lights {
+  opacity: 1;
+}
+
+.bridge-stage {
+  transition: transform 0.6s ease-in-out;
+}
+
+.bridge-glow {
+  animation: fountain-recess-pulse 1.6s ease-in-out infinite;
+}
+
+/* Mini hra „Napni laná“: úsek mostovky sa posunie plynulo. */
+.bridge-segment {
+  transition: transform 0.25s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bridge-stage {
+    transform: none !important;
+    transition: none;
+  }
+
+  .bridge-glow {
+    animation: none;
+    opacity: 0.8;
+  }
+
+  .bridge-segment {
+    transition: none;
+  }
+}

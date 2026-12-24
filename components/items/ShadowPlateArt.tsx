@@ -7,7 +7,7 @@ type ShadowPlateArtProps = {
   /** Malý náhľad v riadku Inventára (bez zrna, aby bol ľahký). */
   isThumb?: boolean;
   /** Silueta vo výreze (zástupná kresba; skutočná silueta príde neskôr). */
-  cutout?: "fountain";
+  cutout?: "fountain" | "bridge";
   /** Symbol vyrytý na hornom okraji dosky. */
   rimSymbol?: "fish";
 };
@@ -121,6 +121,24 @@ export function ShadowPlateArt({
           <path d="M186 264 h12 l2 18 h-16 Z" />
           {/* bazén */}
           <path d="M74 286 Q160 274 246 286 L246 304 Q160 316 74 304 Z" />
+        </g>
+      )}
+      {/* Silueta mosta vo výreze (doska III) – zástupná kresba: pylón s UFO, laná a mostovka. */}
+      {cutout === "bridge" && (
+        <g data-plate-cutout-art="bridge" fill="#5a4220" stroke="#5a4220" opacity="0.85">
+          {/* UFO na vrchole pylónu */}
+          <ellipse cx="110" cy="104" rx="28" ry="7" stroke="none" />
+          <ellipse cx="110" cy="97" rx="13" ry="6" stroke="none" />
+          <path d="M104 110 h12 v6 h-12 Z" stroke="none" />
+          {/* dve šikmé nohy pylónu */}
+          <path d="M105 114 L80 300 L91 300 L111 118 Z" stroke="none" />
+          <path d="M115 114 L140 300 L129 300 L109 118 Z" stroke="none" />
+          {/* laná od pylónu k mostovke */}
+          <path d="M114 132 L170 254 M116 140 L206 249 M118 148 L242 244" fill="none" strokeWidth="2.5" />
+          {/* mostovka */}
+          <path d="M64 262 L256 236 L256 245 L64 271 Z" stroke="none" />
+          {/* hladina rieky */}
+          <path d="M64 306 Q110 300 160 306 T256 306" fill="none" strokeWidth="3" />
         </g>
       )}
       <rect x="60" y="70" width="200" height="260" rx="8" fill="none" stroke="#3a270c" strokeWidth="4" />
