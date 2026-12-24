@@ -2449,8 +2449,7 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .bridge-stage {
-    transform: none !important;
-    transition: none;
+    transition: none !important;
   }
 
   .bridge-glow {

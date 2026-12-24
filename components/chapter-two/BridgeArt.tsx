@@ -88,6 +88,10 @@ const PLATE_SLOT = { x: 108, y: 236, width: 104, height: 128 };
 
 /** Priblíženie počas lanovky: obraz sleduje kabínku (koľkokrát väčší). */
 const ZOOM = 2.6;
+/** Priblíženie na dosku v otvorenej kabínke (doska zaberie asi tretinu obrazu). */
+const PLATE_ZOOM = 12;
+/** Plynulé priblíženie na dosku po otvorení (ms). */
+const PLATE_ZOOM_MS = 1200;
 
 /**
  * Rozsvietenie mosta v Histórii (ms od začiatku): tmavý záber, potom sa lampy
@@ -106,15 +110,22 @@ const UFO_FADE_MS = 800;
 export const CABLE_CAR_SHOW_MS = UFO_AT + UFO_FADE_MS + 600;
 
 /**
- * Časy lanovky v ms: priblíženie ku kabínke pod UFO (0,5 s), potom kabínka ide
- * po lane k mostovke a obraz ju sleduje (1,4 s); čaká na západku. Otvorenie
- * kabínky: doska sa vysunie hore z kabínky a zažiari (1,2 s).
+ * Prvých 1,5 s predstavenia sa ťuknutia a klávesy nepočítajú (ťuknutie, ktorým
+ * hráč práve dokončil mini hru, nesmie predstavenie hneď preskočiť).
+ */
+export const CABLE_CAR_INPUT_GUARD_MS = 1500;
+
+/**
+ * Časy lanovky v ms: kabínka sa z UFO spúšťa po lane k mostovke a obraz ju
+ * sleduje a pomaly sa približuje (asi 3 s); potom čaká na západku. Otvorenie
+ * kabínky: výmena kresby, doska zažiari a obraz sa plynulo priblíži na dosku.
  * HistoryScreen prepína fázy po týchto časoch.
  */
-export const CABLE_CAR_DESCEND_MS = 1900;
-export const CABLE_CAR_OPEN_MS = 1200;
-const APPROACH_MS = 500;
-const DESCEND = { delay: APPROACH_MS, duration: CABLE_CAR_DESCEND_MS - APPROACH_MS };
+const DESCEND = { delay: 200, duration: 3000 };
+export const CABLE_CAR_DESCEND_MS = DESCEND.delay + DESCEND.duration;
+export const CABLE_CAR_OPEN_MS = PLATE_ZOOM_MS + 200;
+/** Počet medzibodov priblíženia (obraz sleduje kabínku po lane). */
+const DESCEND_SAMPLES = 12;
 /** Doska v otvorenej kabínke: objaví sa po výmene kresby a jemne zažiari; žiara potom slabo ostane. */
 const PLATE_SHOW = { delay: 300, duration: 500 };
 const PLATE_GLOW = { delay: 300, duration: 900 };
@@ -161,11 +172,19 @@ function prefersReducedMotion() {
 }
 
 /** Posun a zväčšenie javiska tak, aby bod p bol v strede (okraje obrázka nevidno). */
-function focusOn(p: Point) {
-  const clamp = (value: number) => Math.min(0, Math.max(1 - ZOOM, value));
-  const tx = clamp(0.5 - (ZOOM * p.x) / BRIDGE_VIEW.width) * 100;
-  const ty = clamp(0.5 - (ZOOM * p.y) / BRIDGE_VIEW.height) * 100;
-  return `translate(${tx.toFixed(3)}%, ${ty.toFixed(3)}%) scale(${ZOOM})`;
+function focusOn(p: Point, zoom = ZOOM) {
+  const clamp = (value: number) => Math.min(0, Math.max(1 - zoom, value));
+  const tx = clamp(0.5 - (zoom * p.x) / BRIDGE_VIEW.width) * 100;
+  const ty = clamp(0.5 - (zoom * p.y) / BRIDGE_VIEW.height) * 100;
+  return `translate(${tx.toFixed(3)}%, ${ty.toFixed(3)}%) scale(${zoom.toFixed(3)})`;
+}
+
+/** Bod na lane medzi hornou a dolnou polohou kabínky (0 hore, 1 dole). */
+function pulleyAt(f: number): Point {
+  return {
+    x: PULLEY_TOP.x + (PULLEY_END.x - PULLEY_TOP.x) * f,
+    y: PULLEY_TOP.y + (PULLEY_END.y - PULLEY_TOP.y) * f,
+  };
 }
 
 /** Priehľadnosť od 0 po 1 v časoch at až at + fade (pomer k celku). */
@@ -245,8 +264,9 @@ function CableCabin({ open }: { open: boolean }) {
 export function BridgeArt({ lit, cableCar, label, className = "" }: BridgeArtProps) {
   const id = useId().replace(/:/g, "");
   const phase = cableCar?.phase;
-  const isZoomed = phase === "playing" || phase === "latch" || phase === "opening";
+  const isZoomed = phase === "playing" || phase === "latch" || phase === "opening" || phase === "open";
   const isDown = phase === "latch" || phase === "opening" || phase === "open";
+  const isOpen = phase === "opening" || phase === "open";
   const stageRef = useRef<HTMLDivElement>(null);
   const shadeRef = useRef<SVGRectElement>(null);
   const lampRefs = useRef<(SVGCircleElement | null)[]>([]);
@@ -305,20 +325,19 @@ export function BridgeArt({ lit, cableCar, label, className = "" }: BridgeArtPro
 
     const dx = ((PULLEY_END.x - PULLEY_TOP.x) / BRIDGE_VIEW.width) * 100;
     const dy = ((PULLEY_END.y - PULLEY_TOP.y) / BRIDGE_VIEW.height) * 100;
-    const total = CABLE_CAR_DESCEND_MS;
+    // Kabínka aj obraz majú rovnaký priebeh (ease-in-out na celej animácii),
+    // takže medzibody priblíženia sedia s polohou kabínky na lane.
+    const zoomFrames: Keyframe[] = Array.from({ length: DESCEND_SAMPLES + 1 }, (_, index) => {
+      const f = index / DESCEND_SAMPLES;
+      return { transform: focusOn(cabinCenter(pulleyAt(f)), 1 + (ZOOM - 1) * f) };
+    });
+    const timing: KeyframeAnimationOptions = { ...DESCEND, easing: "ease-in-out", fill: "both" };
     const animations = [
       moverRef.current?.animate(
         [{ transform: "translate(0, 0)" }, { transform: `translate(${dx}%, ${dy}%)` }],
-        { ...DESCEND, easing: "ease-in-out", fill: "both" }
+        timing
       ),
-      stageRef.current?.animate(
-        [
-          { transform: "none", easing: "ease-out" },
-          { transform: focusOn(cabinCenter(PULLEY_TOP)), offset: APPROACH_MS / total, easing: "ease-in-out" },
-          { transform: focusOn(cabinCenter(PULLEY_END)) },
-        ],
-        { duration: total, fill: "both" }
-      ),
+      stageRef.current?.animate(zoomFrames, timing),
     ];
     const soundTimer = window.setTimeout(() => soundManager.play("cable-car-descend"), DESCEND.delay);
 
@@ -353,7 +372,6 @@ export function BridgeArt({ lit, cableCar, label, className = "" }: BridgeArtPro
   const pulley = isDown ? PULLEY_END : PULLEY_TOP;
   const cabinBox = cabinPoint(pulley, { x: 0, y: 0 });
   const latch = cabinPoint(PULLEY_END, LATCH_LOCAL);
-  const isOpen = phase === "opening" || phase === "open";
   const canSkip = phase === "show" || phase === "playing";
 
   return (
@@ -365,7 +383,12 @@ export function BridgeArt({ lit, cableCar, label, className = "" }: BridgeArtPro
         className="bridge-stage"
         style={{
           transformOrigin: "0 0",
-          transform: isZoomed ? focusOn(cabinCenter(PULLEY_END)) : "none",
+          transform: isOpen
+            ? focusOn(cabinCenter(PULLEY_END), PLATE_ZOOM)
+            : isZoomed
+              ? focusOn(cabinCenter(PULLEY_END))
+              : "none",
+          transition: isOpen ? `transform ${PLATE_ZOOM_MS}ms ease-in-out` : undefined,
         }}
       >
         <svg

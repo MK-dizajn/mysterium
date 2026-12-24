@@ -3,10 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import { getSceneMapsUrl, type CodeItemInfo } from "../../engine";
 import type { ChapterGuidance, InventoryItem, Scene } from "../../types/game";
-import { hasSeenShow, markShowSeen } from "../../lib/seenShows";
+import { clearShowSeen, hasSeenShow, hasShowMarker, isPageReload, markShowSeen } from "../../lib/seenShows";
 import {
   BridgeArt,
   CABLE_CAR_DESCEND_MS,
+  CABLE_CAR_INPUT_GUARD_MS,
   CABLE_CAR_OPEN_MS,
   CABLE_CAR_SHOW_MS,
   type CableCarPhase,
@@ -81,8 +82,13 @@ export function HistoryScreen({
   // Obrad s mincou (kapitola II, scéna 2): čaká → prebieha (asi 3 s) → skrýša otvorená.
   // Lanovka (scéna 4): most sa rozsvecuje → kabínka sa sama spúšťa → čaká na
   // západku → otvára sa → otvorená. Pri vypnutých animáciách a po F5 počas
-  // predstavenia rovno „kabínka pri západke“.
+  // predstavenia (aj pri západke) rovno „kabínka pri západke“; pamäť
+  // predstavenia sa zmaže až po otvorení kabínky.
   const [ritualPhase, setRitualPhase] = useState<RitualPhase>(() => {
+    if (isCableCar && hasSeenShow(cableCarShow)) {
+      return "latch";
+    }
+
     if (keyRitualDone) {
       return "open";
     }
@@ -91,8 +97,15 @@ export function HistoryScreen({
       return "waiting";
     }
 
-    return prefersReducedMotion() || hasSeenShow(cableCarShow) ? "latch" : "show";
+    return prefersReducedMotion() ? "latch" : "show";
   });
+  // Začiatok predstavenia: ťuknutia a klávesy v prvých asi 1,5 s sa nerátajú
+  // (aby ťuknutie z predchádzajúcej obrazovky predstavenie hneď neskončilo).
+  const showStartedAtRef = useRef<number | null>(null);
+  // Ladiaci riadok pri lanovke (iba s ?ladenie=1 v adrese).
+  const [isDebug] = useState(
+    () => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("ladenie") === "1"
+  );
   const coinPhase: FountainKeyPhase =
     ritualPhase === "waiting" || ritualPhase === "playing" ? ritualPhase : "open";
   const ritualStatusRef = useRef<HTMLParagraphElement>(null);
@@ -120,12 +133,34 @@ export function HistoryScreen({
     return () => window.clearTimeout(timer);
   }, [ritualPhase, isCableCar]);
 
-  // Lanovka: predstavenie začalo (F5 ho už nezopakuje).
+  // Lanovka: kým predstavenie beží (aj pri západke), značka nesie id tejto
+  // stránky – po F5 ju nová stránka použije, ďalší prechod scénou na tejto
+  // stránke nie. Po otvorení kabínky sa značka zmaže.
   useEffect(() => {
+    if (!isCableCar) {
+      return;
+    }
+
     if (ritualPhase === "show") {
+      showStartedAtRef.current = performance.now();
+    }
+
+    if (ritualPhase === "open") {
+      clearShowSeen(cableCarShow);
+    } else {
       markShowSeen(cableCarShow);
     }
-  }, [ritualPhase, cableCarShow]);
+  }, [isCableCar, ritualPhase, cableCarShow]);
+
+  /** Ťuknutie alebo kláves počas prvých asi 1,5 s predstavenia sa nepočíta. */
+  function isShowGuarded() {
+    const startedAt = showStartedAtRef.current;
+    return (
+      (ritualPhase === "show" || ritualPhase === "playing") &&
+      startedAt !== null &&
+      performance.now() - startedAt < CABLE_CAR_INPUT_GUARD_MS
+    );
+  }
 
   // Lanovka: kabínka dorazila k západke, doska III sa zapíše do Inventára (raz).
   useEffect(() => {
@@ -157,6 +192,10 @@ export function HistoryScreen({
 
   /** Lanovka: ťuknutie na obrázok počas rozsvecovania alebo spúšťania – hneď kabínka pri západke. */
   function skipCableCarShow() {
+    if (isShowGuarded()) {
+      return;
+    }
+
     if (ritualPhase === "show" || ritualPhase === "playing") {
       setRitualPhase("latch");
     }
@@ -174,7 +213,7 @@ export function HistoryScreen({
 
   /** Lanovka pre čítačku a klávesnicu: jedno tlačidlo na celý postup, hneď koniec. */
   function runCableCarAtOnce() {
-    if (ritualPhase === "open") {
+    if (ritualPhase === "open" || isShowGuarded()) {
       return;
     }
 
@@ -247,6 +286,14 @@ export function HistoryScreen({
               className="block h-auto w-full"
             />
           </div>
+        )}
+
+        {/* Ladenie lanovky na mobile: iba s ?ladenie=1 v adrese. */}
+        {isDebug && isCableCar && (
+          <p data-cable-car-debug className="text-center text-[11px] leading-4 text-slate-500">
+            prefers-reduced-motion: {prefersReducedMotion() ? "áno" : "nie"} · značka predstavenia:{" "}
+            {hasShowMarker(cableCarShow) ? "áno" : "nie"} · F5: {isPageReload() ? "áno" : "nie"} · krok: {ritualPhase}
+          </p>
         )}
 
         {/* Obrad: veta pod obrázkom, kým nie je skrýša otvorená (čítačka ju oznámi). */}

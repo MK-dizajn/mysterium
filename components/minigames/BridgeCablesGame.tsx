@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import type { MiniGameSpec } from "../../types/game";
 import {
   createBridgeCablesState,
@@ -47,6 +47,9 @@ const STATE_TEXT_CLASS: Record<BridgeSegmentState, string> = {
 };
 
 /** Počet rovných úsekov slovami (pre čítačku, bez celkového počtu). */
+/** Ako dlho je po vyriešení vidno „Most je vyvážený.“, kým hra sama pokračuje do Histórie. */
+export const BRIDGE_SOLVED_PAUSE_MS = 1800;
+
 function levelCountWords(count: number) {
   const words = ["žiadny úsek", "jeden úsek", "dva úseky", "tri úseky", "štyri úseky"];
   return words[count] ?? `${count} úsekov`;
@@ -59,7 +62,8 @@ function levelCountWords(count: number) {
  * cyklické, po poslednom stupni sa lano povolí. Pri každom úseku je kontrolka
  * so značkou a textom („rovno“, „prehnuté“, „príliš napnuté“), nie iba farba.
  * „Znova“ vráti všetky laná na začiatok. Keď je mostovka rovná, ukáže sa
- * obrázok mosta ešte bez svetiel (rozsvieti sa až v Histórii miesta).
+ * obrázok mosta ešte bez svetiel a „Most je vyvážený.“ a asi po 1,8 s hra sama
+ * pokračuje (bez tlačidla) do Histórie, kde sa most rozsvieti.
  * Klávesnica: šípky medzi lanami v zozname, Enter alebo medzerník napne lano.
  * Čítačka: laná majú mená bez čísel, po ťuknutí ohlási stav úseku a koľko
  * úsekov leží rovno (bez celkového počtu).
@@ -74,6 +78,22 @@ export function BridgeCablesGame({ spec, values, onChange, onSolved }: BridgeCab
   const states = deck.map(getBridgeSegmentState);
   const count = spec.cableNames.length;
   const segmentWidth = (DECK_RIGHT - DECK_LEFT) / count;
+  const onSolvedRef = useRef(onSolved);
+
+  useEffect(() => {
+    onSolvedRef.current = onSolved;
+  }, [onSolved]);
+
+  // Po vyriešení sa „Most je vyvážený.“ ukáže iba krátko a hra sama pokračuje
+  // do Histórie (predstavenie s lanovkou), bez tlačidla. Aj po F5.
+  useEffect(() => {
+    if (stage !== "solved") {
+      return;
+    }
+
+    const timer = window.setTimeout(() => onSolvedRef.current(), BRIDGE_SOLVED_PAUSE_MS);
+    return () => window.clearTimeout(timer);
+  }, [stage]);
 
   function stateLabel(state: BridgeSegmentState) {
     return spec.stateLabels[state];
@@ -138,9 +158,6 @@ export function BridgeCablesGame({ spec, values, onChange, onSolved }: BridgeCab
         <p data-bridge-solved role="status" className="mt-4 rounded-2xl border border-amber-300/30 bg-amber-400/10 px-4 py-3 text-sm leading-6 text-amber-100">
           {spec.solvedText}
         </p>
-        <ActionButton onClick={onSolved} className="mt-4">
-          {spec.continueLabel}
-        </ActionButton>
       </div>
     );
   }

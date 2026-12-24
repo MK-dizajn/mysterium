@@ -8216,3 +8216,52 @@ Odpoveď úlohy dodal Miloš počas kódovania. Prvé dve správy obsahovali iba
 - `MEDIA-LICENCIE`: nový riadok pre kresby kabínky (podľa značky C2PA ich vytvoril Claude, dodal Miloš). `MECHANIKY-SUPIS` je upravený.
 - **Chyba:** modul kabínky som vytvoril Node skriptom (obsah kresieb). Slovenskú hlavičku som potom prepísal cez Edit, ale dva krátke slovenské komentáre v module zapísal skript. Overil som, že diakritika je v poriadku.
 - **Testy:** typecheck OK, lint OK, **Node 52 z 52 OK**. V prehliadači kap2s4 v oboch režimoch OK (pribudli kontroly: zatvorená kabínka, západka pod tlačidlom, otočené kolesá, otvorená kabínka s doskou v obdĺžniku). Ostatné testy som znova nespúšťal: zmena sa týka iba obrázka mosta. Ešte necommitnuté.
+
+## 24. 12. 2026 – Most SNP: na mobile chýbali animácie, nový tok predstavenia
+
+**Čo Miloš videl na mobile:** po mini hre a „Pokračovať“ hneď koniec (bez rozsvietenia, UFO a spúšťania kabínky).
+
+**Príčina:**
+- Pamäť predstavenia v karte prehliadača (`lib/seenShows.ts`) sa zapísala na začiatku predstavenia a už sa nikdy nezmazala. Keď hráč prešiel scénou znova v tej istej karte (napr. nová hra alebo načítanie uloženia), hra si myslela, že ide o F5, a skočila rovno ku kabínke pri západke.
+- K tomu sa mohlo pridať ťuknutie na „Pokračovať“, ktoré sa prečítalo ako „ťuknutie preskočí predstavenie“. V teste s dotykovou emuláciou sa to nepotvrdilo, ale ochranu som pridal.
+- Vypnuté animácie (prefers-reduced-motion) hra nikde nevynucuje. Riadi sa iba nastavením telefónu (napr. Android „Odstrániť animácie“, iPhone „Obmedziť pohyb“).
+
+**Oprava a nový tok:**
+- Pamäť predstavenia sa zmaže po otvorení kabínky (`clearShowSeen`). F5 počas predstavenia aj pri západke vráti ku kabínke, F5 po otvorení ukáže koniec.
+- Prvých 1,5 s predstavenia sa ťuknutia aj klávesy nerátajú (`CABLE_CAR_INPUT_GUARD_MS`).
+- Mini hra: „Most je vyvážený.“ sa ukáže na 1,8 s a hra sama pokračuje do Histórie (tlačidlo „Pokračovať“ v mini hre je preč).
+- Spúšťanie kabínky trvá asi 3,2 s a obraz sa pri ňom pomaly približuje (od celého mosta až na 2,6-násobok) a sleduje kabínku.
+- Po ťuknutí na západku sa kabínka otvorí a obraz sa za 1,2 s plynulo priblíži na dosku (12-násobok). Až potom je text Histórie a „Pokračovať“.
+- Pri vypnutých animáciách je hneď konečný stav (aj priblíženie na dosku, bez prechodu). Čítačka má stále jedno tlačidlo.
+- Súbory: `BridgeArt.tsx`, `HistoryScreen.tsx`, `BridgeCablesGame.tsx`, `lib/seenShows.ts`, `app/globals.css`, testy `kap2s4` (Node aj prehliadač), `kap2s2` (Node), `MECHANIKY-SUPIS`.
+
+**Chyba:** prvú konštantu (priblíženie na dosku) som zapísal krátkym Node skriptom so slovenským komentárom, nie cez Edit. Diakritika je v poriadku, ďalej už iba cez Edit.
+
+**Testy:**
+- typecheck OK, lint OK, **Node 52 z 52 OK**.
+- Prehliadač (port 3100), **kap2s4 v oboch režimoch OK**. Pribudli kontroly: riešenie mini hry ťuknutím prstom (dotyková emulácia), ťuknutie hneď po vyriešení, História sa spustí sama, ťuknutia prstom a Enter v prvých 1,5 s sa nerátajú, pomalé priblíženie počas spúšťania, priblíženie na dosku (celá v obraze), F5 pri západke.
+- kap2s2 OK (spoločná obrazovka Histórie). Celú sériu som nespúšťal.
+- Dočasný server je zastavený, server pre mobil beží. Ešte necommitnuté.
+
+### Doplnok: predstavenie mosta vždy od začiatku, značka iba po F5
+
+**Miloš na mobile:** po mini hre je kabínka hneď dole pri západke; rozsvecovanie, UFO a spúšťanie chýbajú. Otvorenie a priblíženie na dosku fungujú.
+
+**Príčina:** značka „predstavenie už začalo“ sa použila aj pri bežnom prechode scénou. Na mobile ostala v karte stará značka z predošlých skúšok (pred opravou sa nikdy nemazala). Test na vývojovom serveri v čistej karte chybu neukázal, preto som pravidlo sprísnil.
+
+**Oprava (`lib/seenShows.ts`, `HistoryScreen.tsx`):**
+- Každé načítanie stránky má vlastné id a značka nesie id stránky, ktorá ju zapísala.
+- Značka sa použije iba po skutočnom obnovení stránky (F5, typ načítania „reload“) a iba vtedy, keď ju zapísala predošlá stránka.
+- Bežný prechod scénou ide vždy od tmy: aj druhýkrát v tej istej karte, po „Menu“ a „Pokračovať“, po novej hre aj po načítaní uloženia. Starý tvar značky (zoznam mien) sa ignoruje.
+- Kým predstavenie beží (aj pri západke), značka sa obnovuje s id tejto stránky. Po otvorení kabínky sa zmaže.
+- `?ladenie=1`: pri scéne 4 je pod obrázkom riadok s vypnutými animáciami (áno/nie), značkou predstavenia (áno/nie), F5 (áno/nie) a aktuálnym krokom.
+
+**Testy:**
+- typecheck OK, lint OK, **Node 52 z 52 OK** (nové kontroly: značka iba po F5 a od predošlej stránky, ladiaci riadok).
+- Prehliadač (port 3100): **kap2s4 v oboch režimoch OK**, kap2s2 OK. Nové kontroly:
+  - ladiaci riadok;
+  - druhý prechod v tej istej karte bez F5 cez „Menu“ a „Pokračovať v kapitole II“ (začne od tmy);
+  - stará značka v karte (aj tak od tmy);
+  - F5 počas druhého predstavenia (kabínka pri západke);
+  - po otvorení je značka zmazaná.
+- Pred opravou som test mosta pustil aj proti vývojovému serveru pre mobil (port 3000); prešiel. Celú sériu som nespúšťal. Dočasný server je zastavený. Ešte necommitnuté.

@@ -2,8 +2,10 @@
 // Rýchly priechod scénami 1 až 3 → karta miesta (cesta, veta o bezpečnosti, mapy podľa názvu) →
 // pátračova poznámka → úloha (zlá odpoveď, nápovedy, únik odpovede, obrázok mosta ešte nie) →
 // mini hra „Napni laná“ (ťuknutie v zozname aj v schéme, klávesnica, priveľmi napnutý úsek a
-// cyklické povolenie, „Znova“, nápovedy, F5, riešenie) → most ešte tmavý → História: tmavý záber,
-// lampy od nás k pylónu, laná a UFO, kabínka sa sama spustí, západka, doska III raz pri dorazení →
+// cyklické povolenie, „Znova“, nápovedy, F5, riešenie prstom) → „Most je vyvážený.“ krátko, most ešte
+// tmavý, bez „Pokračovať“ → História sa spustí sama; ťuknutia prstom a Enter v prvých 1,5 s sa nerátajú;
+// tmavý záber, lampy od nás k pylónu, laná a UFO, kabínka sa sama spustí a obraz sa pomaly priblíži,
+// západka (ťuknutie prstom), priblíženie na dosku, až potom História; doska III raz pri dorazení →
 // Inventár (dosky I až III, zväčšené prezretie) → dočasná karta „Sad Janka Kráľa“. Ďalšie priechody:
 // preskočenie čítačkou a jedno tlačidlo lanovky, preskočenie s pokutou a ťuknutie na obrázok
 // (hneď koniec), F5 počas predstavenia (rovno pri západke). Na 320 px rozloženie. Odpoveď a
@@ -93,6 +95,19 @@ const cables = () => evaluate(`[...document.querySelectorAll('[data-bridge-cable
 const values = async () => (await saved())?.minigameState?.[MG]?.values ?? null;
 const tapCable = (i, wait = 250) => clickSel(`[data-bridge-cable="${i}"]`, wait);
 const ritual = () => evaluate(`(() => { const w = document.querySelector('[data-bridge-cable-car]'); return { phase: w?.dataset.bridgeCableCar ?? null, zoomed: document.querySelector('[data-bridge-stage]')?.dataset.bridgeZoomed, capsule: document.querySelector('[data-bridge-capsule]')?.dataset.bridgeCapsule, lever: !!document.querySelector('[data-bridge-lever-button]'), skip: !!document.querySelector('[data-bridge-skip]'),latch: !!document.querySelector('[data-bridge-latch-button]'), status: document.querySelector('[data-key-ritual-status]')?.textContent.trim() ?? null, sr: document.querySelector('[data-cable-car-accessible]')?.textContent.trim() ?? null, history: document.body.innerText.includes('Most Slovenského národného povstania postavili'), cont: [...document.querySelectorAll('main button')].some(b => b.textContent.trim() === 'Pokračovať') }; })()`);
+// Ťuknutie prstom (dotyková emulácia): touchStart a touchEnd v strede prvku, prehliadač z toho urobí click.
+const touchTap = async (sel, wait = 250) => {
+  const p = await evaluate(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return null; const r0 = e.getBoundingClientRect(); if (r0.top < 0 || r0.bottom > innerHeight) e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
+  if (!p) return false;
+  await send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: p.x, y: p.y }] });
+  await send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  if (wait) await sleep(wait);
+  return true;
+};
+// Zväčšenie javiska (aj počas animácie).
+const stageScale = () => evaluate(`(() => { const s = document.querySelector('[data-bridge-stage]'); return s ? Math.round(new DOMMatrix(getComputedStyle(s).transform).a * 1000) / 1000 : null; })()`);
+// Doska v kabínke: celá v obraze a aká veľká je oproti obrázku.
+const plateInView = () => evaluate(`(() => { const p = document.querySelector('[data-bridge-plate] [data-shadow-plate]')?.getBoundingClientRect(); const w = document.querySelector('[data-bridge-wrap]')?.getBoundingClientRect(); if (!p || !w) return null; return { inside: p.top >= w.top - 1 && p.bottom <= w.bottom + 1 && p.left >= w.left - 1 && p.right <= w.right + 1, ratio: Math.round((p.height / w.height) * 100) / 100 }; })()`);
 const HISTORY = "Most Slovenského národného povstania postavili v rokoch 1967 až 1972 a otvorili ho 26. augusta 1972. Je dlhý 430,8 metra a visí na jedinom pylóne vysokom 84,6 metra, ktorý stojí na dvoch šikmých nohách. V koryte Dunaja nestojí žiadna podpera. Navrhli ho architekti Jozef Lacko, Ladislav Kušnír a Ivan Slameň a statik Arpád Tesár. Do roku 2012 sa volal Nový most.";
 
 await send("Page.enable"); await send("Runtime.enable");
@@ -102,6 +117,8 @@ if (reduced) await send("Emulation.setEmulatedMedia", { features: [{ name: "pref
 
 // ===== 360: celý priechod
 await send("Emulation.setDeviceMetricsOverride", { width: 360, height: 740, deviceScaleFactor: 1, mobile: true });
+// Dotyková obrazovka ako na mobile (ťuknutia prstom cez Input.dispatchTouchEvent).
+await send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
 await playToSceneFour();
 let card = await arrivalCard();
 const sArr = await saved();
@@ -175,22 +192,43 @@ await click("Späť k hre", 600);
 await tapCable(SOL.length - 1);
 check("F5 v mini hre: stav lán a nápovedy ostali", await reloadF5() && await has(`[data-scene-minigame="${MG}"]`) && (await values())?.[SOL.length - 1] === 1 && (await cables())[SOL.length - 1].state !== undefined && (await saved())?.minigameState?.[MG]?.hintsRead === 3);
 await clickSel("[data-bridge-reset]", 300);
-// riešenie z fixtures (od brehu)
-for (const [i, n] of SOL.entries()) for (let k = 0; k < n; k++) await tapCable(i, 200);
-await sleep(400);
+// riešenie z fixtures (od brehu), ťuknutím prstom (dotyková emulácia)
+let touchOk = true;
+for (const [i, n] of SOL.entries()) for (let k = 0; k < n; k++) touchOk = (await touchTap(`[data-bridge-cable="${i}"]`, 200)) && touchOk;
+const tSolved = Date.now();
+await sleep(150);
 const dark = await evaluate(`(() => { const a = document.querySelector('[data-bridge-solved-stage] [data-bridge-art]'); if (!a) return null; return { lit: a.dataset.bridgeLit, shade: parseFloat(getComputedStyle(a.querySelector('[data-bridge-shade]')).opacity), lights: parseFloat(getComputedStyle(a.querySelector('[data-bridge-lights]')).opacity), label: a.getAttribute('aria-label'), text: a.querySelectorAll('text').length }; })()`);
 check("most vyvážený: obrázok ešte bez svetiel (rozsvieti sa až v Histórii), bez textu v obrázku", dark?.lit === "false" && dark.shade > 0.55 && dark.lights < 0.05 && Boolean(dark.label) && dark.text === 0, JSON.stringify(dark));
-check("text po vyrovnaní „Most je vyvážený.“, iba „Pokračovať“, body bez zmeny", (await evaluate(`document.querySelector('[data-bridge-solved]')?.textContent.trim()`)) === "Most je vyvážený." && JSON.stringify(await labels()) === JSON.stringify(["Pokračovať"]) && (await saved())?.score === 280 && await layoutOk(360));
-await evaluate(`document.querySelector('[data-bridge-solved-stage]')?.scrollIntoView({ block: 'start' }); window.scrollBy(0, -70); true`); await sleep(300);
+check("riešenie ťuknutím prstom (dotyková emulácia); text po vyrovnaní „Most je vyvážený.“, bez tlačidla „Pokračovať“, body bez zmeny", touchOk && (await evaluate(`document.querySelector('[data-bridge-solved]')?.textContent.trim()`)) === "Most je vyvážený." && JSON.stringify(await labels()) === "[]" && (await saved())?.score === 280 && await layoutOk(360), JSON.stringify(await labels()));
+await evaluate(`document.querySelector('[data-bridge-solved-stage]')?.scrollIntoView({ block: 'start' }); window.scrollBy(0, -70); true`);
 await shot("6-most-vyvazeny");
+// ťuknutie prstom hneď po vyriešení (na obrázok vyrovnaného mosta), ešte pred Históriou
+const tapAfterSolve = await touchTap("[data-bridge-solved-stage] [data-bridge-art]", 0);
+const stillSolved = await has("[data-bridge-solved-stage]");
+check("„Most je vyvážený.“ sa ukáže len krátko (ešte tam je), ťuknutie naň nič nepokazí", tapAfterSolve && stillSolved && Date.now() - tSolved < 1500, `${Date.now() - tSolved} ms`);
 
-// ===== História s lanovkou: rozsvietenie, kabínka sa sama spustí, západka
+// ===== História s lanovkou: sama sa spustí, rozsvietenie, kabínka sa sama spustí, západka
 const lights = () => evaluate(`(() => { const a = document.querySelector('[data-solved-image] [data-bridge-art]'); const op = e => e ? parseFloat(getComputedStyle(e).opacity) : null; const lamps = [...a.querySelectorAll('[data-bridge-lamp]')].map(op); return { shade: op(a.querySelector('[data-bridge-shade]')), first: lamps[0], last: lamps[lamps.length - 1], lamps: lamps.length, ufo: op(a.querySelector('[data-bridge-ufo-led]')), cables: op(a.querySelector('[data-bridge-cable-lights]')), ufoLines: a.querySelectorAll('[data-bridge-ufo-band]').length, ufoOther: a.querySelectorAll('[data-bridge-ufo-led] circle, [data-bridge-ufo-led] line').length, cableDots: a.querySelectorAll('[data-bridge-cable-lights] circle').length }; })()`);
 const PROMPT = "Na moste sa rozsvecujú svetlá. Ťuknutím na obrázok to zrýchliš.";
-await click("Pokračovať", 0);
+// História sa spustí sama (bez „Pokračovať“); čas predstavenia od jej objavenia.
+let waited = 0;
+while (!(await has("[data-bridge-cable-car]")) && waited < 4000) { await sleep(40); waited += 40; }
 const t0 = Date.now();
 const since = async ms => { const rest = ms - (Date.now() - t0); if (rest > 0) await sleep(rest); };
-await since(700);
+const autoAfter = t0 - tSolved;
+check("po krátkej pauze sa História s predstavením spustí sama", waited < 4000 && autoAfter > 1200 && autoAfter < 3500, `${autoAfter} ms`);
+let guardTaps = true;
+if (!reduced) {
+  // Ťuknutia prstom a kláves v prvých 1,5 s predstavenia sa nerátajú.
+  await since(100); guardTaps = (await touchTap("[data-bridge-skip]", 0)) && guardTaps;
+  await since(450); guardTaps = (await touchTap("[data-bridge-skip]", 0)) && guardTaps;
+  await since(800);
+  await evaluate(`document.querySelector('[data-cable-car-accessible]').focus(); true`);
+  await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, text: "\r" });
+  await send("Input.dispatchKeyEvent", { type: "keyUp", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 });
+  await evaluate(`document.activeElement?.blur(); true`);
+}
+await since(1100);
 let rt = await ritual();
 const sH = await saved();
 let lt = await lights();
@@ -200,6 +238,7 @@ if (reduced) {
   await clickSel("[data-bridge-latch-button]", 400);
   rt = await ritual();
 } else {
+  check("ťuknutia prstom (0,1 a 0,45 s) a Enter (0,8 s) na začiatku predstavenia sa nerátajú: predstavenie beží ďalej", guardTaps && rt.phase === "show" && lt.shade > 0.55, JSON.stringify({ guardTaps, phase: rt.phase }));
   check("História: tmavý záber, veta o zrýchlení, kabínka ešte hore, text Histórie, „Pokračovať“ a doska III ešte nie", rt.phase === "show" && rt.capsule === "top" && rt.skip && !rt.lever && rt.status === PROMPT && lt.shade > 0.55 && lt.first < 0.05 && lt.last < 0.05 && lt.ufo < 0.05 && !rt.history && !rt.cont && countItem(sH, "tienova-doska-3") === 0 && sH.score === 280, JSON.stringify({ rt, lt }));
   check("lanovka: jedno tlačidlo pre čítačku „Otvoriť kapsulu“; ťuknutie na obrázok skryté pre čítačku a cez celý obrázok", rt.sr === "Otvoriť kapsulu" && await evaluate(`(() => { const s = document.querySelector('[data-bridge-skip]'); const i = document.querySelector('[data-solved-image]').getBoundingClientRect(); const r = s.getBoundingClientRect(); return s.getAttribute('aria-hidden') === 'true' && s.tabIndex === -1 && r.width >= i.width - 2 && r.height >= i.height - 2; })()`));
   check("UFO: jeden súvislý pás po obruči, laná bez bodiek", lt.ufoLines === 1 && lt.ufoOther === 0 && lt.cableDots === 0, JSON.stringify(lt));
@@ -214,23 +253,33 @@ if (reduced) {
   rt = await ritual();
   check("potom svietia všetky lampy, laná aj UFO; kabínka ešte hore", lt.first > 0.95 && lt.last > 0.95 && lt.cables > 0.95 && lt.ufo > 0.9 && rt.phase === "show" && rt.capsule === "top", JSON.stringify({ lt, phase: rt.phase }));
   await shot("7c-ufo");
-  await since(6500);
+  await since(6300);
+  const zoomEarly = await stageScale();
+  await since(7500);
   rt = await ritual();
-  check("kabínka sa sama spúšťa: priblíženie, veta pre čítačku, doska III ešte nie", rt.phase === "playing" && rt.zoomed === "true" && rt.status === "Z UFO sa po lane spúšťa mosadzná kapsula. Ťuknutím na obrázok to zrýchliš." && countItem(await saved(), "tienova-doska-3") === 0, JSON.stringify(rt));
-  await since(8300);
+  const zoomMid = await stageScale();
+  check("kabínka sa sama spúšťa a obraz sa pomaly približuje (asi 3 s), veta pre čítačku, doska III ešte nie", rt.phase === "playing" && rt.zoomed === "true" && zoomEarly < 1.3 && zoomMid > 1.2 && zoomMid < 2.4 && zoomMid > zoomEarly && rt.status === "Z UFO sa po lane spúšťa mosadzná kapsula. Ťuknutím na obrázok to zrýchliš." && countItem(await saved(), "tienova-doska-3") === 0, JSON.stringify({ rt, zoomEarly, zoomMid }));
+  await shot("7d-spustanie");
+  await since(9700);
+  check("na konci spúšťania priblíženie asi 2,6-krát", Math.abs((await stageScale()) - 2.6) < 0.05, String(await stageScale()));
   rt = await ritual();
   const sArrive = await saved();
   check("zatvorená kabínka z kresby: západka „zapadka“ pod tlačidlom, kolesá otočené podľa lana", await evaluate(`(() => { const z = document.querySelector('#cabin-zapadka')?.getBoundingClientRect(); const btn = document.querySelector('[data-bridge-latch-button]')?.getBoundingClientRect(); const w = document.querySelector('[data-bridge-pulley]')?.getAttribute('transform') ?? ''; if (!z || !btn) return false; const zx = z.left + z.width / 2, zy = z.top + z.height / 2; return document.querySelector('[data-bridge-cabin]')?.dataset.bridgeCabin === 'closed' && zx > btn.left && zx < btn.right && zy > btn.top && zy < btn.bottom && /^rotate\\(5\\d\\.\\d+ 160 70\\)$/.test(w); })()`));
   check("kabínka dorazila: čaká na západku, doska III zapísaná (raz) pri dorazení", rt.phase === "latch" && rt.capsule === "down" && rt.latch && !rt.skip && rt.status === "Kapsula dorazila. Ťukni na západku a otvor ju." && !rt.history && countItem(sArrive, "tienova-doska-3") === 1 && sArrive.flags?.kap2_most_lanovka_otvorena === true && sArrive.score === 280, JSON.stringify(rt));
   await shot("8-zapadka");
-  await clickSel("[data-bridge-latch-button]", 650);
-  await shot("8c-doska-sa-vysuva");
+  check("ťuknutie prstom na západku", await touchTap("[data-bridge-latch-button]", 650));
+  await shot("8c-kabinka-sa-otvara");
   rt = await ritual();
   check("západka: otvorená kabínka (kresba sa vymenila), v obdĺžniku doska III, nevysúva sa", rt.phase === "opening" && rt.status === "Západka cvakla a kapsula sa otvára." && await has("[data-bridge-cabin='open'] [data-bridge-plate] [data-plate-cutout-art='bridge']") && await evaluate(`(() => { const p = document.querySelector('[data-bridge-plate]').getBoundingClientRect(); const c = document.querySelector('[data-bridge-capsule]').getBoundingClientRect(); return p.top > c.top && p.bottom < c.bottom && p.left > c.left && p.right < c.right; })()`), JSON.stringify(rt));
-  await sleep(1500);
+  check("počas otvárania ešte bez textu Histórie a „Pokračovať“", !rt.history && !rt.cont, JSON.stringify(rt));
+  await sleep(1000);
   rt = await ritual();
 }
-check("po lanovke: priblíženie preč, text Histórie, karta dosky III a „Pokračovať“", rt.phase === "open" && rt.zoomed === "false" && rt.history && rt.cont && (await bodyText()).includes(HISTORY), JSON.stringify(rt));
+const plateView = await plateInView();
+check("po otvorení: obraz priblížený na dosku v kabínke (dosku dobre vidno, celá v obraze)", rt.phase === "open" && rt.zoomed === "true" && plateView?.inside && plateView.ratio > 0.25 && (await stageScale()) > 10, JSON.stringify(plateView));
+await evaluate(`document.querySelector('[data-solved-image]')?.scrollIntoView({ block: 'start' }); window.scrollBy(0, -70); true`); await sleep(200);
+await shot("8d-doska-zblizka");
+check("až potom text Histórie, karta dosky III a „Pokračovať“", rt.history && rt.cont && (await bodyText()).includes(HISTORY), JSON.stringify(rt));
 check("karta: „Pribudlo do Inventára: Tieňová doska III“ so siluetou mosta, zameraná", await evaluate(`(() => { const n = document.querySelector('[data-item-notice="tienova-doska-3"]'); return !!n && n.querySelector('p')?.textContent.trim() === 'Pribudlo do Inventára: Tieňová doska III' && !!n.querySelector('[data-plate-cutout-art="bridge"]') && document.activeElement === n; })()`));
 check("doska III iba raz, body bez zmeny (280)", countItem(await saved(), "tienova-doska-3") === 1 && (await saved()).score === 280 && await layoutOk(360));
 await shot("9-historia");
@@ -263,6 +312,8 @@ await forgetShows();
 check("uloženie z mini hry: znova mini hra", await loadSave(sMg) && await has(`[data-scene-minigame="${MG}"]`));
 await clickSel("[data-free-skip]", 600);
 check("preskočenie pre čítačku: bez pokuty (280), lanovka sa začína", (await saved())?.score === 280 && (await ritual()).phase === SHOW_START);
+// po prvých 1,5 s predstavenia (vtedy sa kláves ešte nepočíta)
+await sleep(1200);
 await evaluate(`document.querySelector('[data-cable-car-accessible]').focus(); true`); await sleep(300);
 const srBox = await evaluate(`(() => { const b = document.activeElement; const r = b?.getBoundingClientRect(); return { is: b?.hasAttribute('data-cable-car-accessible') ?? false, h: Math.round(r?.height ?? 0), w: Math.round(r?.width ?? 0) }; })()`);
 await press("Enter", "Enter", 13, "\r"); await sleep(400);
@@ -277,8 +328,9 @@ for (let i = 0; i < 3; i++) await click("Nápoveda", 500);
 await click("Preskočiť (−10 bodov)", 600); await click("Áno, preskočiť", 1000);
 check("preskočenie: −10 bodov (270), lanovka sa začína", (await saved())?.score === 270 && (await ritual()).phase === SHOW_START);
 if (!reduced) {
-  // Ťuknutie na obrázok počas rozsvecovania: hneď koniec (všetko svieti, kabínka pri západke).
-  await clickSel("[data-bridge-skip]", 400);
+  // Ťuknutie prstom na obrázok počas rozsvecovania (po prvých 1,5 s): hneď koniec (všetko svieti, kabínka pri západke).
+  await sleep(1000);
+  await touchTap("[data-bridge-skip]", 400);
   const rs = await ritual(), ls = await lights();
   check("ťuknutie na obrázok: hneď všetko svieti, kabínka visí pri západke, doska III raz", rs.phase === "latch" && rs.capsule === "down" && rs.latch && !rs.skip && ls.first > 0.95 && ls.last > 0.95 && ls.ufo > 0.95 && countItem(await saved(), "tienova-doska-3") === 1, JSON.stringify({ rs, ls }));
 }
@@ -295,8 +347,44 @@ if (!reduced) {
   const rf = await ritual(), lf = await lights();
   check("F5 počas predstavenia: rovno kabínka pri západke, všetko svieti, doska III raz", rf.phase === "latch" && rf.capsule === "down" && !rf.skip && lf.shade < 0.3 && lf.first > 0.95 && lf.last > 0.95 && lf.ufo > 0.95 && countItem(await saved(), "tienova-doska-3") === 1, JSON.stringify({ rf, lf }));
   await shot("8b-po-f5");
-  check("F5 pri západke: koniec hneď (doska už zapísaná), doska stále raz", await reloadF5() && (await ritual()).phase === "open" && countItem(await saved(), "tienova-doska-3") === 1);
+  check("F5 pri západke: znova kabínka pri západke, doska stále raz", await reloadF5() && (await ritual()).phase === "latch" && countItem(await saved(), "tienova-doska-3") === 1);
+  await touchTap("[data-bridge-latch-button]", 1800);
+  check("po F5: západka otvorí kabínku, priblíženie na dosku, potom História", (await ritual()).phase === "open" && (await plateInView())?.inside && (await ritual()).history);
+  check("po otvorení F5: koniec hneď (pamäť predstavenia zmazaná)", await reloadF5() && (await ritual()).phase === "open" && countItem(await saved(), "tienova-doska-3") === 1);
 }
+
+// ===== druhý prechod scénou 4 v tej istej karte (bez F5) a ladiaci riadok (?ladenie=1)
+const debugUrl = new URL(appUrl); debugUrl.searchParams.set("ladenie", "1");
+await send("Page.navigate", { url: debugUrl.href }); await sleep(2500);
+check("ladenie: uloženie z mini hry", await loadSave(sMg) && await has(`[data-scene-minigame="${MG}"]`));
+await clickSel("[data-free-skip]", 700);
+const debugLine = () => evaluate(`document.querySelector('[data-cable-car-debug]')?.textContent.replace(/\\s+/g, ' ').trim() ?? null`);
+const dbg1 = await debugLine();
+check("?ladenie=1: riadok s prefers-reduced-motion, značkou predstavenia, F5 a krokom", typeof dbg1 === "string" && dbg1.includes(`prefers-reduced-motion: ${reduced ? "áno" : "nie"}`) && /značka predstavenia: (áno|nie)/.test(dbg1) && /F5: (áno|nie)/.test(dbg1) && dbg1.endsWith(`krok: ${SHOW_START}`), dbg1);
+await evaluate(`document.querySelector('[data-cable-car-debug]')?.scrollIntoView({ block: 'center' }); true`); await sleep(200);
+await shot("13-ladenie");
+if (!reduced) {
+  // predstavenie beží (značka tejto stránky), hráč odíde cez „Menu“ a vráti sa „Pokračovať v kapitole II“
+  await sleep(1000);
+  const markerBefore = await evaluate(`sessionStorage.getItem('mysterium-seen-shows')?.includes('cable-car:${S4}') ?? false`);
+  await clickSel("[data-game-menu]", 1200);
+  await click("Pokračovať v kapitole II", 600);
+  const r2 = await ritual(), l2 = await lights(), dbg2 = await debugLine();
+  check("druhý prechod v tej istej karte (bez F5): predstavenie znova od tmy, nie pri západke", markerBefore && r2.phase === "show" && r2.capsule === "top" && l2.shade > 0.55 && l2.first < 0.05 && dbg2?.includes("krok: show"), JSON.stringify({ markerBefore, phase: r2.phase, shade: l2.shade, dbg2 }));
+  await shot("14-druhy-prechod-tma");
+  // starý tvar značky (zoznam mien, ako na mobile pred opravou): nepoužije sa
+  await clickSel("[data-game-menu]", 1200);
+  await evaluate(`sessionStorage.setItem('mysterium-seen-shows', JSON.stringify(['cable-car:${S4}'])); true`);
+  await click("Pokračovať v kapitole II", 600);
+  check("stará značka v karte: predstavenie aj tak od tmy", (await ritual()).phase === "show" && (await lights()).shade > 0.55);
+  // F5 počas tohto predstavenia: kabínka pri západke (značka od predošlej stránky)
+  await sleep(1200);
+  await reloadF5();
+  check("F5 počas druhého predstavenia: kabínka pri západke", (await ritual()).phase === "latch" && (await debugLine())?.includes("F5: áno"));
+  await touchTap("[data-bridge-latch-button]", 1800);
+  check("po otvorení značka zmazaná", (await ritual()).phase === "open" && !(await evaluate(`sessionStorage.getItem('mysterium-seen-shows')?.includes('cable-car:${S4}') ?? false`)));
+}
+await send("Page.navigate", { url: appUrl }); await sleep(2500);
 
 // ===== 320: rozloženie
 await send("Emulation.setDeviceMetricsOverride", { width: 320, height: 568, deviceScaleFactor: 1, mobile: true });
