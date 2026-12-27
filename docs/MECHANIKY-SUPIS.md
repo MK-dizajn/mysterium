@@ -403,10 +403,37 @@ Stav k 20. 11. 2026. Dokument opisuje, čo hra **robí dnes**. Návrh zmien je v
      - Pre čítačku a klávesnicu je jedno tlačidlo „Otvoriť kapsulu“ (viditeľné pri zameraní), ktoré rovno skončí obrad a zameria kartu dosky.
      - Pri vypnutých animáciách hneď všetko svieti a kabínka visí pri západke, bez blikania; ťuknutie na západku hneď ukáže otvorenú kabínku s doskou zblízka (bez prechodu a žiarenia).
      - Text Histórie, karta dosky a „Pokračovať“ sú až po priblížení na dosku.
-  6. „Pokračovať“: dočasná karta „Ďalšie miesto: Sad Janka Kráľa, pripravujeme“.
+  6. „Pokračovať“: karta scény 5 „Sad Janka Kráľa“ (do 27. 12. 2026 tu bola dočasná karta).
 - **Tieňová doska III** (`tienova-doska-3`, výrez `bridge` v spoločnej kresbe `ShadowPlateArt.tsx`, schválené): zástupná silueta mosta. Dosky I a II ostali presne ako predtým (overené odtlačkom kresby).
 - **Zvuky:** 5 pripravených miest (3 v mini hre, 2 pri lanovke), spolu 36 zvukov.
 - **Staré uloženie** na dočasnej karte po scéne 3 sa presunie na kartu mosta.
+
+### Kapitola II – scéna 5 „Sad Janka Kráľa“ (27. 12. 2026)
+
+- **Dáta:** `data/chapter-two.ts`, piata scéna (id `sad-janka-krala`). Odpoveď úlohy je v dátach **iba ako odtlačok** (`acceptedAnswerHashes`, SHA-256 normalizovanej odpovede, `engine/answerMatching.ts`), nie ako text; zoznam `acceptedAnswers` je prázdny. Číslica je iba v dátach predmetu (`secretCode`), rovnako ako pri minci. Ani jedno nie je v dokumentoch, testoch ani v názvoch súborov a kľúčov.
+- **Priebeh:**
+  1. **Karta miesta:** „Ďalšie miesto: Sad Janka Kráľa“, cesta cez Most SNP pešo na druhý breh a orientačný bod (kruh s lavičkou a kamennou guľou), „Otvoriť v mapách“ a „Som pri kruhu“. Odkaz na mapu je pevný (nové pole `mapsUrl`, má prednosť pred hľadaním podľa názvu): OpenStreetMap so špendlíkom pri vstupe do parku pri konci mosta (48.13615, 17.10487), priblíženie 16. Pri väčšom priblížení OpenStreetMap aj Google Mapy ukazujú pri kruhoch ich názvy, preto bod nie je pri kruhu a priblíženie je menšie.
+  2. **Pátračova poznámka**, potom **úloha** o znaku na šikmej ploche kamennej gule s 3 nápovedami (−5, −5, −10). Odpoveď sa porovnáva cez odtlačok, bez tolerancie preklepov. Pri odtlačku hra nevie odpoveď ukázať, preto tretia nápoveda má tlačidlo „Prečítať ďalšiu poznámku“ (nie „Ukáž odpoveď“).
+  3. **Mini hra „Hviezdna mapa“** (`components/minigames/StarMapGame.tsx`, herné jadro `engine/minigames/starMap.ts`, typ `starMap` v spoločnom ráme `MiniGame.tsx`):
+     - Nočná obloha s 9 hviezdami súhvezdia a 4 návnadami; v ľavom hornom rohu pátračov náčrt (menší, pootočený o 25°). Hráč ťukne na dve hviezdy: ak ich náčrt spája, čiara sa rozsvieti; ak nie, čiara krátko zabliká a zhasne, bez pokuty. Spolu 10 čiar.
+     - Najjasnejšia hviezda pulzuje, kým hráč nespojí prvú čiaru. Ťuknutie berie najbližšiu hviezdu (dve hviezdy sú blízko seba, tlačidlá by sa prekrývali).
+     - Žiadna slepá ulička: spojené čiary ostávajú, chybné spojenie nič nepokazí.
+     - Pre čítačku a klávesnicu je zoznam hviezd „Hviezda 1“ až „Hviezda 13“ (poradie zamiešané pevným semenom, šípky, Enter, medzerník) a počet „Spojené: … z 10 úsečiek“. Názov súhvezdia ani znamenia nie je nikde.
+     - 3 nápovedy zadarmo; preskočenie −10 bodov s vlastnou vetou z dát; pre čítačku bez pokuty.
+     - Po vyriešení „Hviezdna mapa je hotová.“ 1,8 s, potom sa História spustí sama.
+  4. **História miesta:** text z katalógu Umenie mesta Bratislavy (sochár, roky vzniku gúľ a parku).
+  5. **Pečatenie** (obrad `keyRitual` typu `seal`, kresby `components/chapter-two/sealDrawings.ts`, predstavenie `components/chapter-two/SealArt.tsx`; Web Animations, iba priehľadnosť a transform, bez filtrov; asi 8,1 s):
+     - Tmavý záber → zjaví sa starý list → na kruhové miesto na liste sa leje červený vosk → zhora zostúpi bronzové pečatidlo, pritlačí sa (krátke zatrasenie) a zdvihne sa → v otlačku sa postupne ukáže znak na pečati → obraz sa priblíži na vosk (3,8-násobok, inak by bola číslica na mobile priveľmi malá) → v kartuši sa pomaly zjaví číslica.
+     - Číslica sa kreslí za behu z dát ako vystúpený vosk (tmavý tieň vpravo dolu, svetlý okraj vľavo hore). Pred odhalením nie je v stránke ani ako text, ani v popise pre čítačku.
+     - Po odhalení pribudnú do Inventára **dva predmety** (udalosť `keyUsed`, iba raz): „Bronzová pečať“ (nespotrebuje sa, bude potrebná vo finále) a „Otlačok pečate“ (vosk s číslicou; v Inventári pri zväčšení veta „V otlačku je ukrytá číslica. Prezri ho pozorne.“). Čítačka dostane jednu vetu z dát s číslicou (`revealText`).
+     - Pred koncom predstavenia nie je žiadne tlačidlo; „Pokračovať“ a text Histórie sú až na konci. Ťuknutie na obrázok skočí na koniec (prvých 1,5 s sa nepočíta). Pre čítačku jedno tlačidlo „Ukázať otlačok pečate“.
+     - Odmena príde aj po preskočení mini hry.
+     - **F5 počas predstavenia** vráti hráča na koniec (otlačok s odhalenou číslicou, predmety v Inventári). Značka je tá istá ako pri lanovke (`lib/seenShows.ts`, iba po skutočnom F5, po konci sa zmaže). Pri bežnom prechode ide predstavenie vždy od tmy.
+     - Pri vypnutých animáciách hneď koniec bez pohybu. `?ladenie=1`: riadok so stavom ako pri moste.
+  6. „Pokračovať“: dočasná karta „Ďalšie miesto: pripravujeme“ (bez názvu miesta).
+- **Spoločné zmeny:** obrázok predmetu v Inventári a v oznámeniach kreslí `components/items/ItemViewArt.tsx` (Tieňová doska, pečatidlo, otlačok); dosky I až III vyzerajú ako predtým.
+- **Zvuky:** 7 pripravených miest (3 v mini hre, 4 pri pečatení), spolu 43 zvukov.
+- **Staré uloženie** na dočasnej karte po scéne 4 sa presunie na kartu Sadu Janka Kráľa.
 
 ### Testy
 

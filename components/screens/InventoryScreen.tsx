@@ -11,7 +11,7 @@ import type {
 } from "../../types/game";
 import { CoinViewer } from "../chapter-two/CoinViewer";
 import { FinaleDialog } from "../finale/FinaleDialog";
-import { SHADOW_PLATE_VIEW, ShadowPlateArt } from "../items/ShadowPlateArt";
+import { ItemViewArt, getItemViewAspect, getItemViewLabel } from "../items/ItemViewArt";
 import { ZoomPanViewer } from "../items/ZoomPanViewer";
 import { FinalePhotoViewer } from "../finale/FinalePhotoViewer";
 import {
@@ -215,10 +215,9 @@ export function InventoryScreen({
                           {photo && fragmentIndex >= 0 ? (
                             <PhotoFragmentThumb photo={photo} index={fragmentIndex} />
                           ) : item.view ? (
-                            <ShadowPlateArt
-                              numeral={item.view.numeral}
-                              cutout={item.view.cutout}
-                              rimSymbol={item.view.rimSymbol}
+                            <ItemViewArt
+                              view={item.view}
+                              digit={item.secretCode}
                               isThumb
                               className="mx-auto block h-7 w-auto"
                             />
@@ -343,8 +342,18 @@ export function InventoryScreen({
                         </p>
                       )}
 
-                      {/* Kapitola bez zámkov (kapitola II): číslica je iba tu, pri predmete (nie pri minci). */}
-                      {codeNotebook.length === 0 && !slot && isDigitFound && !item.coinView && (
+                      {/* Otlačok pečate: číslicu hráč nájde sám v kartuši otlačku („Prezrieť“). */}
+                      {codeNotebook.length === 0 && !slot && isDigitFound && item.view?.art === "sealImprint" && (
+                        <p
+                          data-item-imprint-hint={item.id}
+                          className="rounded-2xl border border-amber-300/30 bg-amber-400/10 px-4 py-3 text-sm font-bold leading-6 text-amber-100"
+                        >
+                          {item.view.hint}
+                        </p>
+                      )}
+
+                      {/* Kapitola bez zámkov (kapitola II): číslica je iba tu, pri predmete (nie pri minci a otlačku). */}
+                      {codeNotebook.length === 0 && !slot && isDigitFound && !item.coinView && item.view?.art !== "sealImprint" && (
                         <p
                           data-item-digit={item.id}
                           className="flex items-center gap-3 rounded-2xl border border-amber-300/30 bg-amber-400/10 px-4 py-3 text-sm font-bold text-amber-100"
@@ -402,15 +411,14 @@ export function InventoryScreen({
           onClose={() => setOpenView(null)}
         >
           <ZoomPanViewer
-            label={openView.view.alt}
-            aspectRatio={SHADOW_PLATE_VIEW.width / SHADOW_PLATE_VIEW.height}
+            label={getItemViewLabel(openView.view, openView.secretCode)}
+            aspectRatio={getItemViewAspect(openView.view)}
             zoomInLabel="Priblížiť"
             zoomOutLabel="Oddialiť"
           >
-            <ShadowPlateArt
-              numeral={openView.view.numeral}
-              cutout={openView.view.cutout}
-              rimSymbol={openView.view.rimSymbol}
+            <ItemViewArt
+              view={openView.view}
+              digit={openView.secretCode}
               className="block h-full w-full select-none"
             />
           </ZoomPanViewer>

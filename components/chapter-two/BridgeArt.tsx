@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useLayoutEffect, useRef } from "react";
 import { soundManager } from "../../lib/soundManager";
-import type { ItemView } from "../../types/game";
+import type { ShadowPlateView } from "../../types/game";
 import { ShadowPlateArt } from "../items/ShadowPlateArt";
 import { CABIN_CLOSED, CABIN_DEFS, CABIN_OPEN, CABIN_VIEW, CABIN_WHEELS } from "./cabinArt";
 
@@ -144,7 +144,7 @@ export type BridgeCableCarProps = {
   /** Ťuknutie na obrázok počas rozsvecovania a spúšťania: hneď koniec (kabínka pri západke). */
   skipLabel?: string;
   /** Kresba dosky v kabínke (z dát predmetu). */
-  plate?: ItemView;
+  plate?: ShadowPlateView;
   onLatch: () => void;
   onSkip: () => void;
 };

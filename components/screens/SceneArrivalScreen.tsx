@@ -59,11 +59,11 @@ export function SceneArrivalScreen({ scene, arrival, onArrive }: SceneArrivalScr
         )}
 
         <div className="mt-6 flex flex-col gap-3">
-          {/* Mapy iba podľa názvu miesta (bez presného bodu), ak ich karta má. */}
-          {arrival.mapsLabel && arrival.mapsQuery && (
+          {/* Mapy podľa názvu miesta, alebo hotový odkaz z dát (Sad Janka Kráľa: vstup do parku). */}
+          {arrival.mapsLabel && (arrival.mapsUrl || arrival.mapsQuery) && (
             <a
               data-arrival-maps
-              href={getMapsSearchUrl(arrival.mapsQuery)}
+              href={arrival.mapsUrl ?? getMapsSearchUrl(arrival.mapsQuery ?? "")}
               target="_blank"
               rel="noopener noreferrer"
               className="flex min-h-[54px] w-full items-center justify-center rounded-2xl border border-slate-600 bg-slate-900 px-5 py-4 text-sm font-black uppercase tracking-[0.1em] text-slate-100 transition hover:border-amber-300/40 hover:bg-slate-800 motion-reduce:transition-none"

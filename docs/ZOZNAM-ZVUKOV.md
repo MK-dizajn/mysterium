@@ -2,13 +2,14 @@
 
 Spoločný zoznam všetkých zvukov hry (kapitola I): kedy zaznejú a ako majú znieť, aby ich Miloš mohol pripraviť. Stav k 1. 12. 2026.
 
-**Hra má 36 zvukov.**
+**Hra má 43 zvukov.**
 - **23 je hotových** (19 ElevenLabs Sound Effects z 1. 12. 2026, `photo-piece-snap` a `weight-clink` dodané 8. 12. 2026, `candle-flame` a `paper-flip` z ElevenLabs Sound Effects dodané 9. 12. 2026). Zapnuté sú všetky okrem zvuku mesta (vypnutý rozhodnutím Miloša, 7. 12. 2026).
 - `button-click` je voliteľný a nezapojený (v kapitole I jediný bez súboru).
 - Kapitola II (22. 12. 2026): `stage-zone-lit` a `stage-all-lit` sú iba pripravené miesta v mini hre „Svetlá na javisku“, súbory ešte nie sú.
 - Kapitola II (23. 12. 2026): `pipe-rotate`, `fountain-water-flow` a `fountain-coin-drop` sú iba pripravené miesta v mini hre „Oživ fontánu“, súbory ešte nie sú.
 - Kapitola II (23. 12. 2026): `fountain-coin-insert` a `fountain-stone-slide` sú iba pripravené miesta pri obrade s mincou na spodnej obruči fontány, súbory ešte nie sú.
 - Kapitola II (24. 12. 2026): `bridge-cable-tighten`, `bridge-deck-level` a `bridge-solved` sú iba pripravené miesta v mini hre „Napni laná“ (Most SNP), `cable-car-lever` a `cable-car-descend` pri lanovke s Tieňovou doskou III; súbory ešte nie sú.
+- Kapitola II (27. 12. 2026): `star-link`, `star-wrong` a `star-map-done` sú iba pripravené miesta v mini hre „Hviezdna mapa“ (Sad Janka Kráľa), `seal-letter`, `seal-wax-pour`, `seal-press` a `seal-lift` pri pečatení listu; súbory ešte nie sú.
 - Kým súbor chýba alebo je prázdny, zvuk sa nespúšťa a nič sa nesťahuje (tiché miesto, `ready: false`).
 
 ## Spoločné pravidlá
@@ -83,6 +84,13 @@ Stĺpec „Dĺžka“ je cieľová dĺžka zo zadania; pri hotových zvukoch je 
 | `bridge-solved.mp3` | celá mostovka leží rovno („Most je vyvážený.“; svetlá sa rozsvietia až v Histórii) | tiché zahučanie svetiel a krátky svetlý tón | 0,8–1,2 s | 0,6 | chýba | pripravené miesto (`ready: false`), zapojené v kóde |
 | `cable-car-lever.mp3` | Most SNP, História miesta: po rozsvietení mosta sa kabínka uvoľní pod UFO (páka nie je, kabínka sa spustí sama) | kovové cvaknutie uvoľnenia | 0,2–0,4 s | 0,5 | chýba | pripravené miesto (`ready: false`), zapojené v kóde |
 | `cable-car-descend.mp3` | mosadzná kabínka sa spúšťa po lane (asi 0,5 s po uvoľnení, trvá 1,4 s) | tiché šúchanie kladky po lane | 1,0–1,4 s | 0,5 | chýba | pripravené miesto (`ready: false`), zapojené v kóde |
+| `star-link.mp3` | Sad Janka Kráľa, mini hra „Hviezdna mapa“: dve hviezdy sa správne spoja a čiara sa rozsvieti | jemné sklenené cinknutie | 0,2–0,4 s | 0,4 | chýba | pripravené miesto (`ready: false`), zapojené v kóde |
+| `star-wrong.mp3` | hráč spojí dve hviezdy, ktoré náčrt nespája (čiara zhasne, bez pokuty) | tichý tlmený tón, nie výčitka | 0,2–0,3 s | 0,35 | chýba | pripravené miesto (`ready: false`), zapojené v kóde |
+| `star-map-done.mp3` | všetky čiary súhvezdia svietia („Hviezdna mapa je hotová.“) | krátky svetlý akord, ako zažiarenie hviezd | 0,8–1,2 s | 0,6 | chýba | pripravené miesto (`ready: false`), zapojené v kóde |
+| `seal-letter.mp3` | História miesta: z tmy sa objaví starý list (asi 0,6 s od začiatku) | šuchot rozkladaného starého papiera | 0,4–0,7 s | 0,4 | chýba | pripravené miesto (`ready: false`), zapojené v kóde |
+| `seal-wax-pour.mp3` | na list kvapká a rozleje sa červený vosk (asi 1,7 s) | tiché hustejšie kvapnutie a syčanie teplého vosku | 1,0–1,5 s | 0,5 | chýba | pripravené miesto (`ready: false`), zapojené v kóde |
+| `seal-press.mp3` | pečatidlo sa pritlačí do vosku a obraz sa jemne zatrasie (asi 3,9 s) | tupé mäkké pritlačenie kovu do vosku | 0,3–0,5 s | 0,6 | chýba | pripravené miesto (`ready: false`), zapojené v kóde |
+| `seal-lift.mp3` | pečatidlo sa odlepí a zdvihne (asi 4,3 s) | krátke lepkavé odlepenie | 0,3–0,6 s | 0,5 | chýba | pripravené miesto (`ready: false`), zapojené v kóde |
 
 ## Finále: truhlica (3D aj 2D)
 

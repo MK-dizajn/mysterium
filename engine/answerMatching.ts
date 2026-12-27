@@ -2,6 +2,7 @@
  * Porovnanie voľne napísanej odpovede so zoznamom prijatých odpovedí.
  * Odpustí diakritiku, veľké a malé písmená, interpunkciu a drobné preklepy.
  */
+import { sha256Hex } from "./unlockCodes";
 
 /** Malé písmená bez diakritiky a interpunkcie, medzery zlúčené do jednej. */
 export function normalizeFreeText(value: string) {
@@ -98,4 +99,25 @@ export function isPuzzleAnswerCorrect(answer: string, acceptedAnswers: string[])
   }
 
   return acceptedAnswers.some((acceptedAnswer) => compact(acceptedAnswer) === userAnswer);
+}
+
+/** Predpona pred hashom odpovede úlohy (iná ako pri kódoch zámkov). */
+const ANSWER_HASH_PREFIX = "mysterium-odpoved:";
+
+/**
+ * SHA-256 odpovede úlohy: malé písmená bez diakritiky, medzier a interpunkcie
+ * (rovnako ako `isPuzzleAnswerCorrect`), s predponou. Do dát úlohy ide iba
+ * výsledok (`acceptedAnswerHashes`), nikdy samotná odpoveď.
+ */
+export function getPuzzleAnswerHash(answer: string) {
+  return sha256Hex(ANSWER_HASH_PREFIX + normalizeFreeText(answer).replace(/ /g, ""));
+}
+
+/** Odpoveď v úlohe s odpoveďami iba ako hash: presná zhoda po úprave textu (bez preklepov). */
+export function isPuzzleAnswerHashCorrect(answer: string, acceptedAnswerHashes: string[]) {
+  if (!normalizeFreeText(answer)) {
+    return false;
+  }
+
+  return acceptedAnswerHashes.includes(getPuzzleAnswerHash(answer));
 }

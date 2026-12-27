@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { soundManager } from "../../lib/soundManager";
-import type { ItemView } from "../../types/game";
+import type { ShadowPlateView } from "../../types/game";
 import { ShadowPlateArt } from "../items/ShadowPlateArt";
 import { getCoinObverseSvg, getSvgDataUrl } from "./coinArt";
 import { CoinViewer } from "./CoinViewer";
@@ -48,7 +48,7 @@ export type FountainKeyRitualProps = {
   /** Tlačidlo na výklenku („Vložiť mincu“) pre ťuknutie, klávesnicu a čítačku. */
   buttonLabel: string;
   /** Kresba dosky v skrýši (z dát predmetu). */
-  plate?: ItemView;
+  plate?: ShadowPlateView;
   onInsert: () => void;
 };
 

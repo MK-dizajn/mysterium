@@ -2461,3 +2461,68 @@ body {
     transition: none;
   }
 }
+
+/* ===== Kapitola II, scéna 5 (Sad Janka Kráľa): Hviezdna mapa a pečať ===== */
+
+/* Najjasnejšia hviezda pulzuje, kým hráč nezačne (jeden pomalý nádych za 1,8 s). */
+.star-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: star-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes star-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+}
+
+/* Chybná čiara krátko zasvieti a zhasne (bez trestu). */
+.star-wrong-line {
+  animation: star-wrong 0.7s ease-out forwards;
+}
+
+@keyframes star-wrong {
+  0% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Číslica v kartuši sa pomaly objaví (1,2 s). */
+.seal-digit-reveal {
+  animation: seal-digit-reveal 1.2s ease-in-out both;
+}
+
+@keyframes seal-digit-reveal {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .star-pulse {
+    animation: none;
+    opacity: 0.8;
+  }
+
+  .star-wrong-line {
+    animation: none;
+    opacity: 0.6;
+  }
+
+  .seal-digit-reveal {
+    animation: none;
+  }
+}

@@ -35,6 +35,15 @@ export type SoundId =
   // Lanovka s doskou III: uvoľnenie kabínky pod UFO (meno z pôvodnej páky) a spúšťanie.
   | "cable-car-lever"
   | "cable-car-descend"
+  // Hviezdna mapa (kapitola II, scéna 5): spojená úsečka, chybná dvojica, hotová mapa.
+  | "star-link"
+  | "star-wrong"
+  | "star-map-done"
+  // Pečať (kapitola II, scéna 5): list, liaty vosk, pritlačenie a odlepenie pečate.
+  | "seal-letter"
+  | "seal-wax-pour"
+  | "seal-press"
+  | "seal-lift"
   // Zámky truhlice (úprava 4, krok T2).
   | "chest-dial-click"
   | "chest-lock-open"
@@ -120,6 +129,14 @@ const sounds: Record<SoundId, SoundConfig> = {
   "bridge-solved": { src: "/sounds/bridge-solved.mp3", volume: 0.6, ready: false },
   "cable-car-lever": { src: "/sounds/cable-car-lever.mp3", volume: 0.5, ready: false },
   "cable-car-descend": { src: "/sounds/cable-car-descend.mp3", volume: 0.5, ready: false },
+  // Kapitola II, scéna 5 (27. 12. 2026): Hviezdna mapa a pečať, iba pripravené miesta.
+  "star-link": { src: "/sounds/star-link.mp3", volume: 0.4, ready: false },
+  "star-wrong": { src: "/sounds/star-wrong.mp3", volume: 0.35, ready: false },
+  "star-map-done": { src: "/sounds/star-map-done.mp3", volume: 0.6, ready: false },
+  "seal-letter": { src: "/sounds/seal-letter.mp3", volume: 0.4, ready: false },
+  "seal-wax-pour": { src: "/sounds/seal-wax-pour.mp3", volume: 0.5, ready: false },
+  "seal-press": { src: "/sounds/seal-press.mp3", volume: 0.6, ready: false },
+  "seal-lift": { src: "/sounds/seal-lift.mp3", volume: 0.5, ready: false },
   // Truhlica vo finále (3D aj 2D).
   "chest-dial-click": { src: "/sounds/chest-dial-click.mp3", volume: 0.4 },
   "chest-lock-open": { src: "/sounds/chest-lock-open.mp3", volume: 0.7 },

@@ -138,7 +138,7 @@ export function ChapterPrologueScreen({
           aria-labelledby="prologue-received-title"
           className={PANEL}
         >
-          {item.view && (
+          {item.view?.art === "shadowPlate" && (
             <ShadowPlateArt
               numeral={item.view.numeral}
               cutout={item.view.cutout}

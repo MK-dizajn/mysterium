@@ -300,9 +300,9 @@ await click("Zavrieť", 600);
 await click("Späť k pátraniu", 1200);
 
 await click("Pokračovať", 1500);
-check("„Pokračovať“: dočasná karta „Ďalšie miesto: Sad Janka Kráľa, pripravujeme“, body bez zmeny", await has("[data-chapter-upcoming]") && await h1() === "Ďalšie miesto: Sad Janka Kráľa, pripravujeme" && JSON.stringify(await labels()) === JSON.stringify(["Späť do menu"]) && (await saved()).score === 280 && await layoutOk(360), await h1());
-await shot("12-pripravujeme");
-check("F5 na dočasnej karte: znova karta", await reloadF5() && await has("[data-chapter-upcoming]") && (await saved())?.currentSceneIndex === 3);
+check("„Pokračovať“: karta miesta scény 5 „Sad Janka Kráľa“, body bez zmeny", await has('[data-scene-arrival="sad-janka-krala"]') && !(await has("[data-chapter-upcoming]")) && JSON.stringify(await labels()) === JSON.stringify(["Som pri kruhu"]) && (await saved()).score === 280 && (await saved()).currentSceneIndex === 4 && await layoutOk(360), await h1());
+await shot("12-sad-janka-krala");
+check("F5 na karte scény 5: znova karta", await reloadF5() && await has('[data-scene-arrival="sad-janka-krala"]') && (await saved())?.currentSceneIndex === 4);
 
 // ===== preskočenie pre čítačku (bez pokuty) a jedno tlačidlo lanovky
 // Pamäť predstavení v karte sa zmaže, aby sa rozsvietenie znova spustilo (pamäť „v hre“ ostane).

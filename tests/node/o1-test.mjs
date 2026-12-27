@@ -57,7 +57,12 @@ for (const chapter of game.chapters) {
   for (const item of items) {
     // Číslica za mini hru scény (kapitola II, minca z fontány): rovnaké pravidlo pre mini hru scény.
     const sceneGame = chapter.scenes.find((s) => s.minigame?.codeItemId === item.id)?.minigame;
-    if (sceneGame) {
+    // Číslica ako odmena obradu po mini hre scény (kapitola II, otlačok pečate): príde aj po preskočení mini hry.
+    const ritualScene = chapter.scenes.find((s) => s.keyRitual?.rewardItemId === item.id);
+    if (ritualScene) {
+      const spec = ritualScene.minigame?.spec;
+      check(`${chapter.id} / ${item.title}: odmena obradu po mini hre scény (3 nápovedy, „Preskočiť“ s vetou), príde aj po preskočení`, spec?.hints?.length === 3 && Boolean(spec.skipText) && (ritualScene.events ?? []).some((e) => e.trigger === "keyUsed" && e.actions.some((a) => a.type === "addInventoryItem" && a.item.id === item.id)));
+    } else if (sceneGame) {
       const rule = FINAL_HINT_RULES[sceneGame.spec.type];
       check(`${chapter.id} / ${item.title}: mini hra scény „${sceneGame.spec.type}“ má 3 nápovedy, posledná prezradí riešenie, „Preskočiť“ dá číslicu`, sceneGame.spec.hints?.length === 3 && Boolean(rule) && rule(sceneGame.spec), rule ? "" : "neznámy typ – doplň pravidlo do strážneho testu");
     } else if (item.minigame) {

@@ -20,6 +20,7 @@ export * from "./minigames/secretInk";
 export * from "./minigames/stageLights";
 export * from "./minigames/fountainPipes";
 export * from "./minigames/bridgeCables";
+export * from "./minigames/starMap";
 export * from "./quietStop";
 export * from "./sceneItems";
 export * from "./keyRitual";

@@ -292,6 +292,42 @@ export type MiniGameSpec = {
       /** Text v potvrdení „Preskočiť“ (hra nedáva číslicu). */
       skipText: string;
     }
+  | {
+      /**
+       * Hviezdna mapa (kapitola II, scéna 5): nočná obloha s hviezdami súhvezdia a
+       * klamlivými hviezdami, v rohu pátračov náčrt (menší a otočený). Hráč ťuká
+       * dvojice hviezd; správna úsečka sa rozsvieti a ostane, chybná zhasne bez
+       * trestu. Hotovo, keď svietia všetky úsečky. Mŕtvy stav nevznikne.
+       * Súradnice 0 až 100, y nadol.
+       */
+      type: "starMap";
+      /** Hviezdy súhvezdia (prvá je najjasnejšia a na začiatku pulzuje). */
+      stars: { x: number; y: number }[];
+      /** Klamlivé hviezdy (neležia na žiadnej úsečke ani tesne pri nej). */
+      decoys: { x: number; y: number }[];
+      /** Úsečky ako dvojice poradí hviezd v `stars` (od 0). */
+      edges: [number, number][];
+      /** Otočenie náčrtu v stupňoch. */
+      sketchRotation: number;
+      /** Zamiešanie mien hviezd pre čítačku (vždy rovnaké poradie, nič neprezradí). */
+      seed: number;
+      /** Popis oblohy pre čítačku (bez názvu súhvezdia). */
+      boardLabel: string;
+      /** Popis náčrtu pre čítačku. */
+      sketchLabel: string;
+      /** Stav pre čítačku: {spojene} a {spolu} sa nahradia číslami. */
+      progressText: string;
+      /** Veta po výbere prvej hviezdy. */
+      selectedText: string;
+      /** Veta pri chybnej dvojici. */
+      wrongText: string;
+      /** Veta pri dvojici, ktorá už svieti. */
+      repeatText: string;
+      /** Text po spojení všetkých úsečiek. */
+      solvedText: string;
+      /** Text v potvrdení „Preskočiť“ (hra nedáva číslicu). */
+      skipText: string;
+    }
 );
 
 /** Poloha poľa mriežky s rúrami (riadok zhora, stĺpec zľava, od 0). */
@@ -368,8 +404,8 @@ export type CoinView = {
   alt: string;
 };
 
-/** Kreslený predmet na prezretie v Inventári. */
-export type ItemView = {
+/** Tieňová doska na prezretie v Inventári. */
+export type ShadowPlateView = {
   art: "shadowPlate";
   /** Rímske číslo na doske (I až V). */
   numeral: string;
@@ -380,6 +416,26 @@ export type ItemView = {
   /** Popis obrázka pre čítačku obrazovky. */
   alt: string;
 };
+
+/**
+ * Kreslený predmet na prezretie v Inventári: tieňová doska, bronzové pečatidlo,
+ * alebo otlačok pečate vo vosku (s číslicou predmetu `secretCode`, kreslenou za behu).
+ */
+export type ItemView =
+  | ShadowPlateView
+  | {
+      art: "sealStamp";
+      alt: string;
+    }
+  | {
+      art: "sealImprint";
+      /** Popis obrázka pre čítačku obrazovky (bez číslice). */
+      alt: string;
+      /** Veta pre čítačku s číslicou: {cislica} sa nahradí číslicou predmetu. */
+      digitText: string;
+      /** Veta pri predmete v Inventári (číslicu hráč nájde v otlačku). */
+      hint: string;
+    };
 
 export type CodexEntry = {
   id: CodexEntryId;
@@ -420,6 +476,13 @@ export type Puzzle = {
   answerLabel?: string;
 
   acceptedAnswers: string[];
+  /**
+   * Prijaté odpovede iba ako SHA-256 (engine/answerMatching.ts, getPuzzleAnswerHash):
+   * odpoveď sa v dátach nedá prečítať. Porovnáva sa bez veľkých písmen,
+   * diakritiky, medzier a interpunkcie, bez odpúšťania preklepov. Keď je
+   * vyplnené, `acceptedAnswers` ostáva prázdne.
+   */
+  acceptedAnswerHashes?: string[];
   /**
    * Odpustiť aj drobné preklepy (ako otázka na miesto vo finále kapitoly I:
    * od 5 znakov 1, od 10 znakov 2). Bez neho iba presná zhoda.
@@ -717,6 +780,12 @@ export type SceneArrival = {
   /** Tlačidlo do máp (iba hľadanie podľa názvu, bez presného bodu); bez neho karta nemá mapy. */
   mapsLabel?: string;
   mapsQuery?: string;
+  /**
+   * Hotový odkaz do máp namiesto hľadania podľa názvu (Sad Janka Kráľa:
+   * OpenStreetMap so špendlíkom pri vstupe do parku, bez popisov, ktoré by
+   * prezradili odpoveď). Má prednosť pred `mapsQuery`.
+   */
+  mapsUrl?: string;
   /** Veta o bezpečnosti v samostatnom riadku (Most SNP: „Pozeraj bezpečne…“). */
   safetyNote?: string;
 };
@@ -744,8 +813,14 @@ export type SceneKeyRitual = {
    * kľúča (Most SNP: lanovka s pákou a západkou).
    */
   keyItemId?: string;
-  /** Druh obradu a kresby: minca do výklenku fontány (predvolené), alebo lanovka na moste. */
-  kind?: "coin" | "cableCar";
+  /**
+   * Druh obradu a kresby: minca do výklenku fontány (predvolené), lanovka na
+   * moste, alebo pečať (Sad Janka Kráľa: vosk na starom liste, pečatidlo, otlačok
+   * s číslicou; samo, bez tlačidla).
+   */
+  kind?: "coin" | "cableCar" | "seal";
+  /** Pečať: veta pre čítačku po odhalení číslice ({cislica} sa nahradí číslicou z dát). */
+  revealText?: string;
   /** Druhé tlačidlo lanovky (západka kapsuly), keď kapsula dorazí. */
   latchLabel?: string;
   /** Veta pod obrázkom, keď kapsula dorazila a čaká na západku. */
@@ -800,7 +875,7 @@ export type CodeSymbol = {
 
 /** Kreslený obrázok scény (v kóde, bez čísel), alebo obrázok fontány (kapitola II, scéna 2). */
 export type SceneImage = {
-  art: "stageLights" | "fountain" | "bridge";
+  art: "stageLights" | "fountain" | "bridge" | "seal";
   /** Popis obrázka pre čítačku obrazovky. */
   alt: string;
 };

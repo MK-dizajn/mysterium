@@ -8265,3 +8265,50 @@ Odpoveď úlohy dodal Miloš počas kódovania. Prvé dve správy obsahovali iba
   - F5 počas druhého predstavenia (kabínka pri západke);
   - po otvorení je značka zmazaná.
 - Pred opravou som test mosta pustil aj proti vývojovému serveru pre mobil (port 3000); prešiel. Celú sériu som nespúšťal. Dočasný server je zastavený. Ešte necommitnuté.
+- **Commit:** po Milošovej kontrole na mobile commit `dbaef1e` (10 súborov, bez pushu). Tento riadok pribudol až po commite, príde s ďalším krokom.
+
+## 27. 12. 2026 – Kapitola II, scéna 5 „Sad Janka Kráľa“ (ešte necommitnuté)
+
+**Zadanie (schválené s doplnkami):** karta miesta s orientačným bodom, pátračova poznámka, úloha o znaku na šikmej ploche kamennej gule, mini hra „Hviezdna mapa“, História miesta, pečatenie listu s číslicou v kartuši, potom dočasná karta „Ďalšie miesto: pripravujeme“. Odpoveď (3 tvary) a číslicu povedal Miloš cez otázku; odpoveď je v dátach iba ako odtlačok SHA-256, číslica iba v dátach predmetu. Nikde inde nie sú.
+
+**Mapa:**
+- Google Mapy aj OpenStreetMap pri priblížení 17 a 19 ukazujú pri kruhoch v parku ich popisy (pri pôvodnom bode je popis, ktorý prezrádza odpoveď).
+- Miloš vybral špendlík pri vstupe do parku pri konci mosta. Použitý odkaz: OpenStreetMap, bod 48.13615, 17.10487, priblíženie 16. Overené snímkou v prehliadači: pri priblížení 16 nie je pri bode žiadny popis kruhu; pri 18 je bod na okraji parku pri päte mosta.
+
+**Úloha:** otázka a 3 nápovedy podľa zadania. Hra odpoveď nepozná (iba odtlačok), preto pri tretej nápovede nie je „Ukáž odpoveď“, ale „Prečítať ďalšiu poznámku“. Body ako pri iných úlohách: 100 mínus nápovedy (−5, −5, −10). V návrhu som omylom písal „80 bodov“ ako základ; správne je 100.
+
+**Mini hra „Hviezdna mapa“** (nový typ `starMap` v spoločnom ráme, `engine/minigames/starMap.ts`, `components/minigames/StarMapGame.tsx`):
+- 9 hviezd súhvezdia na dohodnutých miestach, 4 klamlivé (od každej čiary aspoň 11 jednotiek), 10 čiar, náčrt v rohu otočený o 25°.
+- Správna dvojica sa rozsvieti, chybná krátko zabliká a zhasne bez pokuty; slepá ulička nie je.
+- Dve hviezdy sú blízko seba, preto ťuknutie berie najbližšiu hviezdu; pre čítačku a klávesnicu je zoznam „Hviezda 1“ až „Hviezda 13“ v zamiešanom poradí.
+- 3 nápovedy podľa zadania zadarmo, preskočenie −10 bodov, po vyriešení 1,8 s a sama pokračuje.
+
+**História:** text z katalógu. História overená v katalógu Umenie mesta Bratislavy.
+
+**Pečatenie** (`components/chapter-two/SealArt.tsx`, obrad `keyRitual` typu `seal`):
+- Tma → starý list → liaty vosk → pečatidlo zostúpi, pritlačí sa (krátke zatrasenie) a zdvihne → v otlačku sa zjaví znak na pečati → obraz sa priblíži na vosk → v kartuši (stred 200, 310) sa pomaly zjaví číslica ako vystúpený vosk. Spolu asi 8,1 s.
+- **Doplnok oproti návrhu:** priblíženie na vosk (3,8-násobok) pred zjavením číslice. Bez neho by bola číslica na mobile priveľmi malá.
+- Pred odhalením číslica nie je v stránke ani ako text. Na konci pribudnú „Bronzová pečať“ a „Otlačok pečate“ (raz, aj po preskočení mini hry) a čítačka dostane jednu vetu s číslicou.
+- F5 počas predstavenia: rovno koniec s odhalenou číslicou. Značka iba po F5, potom sa zmaže. Pri vypnutých animáciách hneď koniec. `?ladenie=1` ako pri moste.
+
+**Kresby:** `docs/nahlady/list-stary.svg`, `vosk-otlacok.svg` a `pecat-zverokruh.svg` (vyrobil Claude pre Mysterium). Zo zdrojov som odstránil blok C2PA, v hre sú v module `components/chapter-two/sealDrawings.ts`; pixel po pixeli rovnaké. Zapísané v `MEDIA-LICENCIE`.
+
+**Spoločné zmeny:** pole `mapsUrl` na karte miesta, odtlačky odpovede v úlohe (`acceptedAnswerHashes`), kresby predmetov v Inventári a oznámeniach cez `components/items/ItemViewArt.tsx` (dosky I až III vyzerajú ako predtým), 7 nových zvukov ako pripravené miesta (spolu 43).
+
+**Chyby počas práce:**
+- Spoločný rám mini hier (`MiniGame.tsx`) a obrazovku Histórie (`HistoryScreen.tsx`) som čiastočne upravil Node skriptom (iba anglické riadky a existujúci text, diakritika ostala v poriadku). Ďalej už iba cez Edit.
+- Súbor s kresbami sa najprv volal `sealArt.ts` a líšil sa od `SealArt.tsx` iba veľkým písmenom; na Windows to typová kontrola odmietla. Premenovaný na `sealDrawings.ts`.
+- Kresby mosta a fontány mali typ dosky ako všeobecný obrázok predmetu; opravené na typ Tieňovej dosky.
+
+**Testy:**
+- Typová kontrola OK. Lint: v nových a zmenených súboroch bez chýb (13 starších chýb v iných súboroch ostalo bez zmeny). Build OK.
+- **Node 53 z 53 OK**: nový `kap2s5` (dáta, nápovedy bez 4 rovnakých slov za sebou, únik odpovede cez odtlačky v dátach, kóde, dokumentoch, testoch aj názvoch súborov, číslica, herné jadro mini hry so všetkými 1024 stavmi, kresby pixel po pixeli, zvuky, priebeh). Upravené kontroly v `kap2s1` až `kap2s4`, `o1` a `o14` (nový typ mini hry, nový tvar podmienok, 43 zvukov, odmena obradu s číslicou).
+- **Prehliadač (port 3100):** nový `kap2s5` v troch behoch (3D, vypnuté animácie, `?bez3d`) OK. Test nepozná odpoveď: stav „úloha vyriešená“ pripraví herné jadro. Ďalej `kap2s4` (oba režimy, po moste teraz karta Sadu Janka Kráľa), `kap2s3`, `kap2s2` (oba režimy), S1, N1, O15, O16, O18, O20 a O19 OK.
+- Celú sériu som nespúšťal. Dočasný server je zastavený. Ešte necommitnuté.
+
+### Doplnok pred commitom: lint, číslica, značky predstavení
+
+- **Lint oproti `dbaef1e`:** v celom projekte bolo 13 chýb. 12 je v súboroch, ktoré sa od `dbaef1e` nezmenili: `hooks/useGameEngine.ts` 2, `ActChestScreen.tsx` 2, `ChestCameraRig.tsx` 4, `ChestModel.tsx` 1 (a 2 upozornenia), `ChestRevealOverlay.tsx` 1, `useChestUnlockSequence.ts` 1, `RewardReveal.tsx` 1. Moja skoršia kontrola vynechala priečinok `hooks`, preto som raz písal iné číslo. **Nová bola 1 chyba v `HistoryScreen.tsx`** (čítanie času `performance.now()` vo funkcii, ktorú teraz dostáva aj pečať). Opravené: prvých 1,5 s predstavenia teraz stráži príznak, ktorý po 1,5 s vypne časovač. Lint: 12 chýb, všetky staršie.
+- **Číslica:** overené testom `kap2s5`. Nerovná sa odpovedi ani žiadnemu samostatnému číslu v textoch scény (aj slovom, napr. „štyri“).
+- **Značky predstavení po F5:** značku zapisujú iba lanovka (scéna 4) a pečať (scéna 5). Po konci sa zmaže (overené testami `kap2s4` a `kap2s5`). Obrad s mincou (scéna 2) značku nepoužíva: vloženie mince sa hneď zapíše do uloženia, F5 ukáže koniec. Našiel som jeden okrajový prípad (iba čítaním kódu, nevyskúšaný): keď hráč odíde z predstavenia cez „Menu“, značka ostane. Ak potom obnoví stránku mimo scény a vráti sa „Pokračovať“, predstavenie preskočí na koniec. Necháva sa na samostatný commit.
+- Testy po oprave: typecheck OK, Node 53 z 53 OK, build OK, prehliadač `kap2s5` a `kap2s4` (oba režimy) OK.

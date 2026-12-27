@@ -7,6 +7,7 @@ import {
   getSceneMapsUrl,
   isAnswerAccepted,
   isPuzzleAnswerCorrect,
+  isPuzzleAnswerHashCorrect,
 } from "../../engine";
 import { soundManager } from "../../lib/soundManager";
 import { ActionButton } from "../ui/ActionButton";
@@ -45,8 +46,10 @@ export function PuzzleScreen({
 
   const visibleHints = scene.puzzle.hints.slice(0, hintsUsed);
   const hasMoreHints = hintsUsed < scene.puzzle.hints.length;
-  // Posledná poznámka v každej úlohe prezradí odpoveď – tlačidlo na to upozorní.
-  const isNextHintAnswer = hintsUsed === scene.puzzle.hints.length - 1;
+  // Posledná poznámka v úlohe prezradí odpoveď – tlačidlo na to upozorní. Úloha
+  // s odpoveďou iba ako hash (Sad Janka Kráľa) odpoveď nepíše ani v poznámke.
+  const isAnswerHashed = Boolean(scene.puzzle.acceptedAnswerHashes?.length);
+  const isNextHintAnswer = !isAnswerHashed && hintsUsed === scene.puzzle.hints.length - 1;
 
   const investigationObjective =
     scene.investigation?.objective ??
@@ -63,10 +66,13 @@ export function PuzzleScreen({
       document.activeElement.blur();
     }
     // Bez ohľadu na veľké a malé písmená, diakritiku, medzery a interpunkciu;
-    // s allowTypos aj drobné preklepy (kapitola II, scéna 2).
-    const isCorrect = scene.puzzle.allowTypos
-      ? isAnswerAccepted(answer, scene.puzzle.acceptedAnswers)
-      : isPuzzleAnswerCorrect(answer, scene.puzzle.acceptedAnswers);
+    // s allowTypos aj drobné preklepy (kapitola II, scéna 2); s odpoveďami iba
+    // ako hash presná zhoda po úprave textu (kapitola II, scéna 5).
+    const isCorrect = isAnswerHashed
+      ? isPuzzleAnswerHashCorrect(answer, scene.puzzle.acceptedAnswerHashes ?? [])
+      : scene.puzzle.allowTypos
+        ? isAnswerAccepted(answer, scene.puzzle.acceptedAnswers)
+        : isPuzzleAnswerCorrect(answer, scene.puzzle.acceptedAnswers);
 
     if (!isCorrect) {
       // Známa blízka odpoveď má vlastnú hlášku (napríklad „Slavkovský mier“).

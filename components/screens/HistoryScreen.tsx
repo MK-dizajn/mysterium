@@ -15,7 +15,8 @@ import {
 import { FountainArt, type FountainKeyPhase, KEY_RITUAL_MS } from "../chapter-two/FountainArt";
 import { StageLightsArt } from "../chapter-two/StageLightsArt";
 import { SymbolArt } from "../chapter-two/SymbolArt";
-import { ShadowPlateArt } from "../items/ShadowPlateArt";
+import { ItemViewArt } from "../items/ItemViewArt";
+import { SealShow, SEAL_SHOW_MS } from "../chapter-two/SealArt";
 import { ActionButton } from "../ui/ActionButton";
 import { RouteHint } from "../ui/RouteHint";
 import { ScreenContainer } from "../ui/ScreenContainer";
@@ -77,31 +78,45 @@ export function HistoryScreen({
 }: HistoryScreenProps) {
   const keyRitual = scene.keyRitual;
   const isCableCar = keyRitual?.kind === "cableCar";
-  // Predstavenie lanovky v tejto karte prehliadača (po F5 sa nezopakuje).
-  const cableCarShow = `cable-car:${scene.id}`;
+  const isSeal = keyRitual?.kind === "seal";
+  // Predstavenie (lanovka alebo pečať), ktoré sa po F5 nezopakuje.
+  const hasShow = isCableCar || isSeal;
+  const cableCarShow = `${isSeal ? "seal" : "cable-car"}:${scene.id}`;
   // Obrad s mincou (kapitola II, scéna 2): čaká → prebieha (asi 3 s) → skrýša otvorená.
   // Lanovka (scéna 4): most sa rozsvecuje → kabínka sa sama spúšťa → čaká na
   // západku → otvára sa → otvorená. Pri vypnutých animáciách a po F5 počas
   // predstavenia (aj pri západke) rovno „kabínka pri západke“; pamäť
   // predstavenia sa zmaže až po otvorení kabínky.
+  // Pečať (scéna 5): predstavenie samo → koniec (číslica odhalená); po F5 počas
+  // predstavenia a pri vypnutých animáciách hneď koniec.
   const [ritualPhase, setRitualPhase] = useState<RitualPhase>(() => {
     if (isCableCar && hasSeenShow(cableCarShow)) {
       return "latch";
+    }
+
+    if (isSeal && hasSeenShow(cableCarShow)) {
+      return "open";
     }
 
     if (keyRitualDone) {
       return "open";
     }
 
-    if (!isCableCar) {
+    if (!hasShow) {
       return "waiting";
+    }
+
+    if (isSeal) {
+      return prefersReducedMotion() ? "open" : "show";
     }
 
     return prefersReducedMotion() ? "latch" : "show";
   });
   // Začiatok predstavenia: ťuknutia a klávesy v prvých asi 1,5 s sa nerátajú
   // (aby ťuknutie z predchádzajúcej obrazovky predstavenie hneď neskončilo).
-  const showStartedAtRef = useRef<number | null>(null);
+  // Príznak zapne začiatok predstavenia a časovač ho po 1,5 s vypne (bez čítania
+  // času pri ťuknutí, aby funkcia ostala čistá aj pri odovzdaní ako vlastnosť).
+  const isShowGuardedRef = useRef(false);
   // Ladiaci riadok pri lanovke (iba s ?ladenie=1 v adrese).
   const [isDebug] = useState(
     () => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("ladenie") === "1"
@@ -115,6 +130,7 @@ export function HistoryScreen({
   // Text Histórie, karty predmetov a „Pokračovať“ až po obrade (bez obradu hneď).
   const showRest = !keyRitual || ritualPhase === "open";
   const rewardItem = keyRitual ? getSceneEventItem(scene, keyRitual.rewardItemId) : undefined;
+  const plateView = rewardItem?.view?.art === "shadowPlate" ? rewardItem.view : undefined;
 
   useEffect(() => {
     if (ritualPhase !== "show" && ritualPhase !== "playing" && ritualPhase !== "opening") {
@@ -122,7 +138,9 @@ export function HistoryScreen({
     }
 
     const [next, delay]: [RitualPhase, number] =
-      ritualPhase === "show"
+      ritualPhase === "show" && isSeal
+        ? ["open", SEAL_SHOW_MS]
+        : ritualPhase === "show"
         ? ["playing", CABLE_CAR_SHOW_MS]
         : ritualPhase === "opening"
           ? ["open", CABLE_CAR_OPEN_MS]
@@ -131,18 +149,14 @@ export function HistoryScreen({
             : ["open", KEY_RITUAL_MS];
     const timer = window.setTimeout(() => setRitualPhase(next), delay);
     return () => window.clearTimeout(timer);
-  }, [ritualPhase, isCableCar]);
+  }, [ritualPhase, isCableCar, isSeal]);
 
-  // Lanovka: kým predstavenie beží (aj pri západke), značka nesie id tejto
-  // stránky – po F5 ju nová stránka použije, ďalší prechod scénou na tejto
-  // stránke nie. Po otvorení kabínky sa značka zmaže.
+  // Lanovka a pečať: kým predstavenie beží (lanovka aj pri západke), značka
+  // nesie id tejto stránky – po F5 ju nová stránka použije, ďalší prechod scénou
+  // na tejto stránke nie. Po skončení (kabínka otvorená, číslica odhalená) sa zmaže.
   useEffect(() => {
-    if (!isCableCar) {
+    if (!hasShow) {
       return;
-    }
-
-    if (ritualPhase === "show") {
-      showStartedAtRef.current = performance.now();
     }
 
     if (ritualPhase === "open") {
@@ -150,25 +164,39 @@ export function HistoryScreen({
     } else {
       markShowSeen(cableCarShow);
     }
-  }, [isCableCar, ritualPhase, cableCarShow]);
+  }, [hasShow, ritualPhase, cableCarShow]);
+
+  // Začiatok predstavenia: prvých asi 1,5 s sa ťuknutia a klávesy nerátajú.
+  useEffect(() => {
+    if (ritualPhase !== "show") {
+      return;
+    }
+
+    isShowGuardedRef.current = true;
+    const timer = window.setTimeout(() => {
+      isShowGuardedRef.current = false;
+    }, CABLE_CAR_INPUT_GUARD_MS);
+    return () => {
+      window.clearTimeout(timer);
+      isShowGuardedRef.current = false;
+    };
+  }, [ritualPhase]);
 
   /** Ťuknutie alebo kláves počas prvých asi 1,5 s predstavenia sa nepočíta. */
   function isShowGuarded() {
-    const startedAt = showStartedAtRef.current;
-    return (
-      (ritualPhase === "show" || ritualPhase === "playing") &&
-      startedAt !== null &&
-      performance.now() - startedAt < CABLE_CAR_INPUT_GUARD_MS
-    );
+    return (ritualPhase === "show" || ritualPhase === "playing") && isShowGuardedRef.current;
   }
 
   // Lanovka: kabínka dorazila k západke, doska III sa zapíše do Inventára (raz).
+  // Pečať: na konci predstavenia (číslica odhalená) pribudnú pečať a otlačok (raz).
   useEffect(() => {
-    if (isCableCar && ritualPhase === "latch" && !keyUsedRef.current) {
+    const isRewardMoment = (isCableCar && ritualPhase === "latch") || (isSeal && ritualPhase === "open");
+
+    if (isRewardMoment && !keyUsedRef.current) {
       keyUsedRef.current = true;
       onUseKey?.();
     }
-  }, [isCableCar, ritualPhase, onUseKey]);
+  }, [isCableCar, isSeal, ritualPhase, onUseKey]);
 
   // Po obrade sa zameria karta s doskou (klávesnica a čítačka pokračujú odtiaľ).
   useEffect(() => {
@@ -190,14 +218,17 @@ export function HistoryScreen({
     window.requestAnimationFrame(() => ritualStatusRef.current?.focus({ preventScroll: true }));
   }
 
-  /** Lanovka: ťuknutie na obrázok počas rozsvecovania alebo spúšťania – hneď kabínka pri západke. */
+  /**
+   * Ťuknutie na obrázok počas predstavenia: lanovka hneď pri západke, pečať
+   * hneď na koniec (číslica odhalená).
+   */
   function skipCableCarShow() {
     if (isShowGuarded()) {
       return;
     }
 
     if (ritualPhase === "show" || ritualPhase === "playing") {
-      setRitualPhase("latch");
+      setRitualPhase(isSeal ? "open" : "latch");
     }
   }
 
@@ -254,7 +285,7 @@ export function HistoryScreen({
                   ? {
                       phase: coinPhase,
                       buttonLabel: keyRitual.buttonLabel,
-                      plate: rewardItem?.view,
+                      plate: plateView,
                       onInsert: insertKey,
                     }
                   : undefined
@@ -276,7 +307,7 @@ export function HistoryScreen({
                       phase: ritualPhase === "waiting" ? "latch" : ritualPhase,
                       latchLabel: keyRitual.latchLabel ?? keyRitual.buttonLabel,
                       skipLabel: keyRitual.skipLabel,
-                      plate: rewardItem?.view,
+                      plate: plateView,
                       onLatch: openLatch,
                       onSkip: skipCableCarShow,
                     }
@@ -288,8 +319,21 @@ export function HistoryScreen({
           </div>
         )}
 
-        {/* Ladenie lanovky na mobile: iba s ?ladenie=1 v adrese. */}
-        {isDebug && isCableCar && (
+        {/* Pečať (kapitola II, scéna 5): predstavenie samo, na konci otlačok s číslicou z dát. */}
+        {scene.solvedImage?.art === "seal" && keyRitual && isSeal && (
+          <div data-solved-image className="overflow-hidden rounded-2xl border border-amber-300/20 bg-[#07060a]">
+            <SealShow
+              phase={ritualPhase === "open" ? "open" : "show"}
+              digit={rewardItem?.secretCode ?? ""}
+              label={scene.solvedImage.alt}
+              skipLabel={keyRitual.skipLabel}
+              onSkip={skipCableCarShow}
+            />
+          </div>
+        )}
+
+        {/* Ladenie predstavenia na mobile (lanovka, pečať): iba s ?ladenie=1 v adrese. */}
+        {isDebug && hasShow && (
           <p data-cable-car-debug className="text-center text-[11px] leading-4 text-slate-500">
             prefers-reduced-motion: {prefersReducedMotion() ? "áno" : "nie"} · značka predstavenia:{" "}
             {hasShowMarker(cableCarShow) ? "áno" : "nie"} · F5: {isPageReload() ? "áno" : "nie"} · krok: {ritualPhase}
@@ -316,7 +360,7 @@ export function HistoryScreen({
         )}
 
         {/* Lanovka pre čítačku a klávesnicu: jedno tlačidlo (páka a západka sú iba na ťuknutie). */}
-        {keyRitual && isCableCar && !showRest && (
+        {keyRitual && hasShow && !showRest && (
           <button
             type="button"
             data-cable-car-accessible
@@ -329,6 +373,13 @@ export function HistoryScreen({
 
         {showRest && (
         <>
+        {/* Pečať: po odhalení jedna veta pre čítačku s číslicou (z dát). */}
+        {isSeal && keyRitual?.revealText && rewardItem?.secretCode && (
+          <p data-seal-reveal role="status" className="sr-only">
+            {keyRitual.revealText.replace("{cislica}", rewardItem.secretCode)}
+          </p>
+        )}
+
         {scene.history.shortText && (
           <MessageBox
             variant="success"
@@ -402,10 +453,9 @@ export function HistoryScreen({
               className="flex items-center gap-4 rounded-2xl border border-amber-300/30 bg-amber-400/10 p-4 outline-none focus-visible:ring-4 focus-visible:ring-amber-300/60"
             >
               {item?.view ? (
-                <ShadowPlateArt
-                  numeral={item.view.numeral}
-                  cutout={item.view.cutout}
-                  rimSymbol={item.view.rimSymbol}
+                <ItemViewArt
+                  view={item.view}
+                  digit={item.secretCode}
                   isThumb
                   className="h-16 w-auto shrink-0"
                 />

@@ -528,11 +528,204 @@ export const chapterTwo: Chapter = {
       },
       nextReflection: "",
     },
+
+    /*
+     * Scéna 5 (27. 12. 2026): Sad Janka Kráľa. Karta miesta (cesta z mosta,
+     * mapa iba na vstup do parku, bez popisov kruhov), pátračova poznámka,
+     * úloha o znamení na kamennej guli (odpovede iba ako hash, nápovedy ani
+     * texty ju neprezradia), mini hra „Hviezdna mapa“ (bez číslice) a pečať:
+     * vosk na starom liste, pečatidlo a otlačok s číslicou. Bronzová pečať a
+     * otlačok pribudnú na konci predstavenia (udalosť keyUsed), aj po
+     * preskočení mini hry.
+     */
+    {
+      id: "sad-janka-krala",
+      location: "Sad Janka Kráľa",
+      mapPoint: null,
+      title: "Sad Janka Kráľa",
+      cinematicText:
+        "Nie každá stopa je napísaná. Niektoré sú vytesané do kameňa. Dvanásť kruhov, dvanásť znamení. Postav sa k najbližšiemu a pozeraj sa pozorne.",
+      voiceLine: "",
+      arrival: {
+        cardTitle: "Ďalšie miesto",
+        name: "Sad Janka Kráľa",
+        note: "Prejdi cez Most SNP pešo na druhý breh. Z konca mosta choď chodníkom okolo bistra, asi 250 metrov, približne štyri minúty. Hľadaj kruh s lavičkou a kamennou guľou v strede.",
+        arriveLabel: "Som pri kruhu",
+        seenFlagId: "kap2_sad_prichod",
+        mapsLabel: "Otvoriť v mapách",
+        // Iba vstup do parku pri konci mosta (OpenStreetMap, priblíženie 16):
+        // pri hľadanom kruhu by mapa ukázala popis, ktorý prezrádza odpoveď.
+        mapsUrl: "https://www.openstreetmap.org/?mlat=48.13615&mlon=17.10487#map=16/48.13615/17.10487",
+      },
+      opening: {
+        eyebrow: "Pátračova poznámka",
+        continueLabel: "Pokračovať",
+        seenFlagId: "kap2_sad_poznamka_precitana",
+      },
+      investigation: {
+        objective:
+          "Postav sa pri vstupe do kruhu a pozri sa na šikmú plochu kamennej gule. Ktoré znamenie zverokruhu je na nej vytesané?",
+        observationType: "observation",
+      },
+      puzzle: {
+        id: "kap2-sad-gula",
+        question:
+          "Postav sa pri vstupe do kruhu a pozri sa na šikmú plochu kamennej gule. Ktoré znamenie zverokruhu je na nej vytesané?",
+        // Odpovede iba ako SHA-256 (getPuzzleAnswerHash): bez veľkých písmen,
+        // diakritiky a medzier, bez preklepov. Samotné odpovede tu nie sú.
+        acceptedAnswers: [],
+        acceptedAnswerHashes: [
+          "523b716a905fc95a9169d34282da449cf1e097f24ef01ae33872418d9c5c996b",
+          "30c0a1f32e9132a818aa705be58a6063abeee5cb9c1451857c2a6965bbc8006f",
+          "d9c17f5c000ba507f932b5b60cb9211a3034a1337b7eb6f12f78ccf23f715827",
+        ],
+        hints: [
+          "Nepozeraj sa na celú guľu, len na šikmú plochu navrchu. Všimni si jej vlnitý okraj.",
+          "Zverokruh má dvanásť znamení. Toto je zviera, nie ľudská postava ani predmet.",
+          "Vlnitý okraj okolo tváre je hriva. Ktoré znamenie zverokruhu má hrivu?",
+        ],
+        wrongText: "Pozri sa na guľu ešte raz, na jej šikmú plochu.",
+      },
+      // Mini hra „Hviezdna mapa“: po vyriešení úlohy, pred Históriou miesta.
+      // Preskočenie s pokutou, pre čítačku bez pokuty. Bez číslice a predmetu.
+      // Klamlivé hviezdy sú od každej úsečky ďaleko (test kap2s5).
+      minigame: {
+        id: "kap2-sad-hviezdy",
+        eyebrow: "Sad Janka Kráľa",
+        title: "Hviezdna mapa",
+        doneFlagId: "kap2_sad_mapa_hotova",
+        spec: {
+          type: "starMap",
+          intro:
+            "Na nočnej oblohe sa skrýva súhvezdie. Ťukni na dve hviezdy a spoj ich podľa pátračovho náčrtu v rohu.",
+          hints: [
+            "Pozri sa na náčrt v rohu a sleduj, ktoré body spája čiara.",
+            "Začni najjasnejšou hviezdou, tou, ktorá pulzuje.",
+            "Náčrt je otočený. Porovnávaj uhly medzi čiarami, nie polohu bodov.",
+          ],
+          accessibleFreeSkip: true,
+          stars: [
+            { x: 70, y: 84 },
+            { x: 72, y: 66 },
+            { x: 66, y: 50 },
+            { x: 60, y: 36 },
+            { x: 50, y: 26 },
+            { x: 40, y: 28 },
+            { x: 38, y: 52 },
+            { x: 36, y: 68 },
+            { x: 12, y: 56 },
+          ],
+          decoys: [
+            { x: 84, y: 22 },
+            { x: 24, y: 38 },
+            { x: 54, y: 62 },
+            { x: 86, y: 90 },
+          ],
+          edges: [
+            [0, 1],
+            [1, 2],
+            [2, 3],
+            [3, 4],
+            [4, 5],
+            [2, 6],
+            [6, 8],
+            [8, 7],
+            [6, 7],
+            [7, 0],
+          ],
+          sketchRotation: 25,
+          seed: 1775,
+          boardLabel:
+            "Nočná obloha s hviezdami. V ľavom hornom rohu je pátračov náčrt, ako sa hviezdy spájajú.",
+          sketchLabel: "Hviezdy na oblohe",
+          progressText: "Spojené: {spojene} z {spolu} úsečiek",
+          selectedText: "Vybraná. Ťukni na druhú hviezdu.",
+          wrongText: "Tieto hviezdy náčrt nespája.",
+          repeatText: "Táto čiara už svieti.",
+          solvedText: "Hviezdna mapa je hotová.",
+          skipText: "Pokračuješ rovno k histórii miesta, ale strhne sa 10 bodov.",
+        },
+      },
+      history: {
+        id: "kap2-sad-historia",
+        title: "História miesta",
+        shortText: "",
+        // Overené v katalógu Umenie mesta Bratislavy (27. 12. 2026).
+        fullText:
+          "Dvanásť rovnako tvarovaných gúľ so znameniami zverokruhu vytvoril v rokoch 1977 až 1981 sochár Rastislav Miklánek. Sú z červeného andezitu a podľa pôvodného zámeru mali symbolizovať jednotlivé mesiace roka. Park, v ktorom stoja, vznikol v rokoch 1774 až 1776 a je najstarším verejným parkom v strednej Európe.",
+      },
+      // Pečať (samo, bez tlačidla): tma, starý list, liaty vosk, pečatidlo sa
+      // pritlačí a zdvihne, v otlačku sa zjaví znak a v kartuši číslica.
+      // Bez kľúča, bodov, chýb a pokuty; predmety prídu iba raz na konci
+      // predstavenia (príznak, udalosť keyUsed), aj po preskočení mini hry.
+      keyRitual: {
+        kind: "seal",
+        rewardItemId: "otlacok-pecate",
+        doneFlagId: "kap2_sad_pecat_otlacena",
+        prompt: "Na starom liste sa chystá pečať. Ťuknutím na obrázok to zrýchliš.",
+        buttonLabel: "Ukázať otlačok pečate",
+        playingText: "Na starom liste sa chystá pečať. Ťuknutím na obrázok to zrýchliš.",
+        accessibleLabel: "Ukázať otlačok pečate",
+        skipLabel: "Zrýchliť na koniec",
+        revealText: "V kartuši otlačku sa objavila číslica {cislica}.",
+      },
+      events: [
+        {
+          trigger: "keyUsed",
+          actions: [
+            {
+              type: "addInventoryItem",
+              item: {
+                id: "bronzova-pecat",
+                title: "Bronzová pečať",
+                icon: "🔏",
+                description: "Pečať nesie znak, ktorý sa odhalí až v otlačku.",
+                view: {
+                  art: "sealStamp",
+                  alt: "Bronzové pečatidlo s drevenou rukoväťou",
+                },
+              },
+            },
+            {
+              type: "addInventoryItem",
+              item: {
+                id: "otlacok-pecate",
+                title: "Otlačok pečate",
+                icon: "🔴",
+                description: "Červený vosk s otlačkom bronzovej pečate.",
+                view: {
+                  art: "sealImprint",
+                  alt: "Červený vosk s otlačkom pečate.",
+                  digitText: "V kartuši otlačku je číslica {cislica}.",
+                  hint: "V otlačku je ukrytá číslica. Prezri ho pozorne.",
+                },
+                secretCode: "0",
+              },
+            },
+          ],
+        },
+      ],
+      itemNotices: [
+        {
+          itemId: "bronzova-pecat",
+          text: "Pribudlo do Inventára: Bronzová pečať",
+        },
+        {
+          itemId: "otlacok-pecate",
+          text: "Pribudlo do Inventára: Otlačok pečate",
+        },
+      ],
+      solvedImage: {
+        art: "seal",
+        alt: "Starý list s červenou voskovou pečaťou",
+      },
+      nextReflection: "",
+    },
   ],
 
-  // Scéna 5 (Sad Janka Kráľa) ešte nie je: po scéne 4 dočasná karta.
+  // Scéna 6 ešte nie je: po scéne 5 tichá dočasná karta (bez názvu miesta).
   upcoming: {
-    title: "Ďalšie miesto: Sad Janka Kráľa, pripravujeme",
+    title: "Ďalšie miesto: pripravujeme",
     backLabel: "Späť do menu",
   },
 
