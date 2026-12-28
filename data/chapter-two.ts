@@ -549,7 +549,7 @@ export const chapterTwo: Chapter = {
       arrival: {
         cardTitle: "Ďalšie miesto",
         name: "Sad Janka Kráľa",
-        note: "Prejdi cez Most SNP pešo na druhý breh. Z konca mosta choď chodníkom okolo bistra, asi 250 metrov, približne štyri minúty. Hľadaj kruh s lavičkou a kamennou guľou v strede.",
+        note: "Prejdi cez Most SNP pešo na druhý breh. Z konca mosta choď chodníkom okolo bistra, asi 250 metrov, približne štyri minúty. Hľadaj kruh s lavičkou a kamennou guľou v strede. Kruh stojí po pravej strane chodníka. Spočiatku ho zakrýva biely betónový múr, prejdi k jeho otvoru.",
         arriveLabel: "Som pri kruhu",
         seenFlagId: "kap2_sad_prichod",
         mapsLabel: "Otvoriť v mapách",

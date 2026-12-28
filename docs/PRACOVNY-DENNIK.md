@@ -8320,3 +8320,10 @@ Odpoveď úlohy dodal Miloš počas kódovania. Prvé dve správy obsahovali iba
 - **Oprava** (`components/screens/HistoryScreen.tsx`): keď sa obrazovka Histórie s predstavením odpojí (odchod zo scény, napr. cez „Menu“), značka sa zmaže. Pri F5 počas predstavenia sa obrazovka neodpája, takže značka ostane a nová stránka ukáže koniec ako doteraz.
 - `docs/MECHANIKY-SUPIS.md`: jedna veta pri lanovke (platí aj pre pečatenie).
 - Testy: typecheck, lint zmeneného súboru a build OK, Node 53 z 53 OK. Prehliadač (port 3100) po oprave: `kap2s5` a `kap2s4` v oboch režimoch, S1, `kap2s2` a `kap2s3` OK (v nich aj F5 počas predstavenia s koncovým stavom a značka po skutočnom F5). Celú sériu som nespúšťal.
+- Commitnuté ako `c252a53`.
+
+## 28. 12. 2026 – Karta scény 5: veta o múre (samostatný commit)
+
+- Na koniec textu karty „Ďalšie miesto: Sad Janka Kráľa“ (`data/chapter-two.ts`, pole `note`) pribudla veta podľa Miloša: „Kruh stojí po pravej strane chodníka. Spočiatku ho zakrýva biely betónový múr, prejdi k jeho otvoru.“ Ostatný text karty bez zmeny. Veta neprezrádza odpoveď ani nemá číslo.
+- Testy `kap2s5` (Node aj prehliadač) porovnávajú nový celý text. Do prehliadača pribudla kontrola pri šírke 320 px: nič na karte nepresahuje okraj a tlačidlo mapy je celé na obrazovke (vľavo 37 px, vpravo 283 px, výška 54 px). Snímky `320-karta` a `320-karta-mapa` som pozrel: text sa zalamuje normálne, obe tlačidlá sú celé.
+- Testy: build OK, Node 53 z 53 OK, prehliadač `kap2s5` a `kap2s4` v oboch režimoch OK. Celú sériu som nespúšťal.

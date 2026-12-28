@@ -138,7 +138,7 @@ check("herné jadro: uloženie pri karte scény 5 (dosky I až III)", cardSave.c
 // ===== karta miesta
 check("uloženie pri karte: karta scény 5", await loadSave(cardSave) && await has(`[data-scene-arrival="${S5}"]`));
 const card = await evaluate(`(() => { const c = document.querySelector('[data-scene-arrival="${S5}"]'); const a = c?.querySelector('[data-arrival-maps]'); return c && { title: c.querySelector('h1')?.textContent.trim(), text: c.innerText.replace(/\\s+/g, ' '), mapsText: a?.textContent.trim(), href: a?.getAttribute('href'), target: a?.getAttribute('target'), rel: a?.getAttribute('rel'), safety: !!c.querySelector('[data-arrival-safety]') }; })()`);
-check("karta: „Ďalšie miesto“, „Sad Janka Kráľa“, cesta s orientačným bodom", card?.title === "Ďalšie miesto" && card.text.includes("Sad Janka Kráľa") && card.text.includes("Prejdi cez Most SNP pešo na druhý breh. Z konca mosta choď chodníkom okolo bistra, asi 250 metrov, približne štyri minúty. Hľadaj kruh s lavičkou a kamennou guľou v strede.") && !card.safety, JSON.stringify(card));
+check("karta: „Ďalšie miesto“, „Sad Janka Kráľa“, cesta s orientačným bodom", card?.title === "Ďalšie miesto" && card.text.includes("Sad Janka Kráľa") && card.text.includes("Prejdi cez Most SNP pešo na druhý breh. Z konca mosta choď chodníkom okolo bistra, asi 250 metrov, približne štyri minúty. Hľadaj kruh s lavičkou a kamennou guľou v strede. Kruh stojí po pravej strane chodníka. Spočiatku ho zakrýva biely betónový múr, prejdi k jeho otvoru.") && !card.safety, JSON.stringify(card));
 check("karta: „Otvoriť v mapách“ = OpenStreetMap pri vstupe do parku, v novom okne; „Som pri kruhu“", card?.mapsText === "Otvoriť v mapách" && card.href === "https://www.openstreetmap.org/?mlat=48.13615&mlon=17.10487#map=16/48.13615/17.10487" && card.target === "_blank" && card.rel === "noopener noreferrer" && JSON.stringify(await labels()) === JSON.stringify(["Som pri kruhu"]));
 check("karta: rozloženie, odpoveď nikde", await layoutOk(360) && await answerHidden());
 await shot("1-karta-miesta");
@@ -360,7 +360,11 @@ await send("Page.navigate", { url: appUrl }); await sleep(2500);
 // ===== 320: rozloženie
 await send("Emulation.setDeviceMetricsOverride", { width: 320, height: 568, deviceScaleFactor: 1, mobile: true });
 check("320: karta miesta – rozloženie", await loadSave(cardSave) && await has(`[data-scene-arrival="${S5}"]`) && await layoutOk(320));
+const card320 = await evaluate(`(() => { const c = document.querySelector('[data-scene-arrival="${S5}"]'); const a = c.querySelector('[data-arrival-maps]').getBoundingClientRect(); const over = [...c.querySelectorAll('p, h1, h2, a, button, span')].filter(e => e.offsetParent && (e.getBoundingClientRect().right > 320.5 || e.getBoundingClientRect().left < -0.5 || e.scrollWidth > e.clientWidth + 1)).length; return { mapsLeft: Math.round(a.left), mapsRight: Math.round(a.right), mapsH: Math.round(a.height), over }; })()`);
+check("320: dlhší text karty – nič nepresahuje okraj, tlačidlo mapy celé na šírku obrazovky", card320.mapsLeft >= 0 && card320.mapsRight <= 320 && card320.mapsH >= 44 && card320.over === 0, JSON.stringify(card320));
 await shot("320-karta");
+await evaluate(`document.querySelector('[data-arrival-maps]')?.scrollIntoView({ block: 'center' }); true`); await sleep(200);
+await shot("320-karta-mapa");
 await click("Som pri kruhu", 1500);
 await click("Pokračovať", 1500);
 check("320: úloha – rozloženie", await layoutOk(320));
