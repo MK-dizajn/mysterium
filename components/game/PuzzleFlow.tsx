@@ -6,7 +6,7 @@ import type {
   PuzzleScene,
   Scene,
 } from "../../types/game";
-import { getHintsUsed } from "../../engine";
+import { getFreeHintIndexes, getHintsUsed, isPuzzleFogOn } from "../../engine";
 import { GameLayout } from "../layout/GameLayout";
 import { NoteHandoverScreen } from "../screens/NoteHandoverScreen";
 import { PuzzleScreen } from "../screens/PuzzleScreen";
@@ -32,6 +32,8 @@ type PuzzleFlowProps = {
   /** Tichá zastávka: po pátračovej poznámke História miesta (bez úlohy). */
   onEnterQuietStop: () => void;
   onRevealHint: () => void;
+  /** Políčko „Je hmla…“ pri úlohe (Starý most). */
+  onToggleFog: (isOn: boolean) => void;
   onSolved: () => void;
 };
 
@@ -49,6 +51,7 @@ export function PuzzleFlow({
   onReadDetectiveNote,
   onEnterQuietStop,
   onRevealHint,
+  onToggleFog,
   onSolved,
 }: PuzzleFlowProps) {
   const npcGate = scene.npcGate;
@@ -186,6 +189,9 @@ export function PuzzleFlow({
           hintsUsed={getHintsUsed(gameState, scene)}
           arrivalRoute={arrivalRoute}
           guidance={guidance}
+          isFogOn={isPuzzleFogOn(gameState, scene)}
+          freeHintIndexes={getFreeHintIndexes(gameState, scene, getHintsUsed(gameState, scene))}
+          onToggleFog={onToggleFog}
           onRevealHint={onRevealHint}
           onSolved={onSolved}
         />

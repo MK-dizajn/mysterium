@@ -14,6 +14,7 @@ import {
   isChapterFinished,
 } from "./gameProgress";
 import { calculatePuzzleScore } from "./gameScoring";
+import { getFreeHintFlagId, getFreeHintIndexes, isPuzzleFogOn } from "./puzzleFog";
 import { runSceneEvents } from "./events";
 import { startFinale } from "./finale";
 
@@ -52,12 +53,20 @@ export function revealHint(gameState: GameState, scene: Scene): GameState {
     return gameState;
   }
 
+  // Políčko „Je hmla…“ zaškrtnuté: táto nápoveda je zadarmo (aj po odškrtnutí).
+  const freeFlagId = isPuzzleFogOn(gameState, scene)
+    ? getFreeHintFlagId(scene, hintsUsed)
+    : null;
+
   return {
     ...gameState,
     hintsUsed: {
       ...gameState.hintsUsed,
       [scene.puzzle.id]: hintsUsed + 1,
     },
+    flags: freeFlagId
+      ? { ...gameState.flags, [freeFlagId]: true }
+      : gameState.flags,
   };
 }
 
@@ -213,7 +222,7 @@ export function solvePuzzle(
   }
 
   const hintsUsed = getHintsUsed(gameState, scene);
-  const score = calculatePuzzleScore(hintsUsed);
+  const score = calculatePuzzleScore(hintsUsed, getFreeHintIndexes(gameState, scene, hintsUsed));
 
   let nextState = addScore(gameState, score);
 

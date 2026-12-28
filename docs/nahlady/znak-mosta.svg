@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" role="img" aria-label="Pixelový znak mosta">
+<path d="M120 12 L228 120 L120 228 L12 120 Z" fill="#2f7d46" stroke="#1f5a31" stroke-width="6" stroke-linejoin="round"/>
+<path d="M120 30 L210 120 L120 210 L30 120 Z" fill="none" stroke="#4a9a61" stroke-width="2" stroke-linejoin="round"/>
+<rect x="64" y="72" width="16" height="16" fill="#14201a"/>
+<rect x="128" y="72" width="16" height="16" fill="#14201a"/>
+<rect x="160" y="72" width="16" height="16" fill="#14201a"/>
+<rect x="64" y="88" width="16" height="16" fill="#14201a"/>
+<rect x="80" y="88" width="16" height="16" fill="#14201a"/>
+<rect x="96" y="88" width="16" height="16" fill="#14201a"/>
+<rect x="112" y="88" width="16" height="16" fill="#14201a"/>
+<rect x="128" y="88" width="16" height="16" fill="#14201a"/>
+<rect x="144" y="88" width="16" height="16" fill="#14201a"/>
+<rect x="160" y="88" width="16" height="16" fill="#14201a"/>
+<rect x="64" y="120" width="16" height="16" fill="#14201a"/>
+<rect x="96" y="120" width="16" height="16" fill="#14201a"/>
+<rect x="128" y="120" width="16" height="16" fill="#14201a"/>
+<rect x="160" y="120" width="16" height="16" fill="#14201a"/>
+<rect x="64" y="152" width="16" height="16" fill="#14201a"/>
+<rect x="96" y="152" width="16" height="16" fill="#14201a"/>
+<rect x="128" y="152" width="16" height="16" fill="#14201a"/>
+<rect x="160" y="152" width="16" height="16" fill="#14201a"/>
+</svg>

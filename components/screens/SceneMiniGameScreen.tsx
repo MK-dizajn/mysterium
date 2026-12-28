@@ -36,7 +36,10 @@ export function SceneMiniGameScreen({
         data-scene-minigame={minigame.id}
         aria-labelledby="scene-minigame-title"
         aria-describedby="scene-minigame-intro"
-        className="relative mx-auto w-full max-w-md overflow-hidden rounded-3xl border border-amber-300/20 bg-[radial-gradient(circle_at_50%_30%,rgba(180,120,40,0.14),transparent_60%),linear-gradient(to_bottom,#0b0f1c,#050710)] px-4 py-6 text-center shadow-2xl shadow-black/60"
+        className={`relative mx-auto w-full max-w-md ${
+          // Pixelový znak: mriežka je na úzkom mobile širšia ako karta, nesmie sa orezať.
+          minigame.spec.type === "nonogram" ? "overflow-visible" : "overflow-hidden"
+        } rounded-3xl border border-amber-300/20 bg-[radial-gradient(circle_at_50%_30%,rgba(180,120,40,0.14),transparent_60%),linear-gradient(to_bottom,#0b0f1c,#050710)] px-4 py-6 text-center shadow-2xl shadow-black/60`}
       >
         <p className="text-xs font-black uppercase tracking-[0.3em] text-amber-300/80">
           {minigame.eyebrow}

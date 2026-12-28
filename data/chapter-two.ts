@@ -863,9 +863,152 @@ export const chapterTwo: Chapter = {
       },
       nextReflection: "",
     },
+
+    /*
+     * Scéna 7 (28. 12. 2026): Starý most. Karta miesta (špendlík na plošine s
+     * lavičkami na pravej strane mosta pri ceste od parku, OpenStreetMap,
+     * priblíženie 18), pátračova poznámka, úloha o tvare druhého mosta (odpoveď
+     * iba ako hash) s políčkom „Je hmla a most nevidím“ (kresba mosta až po
+     * zaškrtnutí, nápovedy počas zaškrtnutia zadarmo), mini hra „Pixelový znak“
+     * (bez číslice) a znak na moste: políčka sa rozsvietia na oceľovej výplni a
+     * symbol sa vtlačí do Zápisníka symbolov. Symbol sa zapíše na začiatku
+     * predstavenia (príznak obradu, raz), aj po preskočení mini hry. Bez dosky.
+     */
+    {
+      id: "stary-most",
+      location: "Starý most",
+      mapPoint: null,
+      title: "Starý most",
+      cinematicText:
+        "Tento most sa volá Starý, ale starý nie je. Pozri sa na druhý most, ktorý z tejto plošiny vidíš. Jeho tvar ti ukáže písmeno.",
+      voiceLine: "",
+      arrival: {
+        cardTitle: "Ďalšie miesto",
+        name: "Starý most",
+        note: "Od gotickej veže choď k mostu, ktorý sa volá Starý, hoci je nový. Je to asi sedemsto metrov, približne deväť minút. Na most vstúp od parku a drž sa jeho pravej strany. V strede mosta nájdeš plošinu s lavičkami, tam sa zastav.",
+        safetyNote: "Drž sa chodníka, električky a bicykle idú vedľa.",
+        arriveLabel: "Som na moste",
+        seenFlagId: "kap2_stary_most_prichod",
+        mapsLabel: "Otvoriť v mapách",
+        // Špendlík na plošine s lavičkami na pravej strane mosta pri ceste od
+        // parku (nad pilierom bližšie k parku), priblíženie 18. Miloš potvrdil.
+        mapsUrl: "https://www.openstreetmap.org/?mlat=48.137550&mlon=17.117330#map=18/48.137550/17.117330",
+      },
+      opening: {
+        eyebrow: "Pátračova poznámka",
+        continueLabel: "Pokračovať",
+        seenFlagId: "kap2_stary_most_poznamka_precitana",
+      },
+      investigation: {
+        objective: "Pozri sa na most s bielym oblúkom. Ktoré písmeno by si videl, keby si ho položil na bok?",
+        observationType: "architecture",
+      },
+      puzzle: {
+        id: "kap2-stary-most-tvar",
+        question: "Pozri sa na most s bielym oblúkom. Ktoré písmeno by si videl, keby si ho položil na bok?",
+        // Odpoveď iba ako SHA-256 (getPuzzleAnswerHash); veľké a malé písmeno
+        // majú po úprave textu rovnaký odtlačok. Samotná odpoveď tu nie je.
+        acceptedAnswers: [],
+        acceptedAnswerHashes: [
+          "9854461bf1d6c66a1c6d26ac75f9ae0a361f8d74422360874ae0bbc481ee50d6",
+        ],
+        hints: [
+          "Ak z plošiny vidíš most s UFO, si na zlej strane mosta. Vráť sa ku vstupu a vyber druhý chodník.",
+          "Pozri sa na oblúk a na rovnú čiaru, na ktorej stojí. Otoč si ten tvar v hlave tak, aby rovná čiara stála zvislo.",
+          "Je to prvé písmeno mena rieky pod mostom.",
+        ],
+        wrongText: "Pozri sa na tvar mosta ešte raz.",
+        // Hmla: kresba mosta (docs/nahlady/apollo-silueta.svg, bez C2PA) sa
+        // načíta až po zaškrtnutí; nápovedy počas zaškrtnutia sú zadarmo.
+        fogOption: {
+          flagId: "kap2_stary_most_hmla",
+          label: "Je hmla a most nevidím",
+          description: "Ukáže kresbu mosta. Nápovedy budú bez odpočtu bodov.",
+          freeHintsText: "Nápovedy sú teraz zadarmo.",
+          imageSrc: "/images/chapter-two/most-v-hmle.svg",
+          imageAlt: "Bočný pohľad na most s bielym oblúkom nad zelenou dráhou",
+          imageWidth: 600,
+          imageHeight: 260,
+        },
+      },
+      // Mini hra „Pixelový znak“: po vyriešení úlohy, pred Históriou miesta.
+      // Preskočenie s pokutou, pre čítačku bez pokuty. Bez číslice a predmetu.
+      // Riešenie je jediné a znak netvorí písmeno (test kap2s7).
+      minigame: {
+        id: "kap2-stary-most-znak",
+        eyebrow: "Starý most",
+        title: "Pixelový znak",
+        doneFlagId: "kap2_stary_most_znak_hotovy",
+        spec: {
+          type: "nonogram",
+          intro:
+            "Na oceľovej výplni mosta sa skrýva pixelový znak. Vyfarbi políčka podľa čísel pri riadkoch a stĺpcoch, potom ťukni na „Skontrolovať“.",
+          hints: [
+            "Čísla pri riadku ukazujú, koľko políčok za sebou treba vyfarbiť.",
+            "Začni riadkom alebo stĺpcom, kde číslo vyplní celú šírku.",
+            "Políčka, ktoré určite zostanú prázdne, označ krížikom.",
+          ],
+          accessibleFreeSkip: true,
+          solution: [
+            "#...#.#",
+            "#######",
+            ".......",
+            "#.#.#.#",
+            ".......",
+            "#.#.#.#",
+          ],
+          boardLabel: "Mriežka pixelového znaku, 7 stĺpcov a 6 riadkov.",
+          cellText: "Riadok {riadok}, stĺpec {stlpec}, {stav}",
+          stateLabels: { empty: "prázdne", filled: "vyfarbené", cross: "krížik" },
+          rowClueText: "Riadok {riadok}: {cisla}",
+          colClueText: "Stĺpec {stlpec}: {cisla}",
+          emptyClueText: "prázdny",
+          modeLabel: "Čo urobí ťuknutie",
+          fillLabel: "Vyfarbiť",
+          crossLabel: "Krížik",
+          checkLabel: "Skontrolovať",
+          wrongText: "Ešte to nesedí. Porovnaj čísla pri riadkoch a stĺpcoch.",
+          solvedText: "Znak je hotový.",
+          skipText: "Pokračuješ rovno k histórii miesta, ale strhne sa 10 bodov.",
+        },
+      },
+      history: {
+        id: "kap2-stary-most-historia",
+        title: "História miesta",
+        shortText: "",
+        // Text z karty scény (Miloš), bez roku otvorenia obnoveného mosta.
+        fullText:
+          "Na tomto mieste stál prvý stály most cez Dunaj v Bratislave. Vojna ho zničila a nový, pôvodne len dočasný, postavili do pol roka. Stál až do roku 2013. Dnešný most pre električky, cyklistov a chodcov má zelenú farbu, ktorú si vybrali Bratislavčania v internetovej ankete.",
+      },
+      // Znak na moste (samo, bez tlačidla): políčka sa rozsvietia na oceľovej
+      // výplni a symbol sa vtlačí do Zápisníka. Bez kľúča, bodov, predmetu a
+      // číslice; symbol sa zapíše hneď na začiatku Histórie (príznak, raz).
+      keyRitual: {
+        kind: "pixelSign",
+        doneFlagId: "kap2_stary_most_znak_vtlaceny",
+        prompt: "Znak sa na moste rozsvecuje. Ťuknutím na obrázok to zrýchliš.",
+        buttonLabel: "Ukázať znak",
+        playingText: "Znak sa na moste rozsvecuje. Ťuknutím na obrázok to zrýchliš.",
+        accessibleLabel: "Ukázať znak",
+        skipLabel: "Zrýchliť na koniec",
+      },
+      symbolReward: {
+        id: "pixelovy-znak-mosta",
+        title: "Pixelový znak mosta",
+        art: "pixelSign",
+        alt: "Pixelový znak mosta",
+        notice: "Do Zápisníka symbolov pribudol symbol: Pixelový znak mosta",
+        awardFlagId: "kap2_stary_most_znak_vtlaceny",
+      },
+      solvedImage: {
+        art: "pixelSign",
+        alt: "Zelená oceľová konštrukcia mosta s kosoštvorcovou výplňou. Políčka pixelového znaku sa na nej rozsvietia a znak sa vtlačí do Zápisníka symbolov.",
+      },
+      nextReflection: "",
+    },
   ],
 
-  // Scéna 7 ešte nie je: po scéne 6 tichá dočasná karta (bez názvu miesta).
+  // Scéna 8 ešte nie je: po scéne 7 tichá dočasná karta (bez názvu miesta).
   upcoming: {
     title: "Ďalšie miesto: pripravujeme",
     backLabel: "Späť do menu",

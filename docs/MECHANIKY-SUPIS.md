@@ -454,9 +454,37 @@ Stav k 20. 11. 2026. Dokument opisuje, čo hra **robí dnes**. Návrh zmien je v
      - **Doska IV sa zapíše do Inventára hneď na začiatku Histórie** (udalosť `keyUsed`, iba raz), aj po preskočení mini hry. Preto F5 alebo návrat do scény (aj po „Menu“) ukáže hneď koniec a nič sa nezdvojí.
      - Značka predstavenia `beam:` ako pri pečati: iba po skutočnom F5, zmaže sa po konci aj pri odchode zo scény. Ťuknutie na obrázok po 1,5 s skočí na koniec; pre čítačku jedno tlačidlo „Ukázať dosku“; pri vypnutých animáciách hneď koniec; `?ladenie=1` ukáže riadok so stavom.
      - Silueta veže na doske IV je kresba `docs/nahlady/doska-iv-silueta.svg` (Claude pre Mysterium, bez bloku C2PA), dráha v `components/items/towerSilhouette.ts`, kreslená v spoločnom `ShadowPlateArt.tsx` (výrez `tower`). Dosky I až III sa nezmenili (test porovnáva ich kresbu).
-  6. „Pokračovať“: dočasná karta „Ďalšie miesto: pripravujeme“ (bez názvu miesta).
+  6. „Pokračovať“: karta Starého mosta (scéna 7; do 28. 12. 2026 tu bola dočasná karta „Ďalšie miesto: pripravujeme“).
 - **Zvuky:** 5 pripravených miest (2 v mini hre, 3 pri lúči), spolu 48 zvukov.
 - **Staré uloženie** na dočasnej karte po scéne 5 sa presunie na kartu Gotickej veže.
+
+### Kapitola II – scéna 7 „Starý most“ (28. 12. 2026)
+
+- **Dáta:** `data/chapter-two.ts`, scéna s id `stary-most`. Odpoveď úlohy je v dátach **iba ako odtlačok** (`acceptedAnswerHashes`; veľké aj malé písmeno majú po úprave textu rovnaký odtlačok), zoznam `acceptedAnswers` je prázdny. Odpoveď nie je v žiadnom texte pred vyriešením úlohy ani v názvoch súborov, id a kľúčoch; meno rieky pred vyriešením nie je v žiadnom texte. Scéna nedáva číslicu ani predmet.
+- **Priebeh:**
+  1. **Karta miesta:** „Ďalšie miesto: Starý most“, cesta od gotickej veže (asi sedemsto metrov, približne deväť minút), vstup od parku a **pravá strana mosta** (podľa OpenStreetMap je pri ceste od parku most s bielym oblúkom vpravo, Most SNP a hrad vľavo; Miloš potvrdil), plošina s lavičkami v strede mosta. Veta o bezpečnosti, „Otvoriť v mapách“ a „Som na moste“. Pevný odkaz (`mapsUrl`): OpenStreetMap so špendlíkom na plošine nad pilierom bližšie k parku (48.137550, 17.117330), priblíženie 18. Presnosť nie je kritická, v karte stojí „v strede mosta“.
+  2. **Pátračova poznámka**, potom **úloha** o tvare druhého mosta (bez jeho mena) s 3 nápovedami (−5, −5, −10); prvá nápoveda je o zlej strane mosta.
+  3. **Políčko „Je hmla a most nevidím“** pod otázkou (`fogOption`, `engine/puzzleFog.ts`):
+     - Zaškrtnuté: pod políčkom sa ukáže kresba mosta (`public/images/chapter-two/most-v-hmle.svg`, kópia `docs/nahlady/apollo-silueta.svg` bez C2PA) a veta „Nápovedy sú teraz zadarmo.“; pri tlačidle nápovedy je „(zadarmo)“. Odpoveď sa píše ďalej.
+     - **Kresba sa načíta až po zaškrtnutí** (pred ním nie je v stránke ani v popise pre čítačku).
+     - **Body:** nápoveda otvorená počas zaškrtnutia je zadarmo a ostane zadarmo aj po odškrtnutí; nápovedy otvorené predtým ostanú zaplatené. Zaškrtnutie aj nápovedy zadarmo sú obyčajné príznaky v uložení (F5 ich zachová, formát uloženia sa nemení).
+     - Pre čítačku: zaškrtávacie políčko s názvom a doplnkom „Ukáže kresbu mosta. Nápovedy budú bez odpočtu bodov.“
+  4. **Mini hra „Pixelový znak“** (`components/minigames/NonogramGame.tsx`, herné jadro `engine/minigames/nonogram.ts`, typ `nonogram` v spoločnom ráme `MiniGame.tsx`):
+     - Maľovaná krížovka 7 stĺpcov × 6 riadkov; čísla riadkov a stĺpcov sa počítajú z riešenia v dátach. Riešenie je jediné (test s riešičom) a znak netvorí písmeno.
+     - Prepínač „Vyfarbiť / Krížik“ (aj na počítači). „Vyfarbiť“: prázdne → vyfarbené → krížik → prázdne; „Krížik“: krížik dá alebo zmaže. Keď rad sedí so svojimi číslami, čísla pri ňom zosvetlejú.
+     - „Skontrolovať“ prijme iba presne vzor z dát (krížiky sa nerátajú), inak „Ešte to nesedí. Porovnaj čísla pri riadkoch a stĺpcoch.“ bez trestu. Po správnej kontrole „Znak je hotový.“ 1,8 s, potom sa História spustí sama.
+     - **Mobil:** políčka 40 px, mriežka s číslami 316 px; na úzkom mobile je širšia ako karta, preto je vycentrovaná na šírku obrazovky a karta ju neoreže. Stránka sa do strán neposúva a mriežka nezakryje tlačidlá (test pri 320 px).
+     - Pre čítačku a klávesnicu: políčka sú tlačidlá so stavom („Riadok 2, stĺpec 3, prázdne“), čísla riadkov a stĺpcov ako zoznam, šípky sa pohybujú po mriežke, medzerník vyfarbí, X dá krížik.
+     - Rozohraná mriežka sa ukladá (F5 pokračuje). 3 nápovedy zadarmo; preskočenie −10 bodov s vetou z dát; pre čítačku bez pokuty.
+  5. **História miesta:** text z karty (prvý stály most, vojna, dočasný most do roku 2013, zelená farba z ankety), bez roku otvorenia obnoveného mosta.
+  6. **Znak na moste a symbol** (obrad `keyRitual` typu `pixelSign`, predstavenie `components/chapter-two/BridgeSignArt.tsx`; Web Animations, iba priehľadnosť a transform, bez filtrov; asi 6,7 s):
+     - Súmrak, zelená oceľová priehradová konštrukcia mosta a kosoštvorcová oceľová výplň → políčka pixelového znaku sa na výplni rozsvietia jedno po druhom → znak zažiari → jeho kópia sa zmenší a vtlačí do Zápisníka symbolov dole. Až potom text Histórie, karta symbolu a „Pokračovať“.
+     - **Symbol „Pixelový znak mosta“ sa zapíše na začiatku predstavenia** (príznak obradu, `symbolReward.awardFlagId`, iba raz), aj po preskočení mini hry. V Zápisníku symbolov je tretí (po maske a prázdnom ráme). Bez dosky, predmetu a číslice.
+     - Značka predstavenia `pixel-sign:` ako pri lúči. Ťuknutie na obrázok po 1,5 s skočí na koniec; pre čítačku jedno tlačidlo „Ukázať znak“; pri vypnutých animáciách hneď koniec.
+     - Kresba symbolu podľa `docs/nahlady/znak-mosta.svg` (Claude pre Mysterium, bez bloku C2PA) v `components/chapter-two/PixelSignArt.tsx`; vzor políčok je rovnaký ako riešenie mini hry (test).
+  7. „Pokračovať“: dočasná karta „Ďalšie miesto: pripravujeme“ (bez názvu miesta).
+- **Zvuky:** 6 pripravených miest (4 v mini hre, 2 pri znaku), spolu 54 zvukov.
+- **Staré uloženie** na dočasnej karte po scéne 6 sa presunie na kartu Starého mosta.
 
 ### Testy
 

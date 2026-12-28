@@ -28,6 +28,9 @@ import {
   createTraceryState,
   isValidTraceryState,
   isTracerySolved,
+  createNonogramState,
+  isValidNonogramState,
+  isNonogramSolved,
 } from "../../engine";
 import { soundManager } from "../../lib/soundManager";
 import { ActionButton } from "../ui/ActionButton";
@@ -41,6 +44,7 @@ import { SlidingPuzzleGame } from "./SlidingPuzzleGame";
 import { StageLightsGame } from "./StageLightsGame";
 import { StarMapGame } from "./StarMapGame";
 import { TraceryGame } from "./TraceryGame";
+import { NonogramGame } from "./NonogramGame";
 import { SecretCompartment, type CompartmentToothArt } from "./SecretCompartment";
 
 type MiniGameProps = {
@@ -104,6 +108,11 @@ function getInitialValues(spec: MiniGameSpec, saved?: number[]) {
   if (spec.type === "tracery") {
     // Poškodený uložený stav: prstence v začiatočnej polohe z dát.
     return isValidTraceryState(saved, spec) ? saved : createTraceryState(spec);
+  }
+
+  if (spec.type === "nonogram") {
+    // Poškodený uložený stav: prázdna mriežka.
+    return isValidNonogramState(saved, spec) ? saved : createNonogramState(spec);
   }
 
   return saved ?? createDateDialsState(spec);
@@ -198,7 +207,8 @@ export function MiniGame({
     (spec.type === "fountainPipes" && isFountainPipesSolved(spec, values)) ||
     (spec.type === "bridgeCables" && isBridgeCablesSolved(spec, values)) ||
     (spec.type === "starMap" && isStarMapSolved(spec, values)) ||
-    (spec.type === "tracery" && isTracerySolved(spec, values));
+    (spec.type === "tracery" && isTracerySolved(spec, values)) ||
+    (spec.type === "nonogram" && isNonogramSolved(spec, values));
 
   return (
     <div data-minigame className="w-full" onPointerDown={registerActivity} onKeyDown={registerActivity}>
@@ -329,6 +339,18 @@ export function MiniGame({
         />
       )}
 
+      {phase === "play" && spec.type === "nonogram" && (
+        <NonogramGame
+          spec={spec}
+          values={values}
+          onChange={(next) => {
+            setValues(next);
+            save({ values: next });
+          }}
+          onSolved={() => finish({ skipped: false })}
+        />
+      )}
+
       <div aria-live="polite" className="w-full">
         {spec.hints.slice(0, hintsRead).map((hint, index) => (
           <p
@@ -352,7 +374,7 @@ export function MiniGame({
             Preskočiť túto hru?
           </p>
           <p className="mt-1 text-sm leading-6 text-slate-300">
-            {spec.type === "stageLights" || spec.type === "bridgeCables" || spec.type === "starMap" || spec.type === "tracery"
+            {spec.type === "stageLights" || spec.type === "bridgeCables" || spec.type === "starMap" || spec.type === "tracery" || spec.type === "nonogram"
               ? spec.skipText
               : `Číslicu dostaneš, ale strhne sa ${SKIP_PENALTY} bodov.`}
           </p>

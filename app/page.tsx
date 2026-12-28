@@ -75,6 +75,7 @@ import {
   markFinalePhotoAssembled,
   openFinaleChest,
   revealHint,
+  setPuzzleFog,
   solvePuzzle,
   submitFinalePlace,
   talkToNpc,
@@ -624,6 +625,11 @@ export default function Home() {
           onRevealHint={() => {
             setGameState((currentState) =>
               revealHint(currentState, currentScene)
+            );
+          }}
+          onToggleFog={(isOn) => {
+            setGameState((currentState) =>
+              setPuzzleFog(currentState, currentScene, isOn)
             );
           }}
           onSolved={() => {

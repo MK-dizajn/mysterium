@@ -35,7 +35,7 @@ check("skóre úlohy: 0 → 100, 1 → 95, 2 → 90, 3 → 80", [0, 1, 2, 3].map
 check("maximum kapitoly ostáva 1010 (10 × 100 + 10)", scenes.length * C.DEFAULT_PUZZLE_SCORE + 10 === 1010);
 check("„Preskočiť“ v mini hre ostáva −10", C.SKIP_PENALTY === 10);
 const ps = read("components/screens/PuzzleScreen.tsx");
-check("tlačidlá s cenou: „Prečítať ďalšiu poznámku (−5 bodov)“ a „Ukázať odpoveď (−10 bodov)“", /Prečítať ďalšiu poznámku/.test(ps) && /Ukázať odpoveď/.test(ps) && /getHintCost/.test(ps) && /\(−\{getHintCost\(hintsUsed\)\} bodov\)/.test(ps) && /whitespace-nowrap/.test(ps));
+check("tlačidlá s cenou: „Prečítať ďalšiu poznámku (−5 bodov)“ a „Ukázať odpoveď (−10 bodov)“", /Prečítať ďalšiu poznámku/.test(ps) && /Ukázať odpoveď/.test(ps) && /getHintCost/.test(ps) && /\(−(\$)?\{getHintCost\(hintsUsed\)\} bodov\)/.test(ps) && /whitespace-nowrap/.test(ps));
 check("pod tlačidlom: „Poznámka stojí 5 bodov, odpoveď 10 bodov.“", /Poznámka stojí \{getHintCost\(0\)\} bodov, odpoveď \{getHintCost\(2\)\} bodov\./.test(ps));
 
 // 3) schválené znenie vybraných nápovied

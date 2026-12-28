@@ -13,7 +13,8 @@ import { getActLockEvidence, getPuzzleSolvedFlagId } from "./gameProgress";
 /**
  * Zápisník symbolov (kapitola II): symboly scén, ktorých úlohu hráč
  * vyriešil, v poradí scén. Nič nové sa neukladá – stačí príznak vyriešenej
- * úlohy, takže F5 ani „Pokračovať“ symbol nestratia.
+ * úlohy, takže F5 ani „Pokračovať“ symbol nestratia. Symbol s vlastným
+ * príznakom (`awardFlagId`, Starý most) sa zapíše až týmto príznakom.
  */
 export function getFoundSymbols(
   chapter: Chapter,
@@ -22,7 +23,10 @@ export function getFoundSymbols(
   return chapter.scenes
     .filter(
       (scene) =>
-        scene.symbolReward && gameState.flags[getPuzzleSolvedFlagId(scene)]
+        scene.symbolReward &&
+        gameState.flags[
+          scene.symbolReward.awardFlagId ?? getPuzzleSolvedFlagId(scene)
+        ]
     )
     .map((scene) => scene.symbolReward as CodeSymbol);
 }

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 260" width="600" height="260" role="img" aria-label="Bočný pohľad na most s bielym oblúkom nad zelenou dráhou">
+<rect width="600" height="260" fill="#dbe3ea"/>
+<rect x="0" y="212" width="600" height="48" fill="#8ea3b3"/>
+<rect x="0" y="212" width="600" height="3" fill="#a9bac7"/>
+<rect x="76" y="200" width="28" height="44" fill="#6f7b84"/>
+<rect x="286" y="200" width="28" height="44" fill="#6f7b84"/>
+<rect x="496" y="200" width="28" height="44" fill="#6f7b84"/>
+<line x1="84.0" y1="124.6" x2="84.0" y2="186" stroke="#eef2f5" stroke-width="2"/>
+<line x1="108.0" y1="100.0" x2="108.0" y2="186" stroke="#eef2f5" stroke-width="2"/>
+<line x1="132.0" y1="82.9" x2="132.0" y2="186" stroke="#eef2f5" stroke-width="2"/>
+<line x1="156.0" y1="70.0" x2="156.0" y2="186" stroke="#eef2f5" stroke-width="2"/>
+<line x1="180.0" y1="60.1" x2="180.0" y2="186" stroke="#eef2f5" stroke-width="2"/>
+<line x1="204.0" y1="52.5" x2="204.0" y2="186" stroke="#eef2f5" stroke-width="2"/>
+<line x1="228.0" y1="46.9" x2="228.0" y2="186" stroke="#eef2f5" stroke-width="2"/>
+<line x1="252.0" y1="43.0" x2="252.0" y2="186" stroke="#eef2f5" stroke-width="2"/>
+<line x1="276.0" y1="40.8" x2="276.0" y2="186" stroke="#eef2f5" stroke-width="2"/>
+<line x1="300.0" y1="40.0" x2="300.0" y2="186" stroke="#eef2f5" stroke-width="2"/>
+<line x1="324.0" y1="40.8" x2="324.0" y2="186" stroke="#eef2f5" stroke-width="2"/>
+<line x1="348.0" y1="43.0" x2="348.0" y2="186" stroke="#eef2f5" stroke-width="2"/>
+<line x1="372.0" y1="46.9" x2="372.0" y2="186" stroke="#eef2f5" stroke-width="2"/>
+<line x1="396.0" y1="52.5" x2="396.0" y2="186" stroke="#eef2f5" stroke-width="2"/>
+<line x1="420.0" y1="60.1" x2="420.0" y2="186" stroke="#eef2f5" stroke-width="2"/>
+<line x1="444.0" y1="70.0" x2="444.0" y2="186" stroke="#eef2f5" stroke-width="2"/>
+<line x1="468.0" y1="82.9" x2="468.0" y2="186" stroke="#eef2f5" stroke-width="2"/>
+<line x1="492.0" y1="100.0" x2="492.0" y2="186" stroke="#eef2f5" stroke-width="2"/>
+<line x1="516.0" y1="124.6" x2="516.0" y2="186" stroke="#eef2f5" stroke-width="2"/>
+<path d="M 60 186 A 240 150 0 0 1 540 186" fill="none" stroke="#f4f7f9" stroke-width="10" stroke-linecap="butt"/>
+<path d="M 60 186 A 240 150 0 0 1 540 186" fill="none" stroke="#b9c4cc" stroke-width="1.5" transform="translate(0,6)"/>
+<rect x="20" y="186" width="560" height="22" fill="#2f7d46"/>
+<rect x="20" y="186" width="560" height="4" fill="#4a9a61"/>
+<polyline points="20,205 34,189 48,205 62,189 76,205 90,189 104,205 118,189 132,205 146,189 160,205 174,189 188,205 202,189 216,205 230,189 244,205 258,189 272,205 286,189 300,205 314,189 328,205 342,189 356,205 370,189 384,205 398,189 412,205 426,189 440,205 454,189 468,205 482,189 496,205 510,189 524,205 538,189 552,205 566,189 580,205" fill="none" stroke="#e6efe9" stroke-width="2"/>
+</svg>

@@ -26,6 +26,11 @@ type PuzzleScreenProps = {
   /** Cesta, ktorá hráča mala doviesť sem (z predchádzajúcej scény). */
   arrivalRoute?: string;
   guidance: ChapterGuidance;
+  /** Políčko „Je hmla…“ je zaškrtnuté (iba úloha s `fogOption`). */
+  isFogOn?: boolean;
+  /** Indexy prečítaných nápovedí, ktoré boli zadarmo (políčko „Je hmla…“). */
+  freeHintIndexes?: number[];
+  onToggleFog?: (isOn: boolean) => void;
   onRevealHint: () => void;
   onSolved: () => void;
 };
@@ -35,6 +40,9 @@ export function PuzzleScreen({
   hintsUsed,
   arrivalRoute,
   guidance,
+  isFogOn = false,
+  freeHintIndexes = [],
+  onToggleFog,
   onRevealHint,
   onSolved,
 }: PuzzleScreenProps) {
@@ -43,6 +51,10 @@ export function PuzzleScreen({
   const [successMessage, setSuccessMessage] = useState("");
   const answerLabelId = useId();
   const feedbackId = useId();
+  const fogDescriptionId = useId();
+  const fog = scene.puzzle.fogOption;
+  // Hmla zaškrtnutá: ďalšia nápoveda je zadarmo.
+  const isNextHintFree = Boolean(fog && isFogOn);
 
   const visibleHints = scene.puzzle.hints.slice(0, hintsUsed);
   const hasMoreHints = hintsUsed < scene.puzzle.hints.length;
@@ -170,6 +182,46 @@ export function PuzzleScreen({
               {scene.puzzle.fieldNote}
             </p>
           )}
+
+          {/*
+            Políčko „Je hmla…“ pod otázkou (Starý most). Kresba miesta sa do
+            stránky dostane až po zaškrtnutí (pred ním ju nevidno ani v popise).
+          */}
+          {fog && (
+            <div data-fog-option className="mt-4 text-left">
+              <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-amber-300/25 bg-slate-950/40 px-3 py-2 text-sm font-bold text-amber-100">
+                <input
+                  type="checkbox"
+                  data-fog-checkbox
+                  checked={isFogOn}
+                  onChange={(event) => onToggleFog?.(event.target.checked)}
+                  aria-describedby={fogDescriptionId}
+                  className="h-5 w-5 shrink-0 accent-amber-300"
+                />
+                <span>{fog.label}</span>
+              </label>
+              <p id={fogDescriptionId} className="sr-only">
+                {fog.description}
+              </p>
+
+              {isFogOn && (
+                <div className="mt-3 space-y-2">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- kresba (SVG), načíta sa až po zaškrtnutí */}
+                  <img
+                    data-fog-image
+                    src={fog.imageSrc}
+                    alt={fog.imageAlt}
+                    width={fog.imageWidth}
+                    height={fog.imageHeight}
+                    className="block h-auto w-full rounded-xl border border-amber-300/20"
+                  />
+                  <p data-fog-free-hints className="text-sm leading-normal text-emerald-200">
+                    {fog.freeHintsText}
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
         </SectionCard>
 
         <SectionCard
@@ -198,14 +250,14 @@ export function PuzzleScreen({
                       ? "Ukázať odpoveď"
                       : "Prečítať ďalšiu poznámku"}{" "}
                     {/* Cena ostane pokope, neláme sa na dva riadky. */}
-                    <span className="whitespace-nowrap">
-                      (−{getHintCost(hintsUsed)} bodov)
+                    <span data-hint-cost className="whitespace-nowrap">
+                      {isNextHintFree ? "(zadarmo)" : `(−${getHintCost(hintsUsed)} bodov)`}
                     </span>
                   </>
                 )}
               </ActionButton>
 
-              {visibleHints.length === 0 && (
+              {visibleHints.length === 0 && !isNextHintFree && (
                 <p className="mt-3 text-center text-sm leading-relaxed text-slate-400">
                   Poznámka stojí {getHintCost(0)} bodov, odpoveď {getHintCost(2)} bodov.
                 </p>
@@ -220,6 +272,9 @@ export function PuzzleScreen({
                     className="rounded-xl border border-amber-400/10 bg-amber-400/5 p-3 text-left text-sm leading-relaxed text-amber-100"
                   >
                     <strong>Poznámka {index + 1}:</strong> {hint}
+                    {freeHintIndexes.includes(index) && (
+                      <span data-hint-free className="ml-1 whitespace-nowrap text-emerald-200">(zadarmo)</span>
+                    )}
                   </p>
                 ))}
               </div>

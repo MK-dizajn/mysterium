@@ -2,7 +2,7 @@
 
 Spoločný zoznam všetkých zvukov hry (kapitola I): kedy zaznejú a ako majú znieť, aby ich Miloš mohol pripraviť. Stav k 1. 12. 2026.
 
-**Hra má 48 zvukov.**
+**Hra má 54 zvukov.**
 - **23 je hotových** (19 ElevenLabs Sound Effects z 1. 12. 2026, `photo-piece-snap` a `weight-clink` dodané 8. 12. 2026, `candle-flame` a `paper-flip` z ElevenLabs Sound Effects dodané 9. 12. 2026). Zapnuté sú všetky okrem zvuku mesta (vypnutý rozhodnutím Miloša, 7. 12. 2026).
 - `button-click` je voliteľný a nezapojený (v kapitole I jediný bez súboru).
 - Kapitola II (22. 12. 2026): `stage-zone-lit` a `stage-all-lit` sú iba pripravené miesta v mini hre „Svetlá na javisku“, súbory ešte nie sú.
@@ -11,6 +11,7 @@ Spoločný zoznam všetkých zvukov hry (kapitola I): kedy zaznejú a ako majú 
 - Kapitola II (24. 12. 2026): `bridge-cable-tighten`, `bridge-deck-level` a `bridge-solved` sú iba pripravené miesta v mini hre „Napni laná“ (Most SNP), `cable-car-lever` a `cable-car-descend` pri lanovke s Tieňovou doskou III; súbory ešte nie sú.
 - Kapitola II (27. 12. 2026): `star-link`, `star-wrong` a `star-map-done` sú iba pripravené miesta v mini hre „Hviezdna mapa“ (Sad Janka Kráľa), `seal-letter`, `seal-wax-pour`, `seal-press` a `seal-lift` pri pečatení listu; súbory ešte nie sú.
 - Kapitola II (28. 12. 2026): `tracery-turn` a `tracery-aligned` sú iba pripravené miesta v mini hre „Kružba“ (Gotická veža), `tower-beam`, `tower-slit-open` a `tower-plate-slide` pri lúči s Tieňovou doskou IV; súbory ešte nie sú.
+- Kapitola II (28. 12. 2026): `nonogram-fill`, `nonogram-cross`, `nonogram-wrong` a `nonogram-solved` sú iba pripravené miesta v mini hre „Pixelový znak“ (Starý most), `pixel-sign-glow` a `symbol-stamp` pri znaku na moste; súbory ešte nie sú.
 - Kým súbor chýba alebo je prázdny, zvuk sa nespúšťa a nič sa nesťahuje (tiché miesto, `ready: false`).
 
 ## Spoločné pravidlá
@@ -97,6 +98,12 @@ Stĺpec „Dĺžka“ je cieľová dĺžka zo zadania; pri hotových zvukoch je 
 | `tower-beam.mp3` | História miesta: lúč svetla prejde oknom (asi 1,7 s od začiatku) | tichý narastajúci svetlý šum, bez melódie | 1,0–1,5 s | 0,5 | chýba | pripravené miesto (`ready: false`), zapojené v kóde |
 | `tower-slit-open.mp3` | pod svetlým štvorlístkom sa v kameni otvorí škára (asi 3,9 s) | suché zaškrípanie a posun kameňa | 0,6–0,9 s | 0,6 | chýba | pripravené miesto (`ready: false`), zapojené v kóde |
 | `tower-plate-slide.mp3` | zo škáry sa vysunie Tieňová doska IV (asi 4,8 s) | kovové kĺzanie mosadze po kameni | 1,0–1,4 s | 0,5 | chýba | pripravené miesto (`ready: false`), zapojené v kóde |
+| `nonogram-fill.mp3` | mini hra „Pixelový znak“ (Starý most): ťuknutie vyfarbí políčko | krátke mäkké ťuknutie, ako pečiatka na papier | 0,1–0,2 s | 0,35 | chýba | pripravené miesto (`ready: false`), zapojené v kóde |
+| `nonogram-cross.mp3` | ťuknutie dá alebo zmaže krížik | tiché škrtnutie ceruzkou | 0,1–0,2 s | 0,3 | chýba | pripravené miesto (`ready: false`), zapojené v kóde |
+| `nonogram-wrong.mp3` | „Skontrolovať“, ale vzor ešte nesedí (bez trestu) | tlmený nízky ťuk, nie poplach | 0,2–0,4 s | 0,4 | chýba | pripravené miesto (`ready: false`), zapojené v kóde |
+| `nonogram-solved.mp3` | „Znak je hotový.“ | jemný kovový zvon s doznením | 0,8–1,2 s | 0,6 | chýba | pripravené miesto (`ready: false`), zapojené v kóde |
+| `pixel-sign-glow.mp3` | História miesta: políčka znaku sa rozsvecujú na oceľovej výplni mosta (asi 1,5 s od začiatku) | tichý narastajúci elektrický bzukot s jemným cinkaním | 1,5–2,0 s | 0,5 | chýba | pripravené miesto (`ready: false`), zapojené v kóde |
+| `symbol-stamp.mp3` | znak sa vtlačí do Zápisníka symbolov (asi 5,8 s) | mäkké dupnutie pečiatky na papier | 0,3–0,5 s | 0,6 | chýba | pripravené miesto (`ready: false`), zapojené v kóde |
 
 ## Finále: truhlica (3D aj 2D)
 

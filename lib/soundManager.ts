@@ -50,6 +50,12 @@ export type SoundId =
   | "tower-beam"
   | "tower-slit-open"
   | "tower-plate-slide"
+  | "nonogram-fill"
+  | "nonogram-cross"
+  | "nonogram-wrong"
+  | "nonogram-solved"
+  | "pixel-sign-glow"
+  | "symbol-stamp"
   // Zámky truhlice (úprava 4, krok T2).
   | "chest-dial-click"
   | "chest-lock-open"
@@ -149,6 +155,12 @@ const sounds: Record<SoundId, SoundConfig> = {
   "tower-beam": { src: "/sounds/tower-beam.mp3", volume: 0.5, ready: false },
   "tower-slit-open": { src: "/sounds/tower-slit-open.mp3", volume: 0.6, ready: false },
   "tower-plate-slide": { src: "/sounds/tower-plate-slide.mp3", volume: 0.5, ready: false },
+  "nonogram-fill": { src: "/sounds/nonogram-fill.mp3", volume: 0.35, ready: false },
+  "nonogram-cross": { src: "/sounds/nonogram-cross.mp3", volume: 0.3, ready: false },
+  "nonogram-wrong": { src: "/sounds/nonogram-wrong.mp3", volume: 0.4, ready: false },
+  "nonogram-solved": { src: "/sounds/nonogram-solved.mp3", volume: 0.6, ready: false },
+  "pixel-sign-glow": { src: "/sounds/pixel-sign-glow.mp3", volume: 0.5, ready: false },
+  "symbol-stamp": { src: "/sounds/symbol-stamp.mp3", volume: 0.6, ready: false },
   // Truhlica vo finále (3D aj 2D).
   "chest-dial-click": { src: "/sounds/chest-dial-click.mp3", volume: 0.4 },
   "chest-lock-open": { src: "/sounds/chest-lock-open.mp3", volume: 0.7 },

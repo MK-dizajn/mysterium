@@ -26,7 +26,7 @@ const items = (scene?.events ?? []).filter(e => e.trigger === "keyUsed").flatMap
 const plate = items.find(i => i.id === "tienova-doska-4");
 
 // 1) dáta a schválené texty
-check("scéna 6 „Gotická veža“ po Sade Janka Kráľa, posledná hotová, bez bodu na mape a hlasu", ch2.scenes.length === 6 && scene.id === "goticka-veza" && scene5.id === "sad-janka-krala" && scene.title === "Gotická veža" && scene.location === "Gotická veža" && scene.mapPoint === null && scene.voiceLine === "" && !scene.voiceLineAudioSrc && !scene.cinematicAudioSrc && !scene.artifact);
+check("scéna 6 „Gotická veža“ po Sade Janka Kráľa, bez bodu na mape a hlasu", ch2.scenes.length >= 6 && scene.id === "goticka-veza" && scene5.id === "sad-janka-krala" && scene.title === "Gotická veža" && scene.location === "Gotická veža" && scene.mapPoint === null && scene.voiceLine === "" && !scene.voiceLineAudioSrc && !scene.cinematicAudioSrc && !scene.artifact);
 check("karta miesta: „Ďalšie miesto“ + „Gotická veža“, text podľa zadania, „Som pri veži“", scene.arrival?.cardTitle === "Ďalšie miesto" && scene.arrival.name === "Gotická veža" && scene.arrival.note === "Z kruhu pokračuj parkom, asi päťsto metrov, približne sedem minút. Hľadaj kamennú vežu s ostrými oblúkmi. Je otvorená, môžeš sa postaviť pod ňu." && scene.arrival.arriveLabel === "Som pri veži" && Boolean(scene.arrival.seenFlagId) && !scene.arrival.safetyNote);
 check("mapa: pevný odkaz OpenStreetMap, špendlík na veži 48.134036, 17.113943, priblíženie 18", scene.arrival.mapsLabel === "Otvoriť v mapách" && scene.arrival.mapsUrl === "https://www.openstreetmap.org/?mlat=48.134036&mlon=17.113943#map=18/48.134036/17.113943" && !scene.arrival.mapsQuery);
 check("pátračova poznámka podľa zadania", scene.cinematicText === "Táto veža nestála vždy tu. Kedysi sa týčila nad strechami Starého Mesta. Obíď ju dookola a pozeraj sa pozorne." && scene.opening?.eyebrow === "Pátračova poznámka" && scene.opening.continueLabel === "Pokračovať" && Boolean(scene.opening.seenFlagId));
@@ -147,8 +147,9 @@ check("začiatok Histórie: doska IV raz, body bez zmeny, príznak", owns(lit, "
 check("druhé spustenie ani F5 nič nezdvojí", E.insertSceneKey(lit, scene, ch2.quests) === lit && E.repairGameProgress(game, lit) === lit && E.migrateKeyRitualSave(lit, ch2, ch2.quests) === lit);
 check("doska aj po preskočení mini hry", owns(E.insertSceneKey(skipped, scene, ch2.quests), "tienova-doska-4") === 1);
 const end = E.continueAfterHistory(lit, ch2);
-check("„Pokračovať“: dočasná karta, body ostanú, dosky I až IV v Inventári", end.screen === "finish" && end.currentSceneIndex === 5 && end.score === lit.score && ["tienova-doska-1", "tienova-doska-2", "tienova-doska-3", "tienova-doska-4"].every(id => owns(end, id) === 1));
-check("F5 na dočasnej karte: ostane", E.repairGameProgress(game, end) === end && E.migrateUpcomingSaveToNextScene(end, ch2) === end);
+// Od 28. 12. 2026 je po veži scéna 7 (Starý most): „Pokračovať“ vedie na jej kartu.
+check("„Pokračovať“: karta Starého mosta, body ostanú, dosky I až IV v Inventári", end.screen === "puzzle" && end.currentSceneIndex === 6 && !end.flags[ch2.scenes[6].arrival.seenFlagId] && end.score === lit.score && ["tienova-doska-1", "tienova-doska-2", "tienova-doska-3", "tienova-doska-4"].every(id => owns(end, id) === 1));
+check("F5 na karte Starého mosta: ostane", E.repairGameProgress(game, end) === end && E.migrateUpcomingSaveToNextScene(end, ch2) === end);
 const moved = E.migrateUpcomingSaveToNextScene({ ...s, screen: "finish" }, ch2);
 check("staré uloženie na dočasnej karte po scéne 5: presun na kartu Gotickej veže", moved.screen === "puzzle" && moved.currentSceneIndex === 5 && moved.score === s.score && owns(moved, "otlacok-pecate") === 1);
 
@@ -178,14 +179,14 @@ check("doska IV: silueta veže vo výreze, rímske číslo IV", /data-plate-cuto
 // 8) obrazovky, predstavenie a zvuky
 const tower = read("components/chapter-two/TowerArt.tsx"), history = read("components/screens/HistoryScreen.tsx"), tg = read("components/minigames/TraceryGame.tsx"), frame = read("components/minigames/MiniGame.tsx"), sm = read("lib/soundManager.ts");
 check("lúč: bez filtrov (Safari), Web Animations, okno, lúč, štvorlístok, škára, doska, priblíženie", !/<filter|filter=|filter:/.test(tower) && /\.animate\(/.test(tower) && ["data-tower-window", "data-tower-beam", "data-tower-spot", "data-tower-slit", "data-tower-plate", "data-tower-skip"].every(a => tower.includes(a)) && /export const TOWER_SHOW_MS = /.test(tower) && /\["open", TOWER_SHOW_MS\]/.test(history));
-check("lúč: doska sa zapíše hneď na začiatku Histórie (raz), ťuknutie skočí na koniec", /\(isSeal && ritualPhase === "open"\) \|\| isBeam/.test(history) && /setRitualPhase\(isAutoShow \? "open" : "latch"\)/.test(history));
+check("lúč: doska sa zapíše hneď na začiatku Histórie (raz), ťuknutie skočí na koniec", /\(isSeal && ritualPhase === "open"\) \|\| (isBeam|isEarlyReward)/.test(history) && /const isEarlyReward = isBeam( \|\| isPixelSign)?;/.test(history) && /setRitualPhase\(isAutoShow \? "open" : "latch"\)/.test(history));
 check("F5 počas predstavenia a vypnuté animácie: rovno koniec; značka „beam:“, zmaže sa aj pri odchode zo scény", /if \(isAutoShow && hasSeenShow\(cableCarShow\)\) \{\s*return "open";/.test(history) && /if \(isAutoShow\) \{\s*return prefersReducedMotion\(\) \? "open" : "show";/.test(history) && /isBeam \? "beam"/.test(history) && /return \(\) => clearShowSeen\(cableCarShow\);/.test(history));
-check("rám mini hry: nový typ (stav, uloženie, vyriešené) a veta pri preskočení z dát", frame.includes("<TraceryGame") && /isValidTraceryState\(saved, spec\) \? saved : createTraceryState\(spec\)/.test(frame) && /spec\.type === "tracery" && isTracerySolved\(spec, values\)/.test(frame) && /spec\.type === "tracery"\s*\? spec\.skipText/.test(frame));
+check("rám mini hry: nový typ (stav, uloženie, vyriešené) a veta pri preskočení z dát", frame.includes("<TraceryGame") && /isValidTraceryState\(saved, spec\) \? saved : createTraceryState\(spec\)/.test(frame) && /spec\.type === "tracery" && isTracerySolved\(spec, values\)/.test(frame) && /spec\.type === "tracery"( \|\| spec\.type === "nonogram")?\s*\? spec\.skipText/.test(frame));
 check("mini hra: ťuknutie aj ťah, tlačidlá prstencov pre čítačku, šípky, „Späť o krok“, ohlásenie stavu", /onPointerDown=\{onBoardPointerDown\}/.test(tg) && /onPointerUp=\{onBoardPointerUp\}/.test(tg) && /data-tracery-button/.test(tg) && /ArrowUp/.test(tg) && /data-tracery-undo/.test(tg) && /role="status"/.test(tg) && /data-tracery-cutout=\{index === 0 \? "main" : "other"\}/.test(tg));
 check("mini hra po vyriešení: krátka pauza, potom sama pokračuje", /export const TRACERY_SOLVED_PAUSE_MS = 1800;/.test(tg));
 check("vypnuté animácie: prstenec sa otočí bez prechodu", /motion-reduce:transition-none/.test(tg));
 const newSounds = ["tracery-turn", "tracery-aligned", "tower-beam", "tower-slit-open", "tower-plate-slide"];
 check("zvuky: 5 pripravených miest (ready: false), zapojené v kóde", newSounds.every(id => new RegExp(`"${id}": \\{[^}]*ready: false`).test(sm) && (new RegExp(`soundManager\\.play\\("${id}"\\)`).test(tg) || new RegExp(`\\[T\\.[a-zA-Z.]+, "${id}"\\]`).test(tower))));
-check("ZOZNAM-ZVUKOV: 48 zvukov a 5 nových riadkov", /Hra má 48 zvukov/.test(read("docs/ZOZNAM-ZVUKOV.md")) && newSounds.every(id => read("docs/ZOZNAM-ZVUKOV.md").includes("`" + id + ".mp3`")));
+check("ZOZNAM-ZVUKOV: počet zvukov a 5 nových riadkov", /Hra má \d+ zvukov/.test(read("docs/ZOZNAM-ZVUKOV.md")) && newSounds.every(id => read("docs/ZOZNAM-ZVUKOV.md").includes("`" + id + ".mp3`")));
 
 console.log(failed ? `TEST: ${failed} chýb` : "TEST: všetko OK");

@@ -4,7 +4,8 @@
 // vyriešenie herným jadrom (test odpoveď nepozná, v dátach je iba odtlačok) → mini hra „Kružba“
 // (ťuknutie a ťah prstom na prstenec, prepojenie, „Späť o krok“, klávesnica a tlačidlá pre čítačku,
 // nápovedy, F5, vyriešenie) → po vyriešení sama História → lúč s doskou IV (doska hneď na začiatku,
-// F5 počas predstavenia, „Menu“ počas predstavenia) → Inventár (doska IV so siluetou) → dočasná karta.
+// F5 počas predstavenia, „Menu“ počas predstavenia) → Inventár (doska IV so siluetou) → karta Starého
+// mosta (od 28. 12. 2026, predtým dočasná karta).
 // Ďalšie priechody: preskočenie s pokutou a ťuknutie na obrázok, čítačka a jedno tlačidlo,
 // ?ladenie=1, 320 px. Únik odpovede pred vyriešením: odtlačky slov a začiatkov slov.
 const { pathToFileURL } = await import("node:url");
@@ -271,9 +272,10 @@ await evaluate(`document.querySelector('[data-inventory-row="tienova-doska-4"]')
 await shot("12-inventar");
 await click("Späť k pátraniu", 1200);
 await click("Pokračovať", 1500);
-check("„Pokračovať“: dočasná karta „Ďalšie miesto: pripravujeme“, body bez zmeny", await has("[data-chapter-upcoming]") && await h1() === "Ďalšie miesto: pripravujeme" && JSON.stringify(await labels()) === JSON.stringify(["Späť do menu"]) && (await saved()).score === solvedSave.score && await layoutOk(360), await h1());
-await shot("13-pripravujeme");
-check("F5 na dočasnej karte: znova karta", await reloadF5() && await has("[data-chapter-upcoming]") && (await saved())?.currentSceneIndex === 5);
+// Od 28. 12. 2026 je po veži scéna 7 (Starý most): „Pokračovať“ vedie na jej kartu.
+check("„Pokračovať“: karta Starého mosta, body bez zmeny", await has(`[data-scene-arrival="${ch2.scenes[6].id}"]`) && await h1() === "Ďalšie miesto" && JSON.stringify(await labels()) === JSON.stringify(["Som na moste"]) && (await saved()).score === solvedSave.score && await layoutOk(360), await h1());
+await shot("13-karta-mosta");
+check("F5 na karte Starého mosta: znova karta", await reloadF5() && await has(`[data-scene-arrival="${ch2.scenes[6].id}"]`) && (await saved())?.currentSceneIndex === 6);
 
 // ===== preskočenie s pokutou a ťuknutie na obrázok
 await forgetShows();

@@ -363,6 +363,39 @@ export type MiniGameSpec = {
       /** Text v potvrdení „Preskočiť“ (hra nedáva číslicu). */
       skipText: string;
     }
+  | {
+      /**
+       * Pixelový znak (kapitola II, scéna 7): maľovaná krížovka. Čísla pri
+       * riadkoch a stĺpcoch sa počítajú z riešenia; „Skontrolovať“ prijme iba
+       * presne tento vzor (test kap2s7 overí, že je jediný).
+       */
+      type: "nonogram";
+      /** Riešenie po riadkoch: „#“ = vyfarbené, „.“ = prázdne. */
+      solution: string[];
+      /** Popis mriežky pre čítačku. */
+      boardLabel: string;
+      /** Políčko pre čítačku: {riadok}, {stlpec} a {stav} sa nahradia (od 1). */
+      cellText: string;
+      /** {stav} v `cellText`. */
+      stateLabels: { empty: string; filled: string; cross: string };
+      /** Čísla riadka pre čítačku: {riadok} a {cisla} sa nahradia. */
+      rowClueText: string;
+      /** Čísla stĺpca pre čítačku: {stlpec} a {cisla} sa nahradia. */
+      colClueText: string;
+      /** {cisla} pre prázdny rad. */
+      emptyClueText: string;
+      /** Prepínač režimu ťuknutia. */
+      modeLabel: string;
+      fillLabel: string;
+      crossLabel: string;
+      /** Tlačidlo kontroly a hláška pri nesprávnom vzore (bez trestu). */
+      checkLabel: string;
+      wrongText: string;
+      /** Text po správnej kontrole. */
+      solvedText: string;
+      /** Text v potvrdení „Preskočiť“ (hra nedáva číslicu). */
+      skipText: string;
+    }
 );
 
 /** Poloha poľa mriežky s rúrami (riadok zhora, stĺpec zľava, od 0). */
@@ -533,6 +566,27 @@ export type Puzzle = {
    * (napríklad „Slavkovský mier“ – hráč je blízko, ale pomýlil si bitku s mierom).
    */
   nearMisses?: { answers: string[]; message: string }[];
+  /**
+   * Políčko „Je hmla…“ pod otázkou (kapitola II, scéna 7, engine/puzzleFog.ts).
+   * Zaškrtnuté: ukáže sa kresba miesta a nápovedy otvorené počas zaškrtnutia
+   * sú zadarmo (aj po odškrtnutí). Stav aj nápovedy zadarmo sú príznaky v uložení.
+   */
+  fogOption?: PuzzleFogOption;
+};
+
+export type PuzzleFogOption = {
+  /** Príznak v uložení: políčko je zaškrtnuté. */
+  flagId: string;
+  label: string;
+  /** Doplnok pre čítačku (čo políčko urobí). */
+  description: string;
+  /** Veta pod políčkom, kým je zaškrtnuté. */
+  freeHintsText: string;
+  /** Kresba miesta: načíta sa až po zaškrtnutí (pred ním nie je v stránke). */
+  imageSrc: string;
+  imageAlt: string;
+  imageWidth: number;
+  imageHeight: number;
 };
 
 export type DetectiveNote = {
@@ -855,7 +909,7 @@ export type SceneKeyRitual = {
    * kružbou, na stene svetlý štvorlístok, zo škáry sa vysunie doska; samo, bez
    * tlačidla, doska sa zapíše hneď na začiatku).
    */
-  kind?: "coin" | "cableCar" | "seal" | "beam";
+  kind?: "coin" | "cableCar" | "seal" | "beam" | "pixelSign";
   /** Pečať: veta pre čítačku po odhalení číslice ({cislica} sa nahradí číslicou z dát). */
   revealText?: string;
   /** Druhé tlačidlo lanovky (západka kapsuly), keď kapsula dorazí. */
@@ -868,8 +922,11 @@ export type SceneKeyRitual = {
   accessibleLabel?: string;
   /** Popis ťuknutia na obrázok, ktoré zrýchli rozsvietenie a lanovku na koniec. */
   skipLabel?: string;
-  /** Predmet, ktorý hráč nájde v skrýši (kvôli oprave starého uloženia). */
-  rewardItemId: string;
+  /**
+   * Predmet, ktorý hráč nájde v skrýši (kvôli oprave starého uloženia). Znak
+   * na moste (pixelSign) predmet nedáva, iba symbol do Zápisníka symbolov.
+   */
+  rewardItemId?: string;
   /** Príznak v uložení: kľúč je vložený, skrýša otvorená (F5). */
   doneFlagId: string;
   /** Veta pod obrázkom, kým hráč kľúč nevloží. */
@@ -903,16 +960,21 @@ export type CodeSymbol = {
   id: string;
   title: string;
   /** Kresba symbolu v kóde. */
-  art: "theatreMask" | "emptyFrame";
+  art: "theatreMask" | "emptyFrame" | "pixelSign";
   /** Popis kresby pre čítačku obrazovky. */
   alt: string;
   /** Hláška po získaní symbolu. */
   notice: string;
+  /**
+   * Príznak, ktorým sa symbol zapíše (Starý most: na začiatku predstavenia).
+   * Bez neho sa symbol zapíše vyriešením úlohy.
+   */
+  awardFlagId?: string;
 };
 
 /** Kreslený obrázok scény (v kóde, bez čísel), alebo obrázok fontány (kapitola II, scéna 2). */
 export type SceneImage = {
-  art: "stageLights" | "fountain" | "bridge" | "seal" | "tower";
+  art: "stageLights" | "fountain" | "bridge" | "seal" | "tower" | "pixelSign";
   /** Popis obrázka pre čítačku obrazovky. */
   alt: string;
 };

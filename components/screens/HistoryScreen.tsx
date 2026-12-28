@@ -18,6 +18,7 @@ import { SymbolArt } from "../chapter-two/SymbolArt";
 import { ItemViewArt } from "../items/ItemViewArt";
 import { SealShow, SEAL_SHOW_MS } from "../chapter-two/SealArt";
 import { TowerBeamShow, TOWER_SHOW_MS } from "../chapter-two/TowerArt";
+import { BridgeSignShow, BRIDGE_SIGN_SHOW_MS } from "../chapter-two/BridgeSignArt";
 import { ActionButton } from "../ui/ActionButton";
 import { RouteHint } from "../ui/RouteHint";
 import { ScreenContainer } from "../ui/ScreenContainer";
@@ -81,11 +82,14 @@ export function HistoryScreen({
   const isCableCar = keyRitual?.kind === "cableCar";
   const isSeal = keyRitual?.kind === "seal";
   const isBeam = keyRitual?.kind === "beam";
-  // Predstavenie samo na koniec (pečať, lúč), bez západky.
-  const isAutoShow = isSeal || isBeam;
+  const isPixelSign = keyRitual?.kind === "pixelSign";
+  // Odmena hneď na začiatku Histórie (lúč: doska IV, znak na moste: symbol).
+  const isEarlyReward = isBeam || isPixelSign;
+  // Predstavenie samo na koniec (pečať, lúč, znak na moste), bez západky.
+  const isAutoShow = isSeal || isEarlyReward;
   // Predstavenie (lanovka, pečať alebo lúč), ktoré sa po F5 nezopakuje.
   const hasShow = isCableCar || isAutoShow;
-  const cableCarShow = `${isSeal ? "seal" : isBeam ? "beam" : "cable-car"}:${scene.id}`;
+  const cableCarShow = `${isSeal ? "seal" : isBeam ? "beam" : isPixelSign ? "pixel-sign" : "cable-car"}:${scene.id}`;
   // Obrad s mincou (kapitola II, scéna 2): čaká → prebieha (asi 3 s) → skrýša otvorená.
   // Lanovka (scéna 4): most sa rozsvecuje → kabínka sa sama spúšťa → čaká na
   // západku → otvára sa → otvorená. Pri vypnutých animáciách a po F5 počas
@@ -135,7 +139,7 @@ export function HistoryScreen({
   const keyUsedRef = useRef(keyRitualDone);
   // Text Histórie, karty predmetov a „Pokračovať“ až po obrade (bez obradu hneď).
   const showRest = !keyRitual || ritualPhase === "open";
-  const rewardItem = keyRitual ? getSceneEventItem(scene, keyRitual.rewardItemId) : undefined;
+  const rewardItem = keyRitual?.rewardItemId ? getSceneEventItem(scene, keyRitual.rewardItemId) : undefined;
   const plateView = rewardItem?.view?.art === "shadowPlate" ? rewardItem.view : undefined;
 
   useEffect(() => {
@@ -148,6 +152,8 @@ export function HistoryScreen({
         ? ["open", SEAL_SHOW_MS]
         : ritualPhase === "show" && isBeam
         ? ["open", TOWER_SHOW_MS]
+        : ritualPhase === "show" && isPixelSign
+        ? ["open", BRIDGE_SIGN_SHOW_MS]
         : ritualPhase === "show"
         ? ["playing", CABLE_CAR_SHOW_MS]
         : ritualPhase === "opening"
@@ -157,7 +163,7 @@ export function HistoryScreen({
             : ["open", KEY_RITUAL_MS];
     const timer = window.setTimeout(() => setRitualPhase(next), delay);
     return () => window.clearTimeout(timer);
-  }, [ritualPhase, isCableCar, isSeal, isBeam]);
+  }, [ritualPhase, isCableCar, isSeal, isBeam, isPixelSign]);
 
   // Lanovka a pečať: kým predstavenie beží (lanovka aj pri západke), značka
   // nesie id tejto stránky – po F5 ju nová stránka použije, ďalší prechod scénou
@@ -209,15 +215,16 @@ export function HistoryScreen({
   // Lanovka: kabínka dorazila k západke, doska III sa zapíše do Inventára (raz).
   // Pečať: na konci predstavenia (číslica odhalená) pribudnú pečať a otlačok (raz).
   // Lúč: doska IV sa zapíše hneď na začiatku Histórie (raz), aj po preskočení mini hry.
+  // Znak na moste: symbol do Zápisníka symbolov tiež hneď na začiatku (raz).
   useEffect(() => {
     const isRewardMoment =
-      (isCableCar && ritualPhase === "latch") || (isSeal && ritualPhase === "open") || isBeam;
+      (isCableCar && ritualPhase === "latch") || (isSeal && ritualPhase === "open") || isEarlyReward;
 
     if (isRewardMoment && !keyUsedRef.current) {
       keyUsedRef.current = true;
       onUseKey?.();
     }
-  }, [isCableCar, isSeal, isBeam, ritualPhase, onUseKey]);
+  }, [isCableCar, isSeal, isEarlyReward, ritualPhase, onUseKey]);
 
   // Po obrade sa zameria karta s doskou (klávesnica a čítačka pokračujú odtiaľ).
   useEffect(() => {
@@ -367,7 +374,19 @@ export function HistoryScreen({
           </div>
         )}
 
-        {/* Ladenie predstavenia na mobile (lanovka, pečať, lúč): iba s ?ladenie=1 v adrese. */}
+        {/* Znak na Starom moste (kapitola II, scéna 7): políčka sa rozsvietia a symbol sa vtlačí do Zápisníka. */}
+        {scene.solvedImage?.art === "pixelSign" && keyRitual && isPixelSign && (
+          <div data-solved-image className="overflow-hidden rounded-2xl border border-amber-300/20 bg-[#0b1220]">
+            <BridgeSignShow
+              phase={ritualPhase === "open" ? "open" : "show"}
+              label={scene.solvedImage.alt}
+              skipLabel={keyRitual.skipLabel}
+              onSkip={skipCableCarShow}
+            />
+          </div>
+        )}
+
+        {/* Ladenie predstavenia na mobile (lanovka, pečať, lúč, znak): iba s ?ladenie=1 v adrese. */}
         {isDebug && hasShow && (
           <p data-cable-car-debug className="text-center text-[11px] leading-4 text-slate-500">
             prefers-reduced-motion: {prefersReducedMotion() ? "áno" : "nie"} · značka predstavenia:{" "}
@@ -463,9 +482,11 @@ export function HistoryScreen({
         {/* Symbol do Zápisníka symbolov (kapitola II); tichá zastávka ho ukáže až po tichom okamihu. */}
         {scene.symbolReward && !scene.quietStop && (
           <div
+            ref={isPixelSign ? rewardNoticeRef : undefined}
             data-symbol-reward={scene.symbolReward.id}
             role="status"
-            className="flex items-center gap-4 rounded-2xl border border-amber-300/30 bg-amber-400/10 p-4"
+            tabIndex={isPixelSign ? -1 : undefined}
+            className="flex items-center gap-4 rounded-2xl border border-amber-300/30 bg-amber-400/10 p-4 outline-none focus-visible:ring-4 focus-visible:ring-amber-300/60"
           >
             <SymbolArt art={scene.symbolReward.art} className="h-16 w-16 shrink-0" />
             <p className="text-[16px] font-bold leading-snug text-amber-100">
