@@ -17,6 +17,7 @@ import { StageLightsArt } from "../chapter-two/StageLightsArt";
 import { SymbolArt } from "../chapter-two/SymbolArt";
 import { ItemViewArt } from "../items/ItemViewArt";
 import { SealShow, SEAL_SHOW_MS } from "../chapter-two/SealArt";
+import { TowerBeamShow, TOWER_SHOW_MS } from "../chapter-two/TowerArt";
 import { ActionButton } from "../ui/ActionButton";
 import { RouteHint } from "../ui/RouteHint";
 import { ScreenContainer } from "../ui/ScreenContainer";
@@ -79,9 +80,12 @@ export function HistoryScreen({
   const keyRitual = scene.keyRitual;
   const isCableCar = keyRitual?.kind === "cableCar";
   const isSeal = keyRitual?.kind === "seal";
-  // Predstavenie (lanovka alebo pečať), ktoré sa po F5 nezopakuje.
-  const hasShow = isCableCar || isSeal;
-  const cableCarShow = `${isSeal ? "seal" : "cable-car"}:${scene.id}`;
+  const isBeam = keyRitual?.kind === "beam";
+  // Predstavenie samo na koniec (pečať, lúč), bez západky.
+  const isAutoShow = isSeal || isBeam;
+  // Predstavenie (lanovka, pečať alebo lúč), ktoré sa po F5 nezopakuje.
+  const hasShow = isCableCar || isAutoShow;
+  const cableCarShow = `${isSeal ? "seal" : isBeam ? "beam" : "cable-car"}:${scene.id}`;
   // Obrad s mincou (kapitola II, scéna 2): čaká → prebieha (asi 3 s) → skrýša otvorená.
   // Lanovka (scéna 4): most sa rozsvecuje → kabínka sa sama spúšťa → čaká na
   // západku → otvára sa → otvorená. Pri vypnutých animáciách a po F5 počas
@@ -89,12 +93,14 @@ export function HistoryScreen({
   // predstavenia sa zmaže až po otvorení kabínky.
   // Pečať (scéna 5): predstavenie samo → koniec (číslica odhalená); po F5 počas
   // predstavenia a pri vypnutých animáciách hneď koniec.
+  // Lúč (scéna 6): ako pečať, ale doska IV sa zapíše hneď na začiatku, takže po
+  // F5 alebo návrate do scény je predstavenie hotové (koniec).
   const [ritualPhase, setRitualPhase] = useState<RitualPhase>(() => {
     if (isCableCar && hasSeenShow(cableCarShow)) {
       return "latch";
     }
 
-    if (isSeal && hasSeenShow(cableCarShow)) {
+    if (isAutoShow && hasSeenShow(cableCarShow)) {
       return "open";
     }
 
@@ -106,7 +112,7 @@ export function HistoryScreen({
       return "waiting";
     }
 
-    if (isSeal) {
+    if (isAutoShow) {
       return prefersReducedMotion() ? "open" : "show";
     }
 
@@ -140,6 +146,8 @@ export function HistoryScreen({
     const [next, delay]: [RitualPhase, number] =
       ritualPhase === "show" && isSeal
         ? ["open", SEAL_SHOW_MS]
+        : ritualPhase === "show" && isBeam
+        ? ["open", TOWER_SHOW_MS]
         : ritualPhase === "show"
         ? ["playing", CABLE_CAR_SHOW_MS]
         : ritualPhase === "opening"
@@ -149,7 +157,7 @@ export function HistoryScreen({
             : ["open", KEY_RITUAL_MS];
     const timer = window.setTimeout(() => setRitualPhase(next), delay);
     return () => window.clearTimeout(timer);
-  }, [ritualPhase, isCableCar, isSeal]);
+  }, [ritualPhase, isCableCar, isSeal, isBeam]);
 
   // Lanovka a pečať: kým predstavenie beží (lanovka aj pri západke), značka
   // nesie id tejto stránky – po F5 ju nová stránka použije, ďalší prechod scénou
@@ -200,14 +208,16 @@ export function HistoryScreen({
 
   // Lanovka: kabínka dorazila k západke, doska III sa zapíše do Inventára (raz).
   // Pečať: na konci predstavenia (číslica odhalená) pribudnú pečať a otlačok (raz).
+  // Lúč: doska IV sa zapíše hneď na začiatku Histórie (raz), aj po preskočení mini hry.
   useEffect(() => {
-    const isRewardMoment = (isCableCar && ritualPhase === "latch") || (isSeal && ritualPhase === "open");
+    const isRewardMoment =
+      (isCableCar && ritualPhase === "latch") || (isSeal && ritualPhase === "open") || isBeam;
 
     if (isRewardMoment && !keyUsedRef.current) {
       keyUsedRef.current = true;
       onUseKey?.();
     }
-  }, [isCableCar, isSeal, ritualPhase, onUseKey]);
+  }, [isCableCar, isSeal, isBeam, ritualPhase, onUseKey]);
 
   // Po obrade sa zameria karta s doskou (klávesnica a čítačka pokračujú odtiaľ).
   useEffect(() => {
@@ -239,7 +249,7 @@ export function HistoryScreen({
     }
 
     if (ritualPhase === "show" || ritualPhase === "playing") {
-      setRitualPhase(isSeal ? "open" : "latch");
+      setRitualPhase(isAutoShow ? "open" : "latch");
     }
   }
 
@@ -343,7 +353,21 @@ export function HistoryScreen({
           </div>
         )}
 
-        {/* Ladenie predstavenia na mobile (lanovka, pečať): iba s ?ladenie=1 v adrese. */}
+        {/* Lúč v Gotickej veži (kapitola II, scéna 6): predstavenie samo, na konci doska IV zblízka. */}
+        {scene.solvedImage?.art === "tower" && keyRitual && isBeam && (
+          <div data-solved-image className="overflow-hidden rounded-2xl border border-amber-300/20 bg-[#0b0a08]">
+            <TowerBeamShow
+              phase={ritualPhase === "open" ? "open" : "show"}
+              steps={scene.minigame?.spec.type === "tracery" ? scene.minigame.spec.steps : 1}
+              plate={plateView}
+              label={scene.solvedImage.alt}
+              skipLabel={keyRitual.skipLabel}
+              onSkip={skipCableCarShow}
+            />
+          </div>
+        )}
+
+        {/* Ladenie predstavenia na mobile (lanovka, pečať, lúč): iba s ?ladenie=1 v adrese. */}
         {isDebug && hasShow && (
           <p data-cable-car-debug className="text-center text-[11px] leading-4 text-slate-500">
             prefers-reduced-motion: {prefersReducedMotion() ? "áno" : "nie"} · značka predstavenia:{" "}

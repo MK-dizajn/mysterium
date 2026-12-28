@@ -1,4 +1,13 @@
 import { useId } from "react";
+import { TOWER_SILHOUETTE_PATH, TOWER_SILHOUETTE_VIEW } from "./towerSilhouette";
+
+/** Silueta veže vpísaná do výrezu dosky (60, 70, 200 × 260), na stred. */
+const TOWER_SCALE = Math.min(200 / TOWER_SILHOUETTE_VIEW.width, 260 / TOWER_SILHOUETTE_VIEW.height);
+const TOWER_BOX = {
+  scale: TOWER_SCALE,
+  x: 60 + (200 - TOWER_SILHOUETTE_VIEW.width * TOWER_SCALE) / 2,
+  y: 70 + (260 - TOWER_SILHOUETTE_VIEW.height * TOWER_SCALE) / 2,
+};
 
 type ShadowPlateArtProps = {
   /** Rímske číslo dosky (I až V). */
@@ -6,8 +15,8 @@ type ShadowPlateArtProps = {
   className?: string;
   /** Malý náhľad v riadku Inventára (bez zrna, aby bol ľahký). */
   isThumb?: boolean;
-  /** Silueta vo výreze (zástupná kresba; skutočná silueta príde neskôr). */
-  cutout?: "fountain" | "bridge";
+  /** Silueta vo výreze (zástupná kresba; pri doske IV silueta veže). */
+  cutout?: "fountain" | "bridge" | "tower";
   /** Symbol vyrytý na hornom okraji dosky. */
   rimSymbol?: "fish";
 };
@@ -139,6 +148,16 @@ export function ShadowPlateArt({
           <path d="M64 262 L256 236 L256 245 L64 271 Z" stroke="none" />
           {/* hladina rieky */}
           <path d="M64 306 Q110 300 160 306 T256 306" fill="none" strokeWidth="3" />
+        </g>
+      )}
+      {/* Silueta veže vo výreze (doska IV) – kresba docs/nahlady/doska-iv-silueta.svg, oblúky sú otvory. */}
+      {cutout === "tower" && (
+        <g data-plate-cutout-art="tower" fill="#5a4220" opacity="0.85">
+          <path
+            transform={`translate(${TOWER_BOX.x} ${TOWER_BOX.y}) scale(${TOWER_BOX.scale})`}
+            fillRule="nonzero"
+            d={TOWER_SILHOUETTE_PATH}
+          />
         </g>
       )}
       <rect x="60" y="70" width="200" height="260" rx="8" fill="none" stroke="#3a270c" strokeWidth="4" />

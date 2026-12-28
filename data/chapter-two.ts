@@ -721,9 +721,151 @@ export const chapterTwo: Chapter = {
       },
       nextReflection: "",
     },
+
+    /*
+     * Scéna 6 (28. 12. 2026): Gotická veža v Sade Janka Kráľa. Karta miesta
+     * (špendlík priamo na vežu, OpenStreetMap, priblíženie 18; mapa počet
+     * oblúkov neukazuje), pátračova poznámka, úloha (odpovede iba ako hash,
+     * číslo odpovede nie je v textoch pred vyriešením), mini hra „Kružba“
+     * (bez číslice) a lúč: svetlo prejde oknom, na stene svetlý štvorlístok,
+     * zo škáry sa vysunie Tieňová doska IV. Doska sa zapíše hneď na začiatku
+     * Histórie (udalosť keyUsed, raz), aj po preskočení mini hry.
+     */
+    {
+      id: "goticka-veza",
+      location: "Gotická veža",
+      mapPoint: null,
+      title: "Gotická veža",
+      cinematicText:
+        "Táto veža nestála vždy tu. Kedysi sa týčila nad strechami Starého Mesta. Obíď ju dookola a pozeraj sa pozorne.",
+      voiceLine: "",
+      arrival: {
+        cardTitle: "Ďalšie miesto",
+        name: "Gotická veža",
+        note: "Z kruhu pokračuj parkom, asi päťsto metrov, približne sedem minút. Hľadaj kamennú vežu s ostrými oblúkmi. Je otvorená, môžeš sa postaviť pod ňu.",
+        arriveLabel: "Som pri veži",
+        seenFlagId: "kap2_veza_prichod",
+        mapsLabel: "Otvoriť v mapách",
+        // Špendlík priamo na veži (stred obrysu v OpenStreetMap, priblíženie 18).
+        // Mapa ukazuje obrys ako kruh a názov veže, počet oblúkov neprezradí.
+        mapsUrl: "https://www.openstreetmap.org/?mlat=48.134036&mlon=17.113943#map=18/48.134036/17.113943",
+      },
+      opening: {
+        eyebrow: "Pátračova poznámka",
+        continueLabel: "Pokračovať",
+        seenFlagId: "kap2_veza_poznamka_precitana",
+      },
+      investigation: {
+        objective: "Obíď vežu dookola a spočítaj oblúkové otvory v jej spodnej časti. Koľko ich je?",
+        observationType: "counting",
+      },
+      puzzle: {
+        id: "kap2-veza-obluky",
+        question: "Obíď vežu dookola a spočítaj oblúkové otvory v jej spodnej časti. Koľko ich je?",
+        // Odpovede iba ako SHA-256 (getPuzzleAnswerHash): číslom aj slovom, bez
+        // diakritiky a medzier, bez preklepov. Samotné odpovede tu nie sú.
+        acceptedAnswers: [],
+        acceptedAnswerHashes: [
+          "46e6a090c420bd0d16c6ad1402a70f1628891c470b82abeb964e6506d4dd4860",
+          "36624b331cc2cf60bc3eaef01ff0c0848b165f2e34a526637ab96d9fb9058e3a",
+        ],
+        hints: [
+          "Obíď vežu a pozeraj sa na jej spodnú časť.",
+          "Počítaj oblúky, ktoré siahajú až k zemi, nie štíty nad nimi.",
+          "Oblúky sú rovnaké a rozmiestnené rovnomerne. Začni pri jednom a počítaj, kým sa k nemu nevrátiš.",
+        ],
+        wrongText: "Obíď vežu ešte raz a počítaj pozorne.",
+      },
+      // Mini hra „Kružba“: po vyriešení úlohy, pred Históriou miesta.
+      // Preskočenie s pokutou, pre čítačku bez pokuty. Bez číslice a predmetu.
+      // Ťuknutie otočí prstenec aj najbližší vnútornejší (vnútorný sám); každý
+      // stav sa dá vyriešiť a štart je 8 ťahov od riešenia (test kap2s6).
+      minigame: {
+        id: "kap2-veza-kruzba",
+        eyebrow: "Gotická veža",
+        title: "Kružba",
+        doneFlagId: "kap2_veza_kruzba_zarovnana",
+        spec: {
+          type: "tracery",
+          intro:
+            "Kruhové okno veže má tri kamenné prstence. Otáčaj ich ťuknutím, kým nebude hlavný výrez každého prstenca pod značkou lúča hore.",
+          hints: [
+            "Všimni si, že otočenie jedného prstenca pohne aj ďalším.",
+            "Sleduj značku hore: výrez musí byť pod ňou na každom prstenci.",
+            "Ak sa zasekneš, vráť jeden krok a skús iný prstenec.",
+          ],
+          accessibleFreeSkip: true,
+          steps: 6,
+          start: [3, 1, 1],
+          boardLabel:
+            "Kruhové gotické okno s kamennými prstencami. Na každom prstenci sú výrezy v tvare štvorlístka, hlavný výrez má zlatý krúžok a bodku. Hore je pevná značka lúča.",
+          ringText: "Prstenec {prstenec}, poloha {poloha} z {polohy}, {stav}",
+          stateLabels: { aligned: "výrez je pod značkou", notAligned: "výrez nie je pod značkou" },
+          progressText: "Zarovnané: {zarovnane} z {spolu} prstencov",
+          undoLabel: "Späť o krok",
+          solvedText: "Kružba je zarovnaná.",
+          skipText: "Pokračuješ rovno k histórii miesta, ale strhne sa 10 bodov.",
+        },
+      },
+      history: {
+        id: "kap2-veza-historia",
+        title: "História miesta",
+        shortText: "",
+        // Overené údaje od Miloša (28. 12. 2026), bez roku presunu.
+        fullText:
+          "Horná časť tejto veže kedysi patrila veži Františkánskeho kostola v centre mesta. Keď zemetrasenie narušilo jej statiku, v kostole ju nahradila novogotická časť, vysvätená 16. mája 1897. Pôvodnú gotickú časť postavili v tomto parku ako záhradný altánok.",
+      },
+      // Lúč (samo, bez tlačidla): tma, okno so zarovnanými prstencami, lúč
+      // prejde oknom, na stene svetlý štvorlístok, pod ním sa otvorí škára a
+      // vysunie sa doska IV, pomalé priblíženie. Bez kľúča, bodov, chýb a
+      // pokuty; doska príde hneď na začiatku Histórie (príznak, udalosť keyUsed).
+      keyRitual: {
+        kind: "beam",
+        rewardItemId: "tienova-doska-4",
+        doneFlagId: "kap2_veza_doska_vysunuta",
+        prompt: "Oknom veže preniká lúč svetla. Ťuknutím na obrázok to zrýchliš.",
+        buttonLabel: "Ukázať dosku",
+        playingText: "Oknom veže preniká lúč svetla. Ťuknutím na obrázok to zrýchliš.",
+        accessibleLabel: "Ukázať dosku",
+        skipLabel: "Zrýchliť na koniec",
+      },
+      events: [
+        {
+          trigger: "keyUsed",
+          actions: [
+            {
+              type: "addInventoryItem",
+              item: {
+                id: "tienova-doska-4",
+                title: "Tieňová doska IV",
+                icon: "▣",
+                description: "Štvrtá doska. Výrez ukazuje kamennú vežu s ostrými oblúkmi.",
+                view: {
+                  art: "shadowPlate",
+                  numeral: "IV",
+                  cutout: "tower",
+                  alt: "Mosadzná tieňová doska so siluetou kamennej veže s ostrými oblúkmi vo výreze",
+                },
+              },
+            },
+          ],
+        },
+      ],
+      itemNotices: [
+        {
+          itemId: "tienova-doska-4",
+          text: "Pribudlo do Inventára: Tieňová doska IV",
+        },
+      ],
+      solvedImage: {
+        art: "tower",
+        alt: "Kamenná stena s kruhovým gotickým oknom. Lúč svetla dopadá na stenu ako svetlý štvorlístok a pod ním sa zo škáry vysúva doska.",
+      },
+      nextReflection: "",
+    },
   ],
 
-  // Scéna 6 ešte nie je: po scéne 5 tichá dočasná karta (bez názvu miesta).
+  // Scéna 7 ešte nie je: po scéne 6 tichá dočasná karta (bez názvu miesta).
   upcoming: {
     title: "Ďalšie miesto: pripravujeme",
     backLabel: "Späť do menu",

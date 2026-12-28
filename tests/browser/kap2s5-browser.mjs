@@ -5,7 +5,7 @@
 // mini hra „Hviezdna mapa“ (ťuknutie prstom na hviezdy, chybná dvojica zhasne bez trestu, už svietiaca,
 // klávesnica a zoznam pre čítačku, nápovedy, F5) → po vyriešení sama História → pečatenie (číslica
 // pred odhalením nikde, priblíženie na vosk, odhalenie, predmety raz) → Inventár (pečať, otlačok so
-// zväčšením) → dočasná karta „Ďalšie miesto: pripravujeme“. Ďalšie priechody: preskočenie s pokutou
+// zväčšením) → karta Gotickej veže (scéna 6). Ďalšie priechody: preskočenie s pokutou
 // a ťuknutie na obrázok, čítačka a jedno tlačidlo, F5 počas predstavenia, druhý prechod v tej istej
 // karte, ?ladenie=1, 320 px. Únik odpovede: každé slovo na stránke sa zahašuje a porovná s odtlačkami.
 const FX = await import("../tools/fixtures.mjs");
@@ -283,9 +283,10 @@ await shot("13-otlacok-zblizka");
 await click("Zavrieť", 600);
 await click("Späť k pátraniu", 1200);
 await click("Pokračovať", 1500);
-check("„Pokračovať“: dočasná karta „Ďalšie miesto: pripravujeme“, body bez zmeny", await has("[data-chapter-upcoming]") && await h1() === "Ďalšie miesto: pripravujeme" && JSON.stringify(await labels()) === JSON.stringify(["Späť do menu"]) && (await saved()).score === solvedSave.score && await layoutOk(360) && await answerHidden(), await h1());
-await shot("14-pripravujeme");
-check("F5 na dočasnej karte: znova karta", await reloadF5() && await has("[data-chapter-upcoming]") && (await saved())?.currentSceneIndex === 4);
+// Od 28. 12. 2026 je po sade scéna 6: „Pokračovať“ vedie na kartu Gotickej veže.
+check("„Pokračovať“: karta „Ďalšie miesto“ Gotická veža, body bez zmeny", await has('[data-scene-arrival="goticka-veza"]') && (await bodyText()).includes("Gotická veža") && JSON.stringify(await labels()) === JSON.stringify(["Som pri veži"]) && (await saved()).score === solvedSave.score && await layoutOk(360) && await answerHidden(), await h1());
+await shot("14-karta-veze");
+check("F5 na karte veže: znova karta", await reloadF5() && await has('[data-scene-arrival="goticka-veza"]') && (await saved())?.currentSceneIndex === 5);
 
 // ===== preskočenie s pokutou a ťuknutie na obrázok
 await forgetShows();

@@ -430,10 +430,33 @@ Stav k 20. 11. 2026. Dokument opisuje, čo hra **robí dnes**. Návrh zmien je v
      - Odmena príde aj po preskočení mini hry.
      - **F5 počas predstavenia** vráti hráča na koniec (otlačok s odhalenou číslicou, predmety v Inventári). Značka je tá istá ako pri lanovke (`lib/seenShows.ts`, iba po skutočnom F5, po konci sa zmaže). Pri bežnom prechode ide predstavenie vždy od tmy.
      - Pri vypnutých animáciách hneď koniec bez pohybu. `?ladenie=1`: riadok so stavom ako pri moste.
-  6. „Pokračovať“: dočasná karta „Ďalšie miesto: pripravujeme“ (bez názvu miesta).
+  6. „Pokračovať“: karta Gotickej veže (scéna 6; do 28. 12. 2026 tu bola dočasná karta „Ďalšie miesto: pripravujeme“).
 - **Spoločné zmeny:** obrázok predmetu v Inventári a v oznámeniach kreslí `components/items/ItemViewArt.tsx` (Tieňová doska, pečatidlo, otlačok); dosky I až III vyzerajú ako predtým.
 - **Zvuky:** 7 pripravených miest (3 v mini hre, 4 pri pečatení), spolu 43 zvukov.
 - **Staré uloženie** na dočasnej karte po scéne 4 sa presunie na kartu Sadu Janka Kráľa.
+
+### Kapitola II – scéna 6 „Gotická veža“ (28. 12. 2026)
+
+- **Dáta:** `data/chapter-two.ts`, scéna s id `goticka-veza`. Odpoveď úlohy je v dátach **iba ako odtlačok** (`acceptedAnswerHashes`, číslom aj slovom), zoznam `acceptedAnswers` je prázdny. Číslo odpovede nie je v žiadnom texte pred vyriešením úlohy (karta, poznámka, úloha, nápovedy, popisy pre čítačku) ani v názvoch súborov, id a kľúčoch. Scéna nedáva číslicu.
+- **Priebeh:**
+  1. **Karta miesta:** „Ďalšie miesto: Gotická veža“, cesta z kruhu parkom (asi päťsto metrov, približne sedem minút) a orientačný bod (kamenná veža s ostrými oblúkmi, dá sa postaviť pod ňu), „Otvoriť v mapách“ a „Som pri veži“. Pevný odkaz (`mapsUrl`): OpenStreetMap so špendlíkom priamo na veži (48.134036, 17.113943, stred obrysu veže v OpenStreetMap), priblíženie 18. Mapa kreslí obrys veže ako kruh a ukazuje jej názov; počet oblúkov neprezradí.
+  2. **Pátračova poznámka**, potom **úloha** o oblúkových otvoroch v spodnej časti veže s 3 nápovedami (−5, −5, −10). Porovnanie cez odtlačok, bez tolerancie preklepov; tretia nápoveda má tlačidlo „Prečítať ďalšiu poznámku“.
+  3. **Mini hra „Kružba“** (`components/minigames/TraceryGame.tsx`, herné jadro `engine/minigames/tracery.ts`, typ `tracery` v spoločnom ráme `MiniGame.tsx`):
+     - Kruhové gotické okno v tmavom kameni s tromi sústrednými kamennými prstencami. Na každom sú výrezy v tvare štvorlístka (architektonický ornament, štyri prekrývajúce sa kruhy okolo stredného); hlavný výrez má zlatý krúžok a zlatú bodku na okraji (nielen farba). Hore je pevná zlatá značka lúča.
+     - Cieľ: hlavný výrez každého prstenca pod značkou. Ťuknutie aj ťah po prstenci ho otočí o jeden krok v smere hodinových ručičiek.
+     - **Prepojenie:** otočenie vonkajšieho prstenca pohne aj stredným, otočenie stredného aj vnútorným, vnútorný sa otáča sám. Každé otočenie sa dá vrátiť, takže z každého stavu sa dá dostať do každého a mŕtvy stav nevznikne. Najkratšie riešenie: zarovnať vonkajší, potom stredný, nakoniec vnútorný. Štart z dát je 8 ťahov od riešenia (test prejde všetky stavy, BFS).
+     - Tlačidlo „Späť o krok“ vráti posledné otočenie; zoznam otočení sa ukladá (najviac 60), takže funguje aj po F5.
+     - Pre čítačku a klávesnicu sú tlačidlá prstencov so stavom („Prstenec 1, poloha 3 z …, výrez nie je pod značkou“), šípky vyberú prstenec, medzerník ho otočí; stav „Zarovnané: x z 3 prstencov“ je vidno aj ho čítačka oznámi. Pri vypnutých animáciách sa prstenec otočí bez prechodu.
+     - 3 nápovedy zadarmo; preskočenie −10 bodov s vetou z dát; pre čítačku bez pokuty. Po zarovnaní „Kružba je zarovnaná.“ 1,8 s, potom sa História spustí sama.
+  4. **História miesta:** text od Miloša (horná časť veže z Františkánskeho kostola, zemetrasenie, novogotická časť vysvätená 16. mája 1897, záhradný altánok), bez roku presunu.
+  5. **Lúč a Tieňová doska IV** (obrad `keyRitual` typu `beam`, predstavenie `components/chapter-two/TowerArt.tsx`; Web Animations, iba priehľadnosť a transform, bez filtrov; asi 8,2 s):
+     - Tmavá kamenná stena → zjaví sa okno so zarovnanými prstencami → lúč svetla prejde oknom a dopadne na stenu ako svetlý štvorlístok → pod ním sa v kameni otvorí vodorovná škára → zo škáry sa nahor vysunie Tieňová doska IV → pomalé priblíženie na dosku (2,3-násobok). Až potom text Histórie a „Pokračovať“.
+     - **Doska IV sa zapíše do Inventára hneď na začiatku Histórie** (udalosť `keyUsed`, iba raz), aj po preskočení mini hry. Preto F5 alebo návrat do scény (aj po „Menu“) ukáže hneď koniec a nič sa nezdvojí.
+     - Značka predstavenia `beam:` ako pri pečati: iba po skutočnom F5, zmaže sa po konci aj pri odchode zo scény. Ťuknutie na obrázok po 1,5 s skočí na koniec; pre čítačku jedno tlačidlo „Ukázať dosku“; pri vypnutých animáciách hneď koniec; `?ladenie=1` ukáže riadok so stavom.
+     - Silueta veže na doske IV je kresba `docs/nahlady/doska-iv-silueta.svg` (Claude pre Mysterium, bez bloku C2PA), dráha v `components/items/towerSilhouette.ts`, kreslená v spoločnom `ShadowPlateArt.tsx` (výrez `tower`). Dosky I až III sa nezmenili (test porovnáva ich kresbu).
+  6. „Pokračovať“: dočasná karta „Ďalšie miesto: pripravujeme“ (bez názvu miesta).
+- **Zvuky:** 5 pripravených miest (2 v mini hre, 3 pri lúči), spolu 48 zvukov.
+- **Staré uloženie** na dočasnej karte po scéne 5 sa presunie na kartu Gotickej veže.
 
 ### Testy
 

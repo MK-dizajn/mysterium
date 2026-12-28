@@ -44,6 +44,12 @@ export type SoundId =
   | "seal-wax-pour"
   | "seal-press"
   | "seal-lift"
+  // Kružba a lúč (kapitola II, scéna 6): otočenie prstenca, zarovnanie, lúč, škára, doska.
+  | "tracery-turn"
+  | "tracery-aligned"
+  | "tower-beam"
+  | "tower-slit-open"
+  | "tower-plate-slide"
   // Zámky truhlice (úprava 4, krok T2).
   | "chest-dial-click"
   | "chest-lock-open"
@@ -137,6 +143,12 @@ const sounds: Record<SoundId, SoundConfig> = {
   "seal-wax-pour": { src: "/sounds/seal-wax-pour.mp3", volume: 0.5, ready: false },
   "seal-press": { src: "/sounds/seal-press.mp3", volume: 0.6, ready: false },
   "seal-lift": { src: "/sounds/seal-lift.mp3", volume: 0.5, ready: false },
+  // Kapitola II, scéna 6 (28. 12. 2026): Kružba a lúč s doskou IV, iba pripravené miesta.
+  "tracery-turn": { src: "/sounds/tracery-turn.mp3", volume: 0.4, ready: false },
+  "tracery-aligned": { src: "/sounds/tracery-aligned.mp3", volume: 0.6, ready: false },
+  "tower-beam": { src: "/sounds/tower-beam.mp3", volume: 0.5, ready: false },
+  "tower-slit-open": { src: "/sounds/tower-slit-open.mp3", volume: 0.6, ready: false },
+  "tower-plate-slide": { src: "/sounds/tower-plate-slide.mp3", volume: 0.5, ready: false },
   // Truhlica vo finále (3D aj 2D).
   "chest-dial-click": { src: "/sounds/chest-dial-click.mp3", volume: 0.4 },
   "chest-lock-open": { src: "/sounds/chest-lock-open.mp3", volume: 0.7 },

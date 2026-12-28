@@ -25,6 +25,9 @@ import {
   createStarMapState,
   isValidStarMapState,
   isStarMapSolved,
+  createTraceryState,
+  isValidTraceryState,
+  isTracerySolved,
 } from "../../engine";
 import { soundManager } from "../../lib/soundManager";
 import { ActionButton } from "../ui/ActionButton";
@@ -37,6 +40,7 @@ import { SecretInkGame } from "./SecretInkGame";
 import { SlidingPuzzleGame } from "./SlidingPuzzleGame";
 import { StageLightsGame } from "./StageLightsGame";
 import { StarMapGame } from "./StarMapGame";
+import { TraceryGame } from "./TraceryGame";
 import { SecretCompartment, type CompartmentToothArt } from "./SecretCompartment";
 
 type MiniGameProps = {
@@ -95,6 +99,11 @@ function getInitialValues(spec: MiniGameSpec, saved?: number[]) {
 
   if (spec.type === "starMap") {
     return isValidStarMapState(saved, spec) ? saved : createStarMapState(spec);
+  }
+
+  if (spec.type === "tracery") {
+    // Poškodený uložený stav: prstence v začiatočnej polohe z dát.
+    return isValidTraceryState(saved, spec) ? saved : createTraceryState(spec);
   }
 
   return saved ?? createDateDialsState(spec);
@@ -188,7 +197,8 @@ export function MiniGame({
     (spec.type === "stageLights" && isStageLightsSolved(values)) ||
     (spec.type === "fountainPipes" && isFountainPipesSolved(spec, values)) ||
     (spec.type === "bridgeCables" && isBridgeCablesSolved(spec, values)) ||
-    (spec.type === "starMap" && isStarMapSolved(spec, values));
+    (spec.type === "starMap" && isStarMapSolved(spec, values)) ||
+    (spec.type === "tracery" && isTracerySolved(spec, values));
 
   return (
     <div data-minigame className="w-full" onPointerDown={registerActivity} onKeyDown={registerActivity}>
@@ -307,6 +317,18 @@ export function MiniGame({
         />
       )}
 
+      {phase === "play" && spec.type === "tracery" && (
+        <TraceryGame
+          spec={spec}
+          values={values}
+          onChange={(next) => {
+            setValues(next);
+            save({ values: next });
+          }}
+          onSolved={() => finish({ skipped: false })}
+        />
+      )}
+
       <div aria-live="polite" className="w-full">
         {spec.hints.slice(0, hintsRead).map((hint, index) => (
           <p
@@ -330,7 +352,7 @@ export function MiniGame({
             Preskočiť túto hru?
           </p>
           <p className="mt-1 text-sm leading-6 text-slate-300">
-            {spec.type === "stageLights" || spec.type === "bridgeCables" || spec.type === "starMap"
+            {spec.type === "stageLights" || spec.type === "bridgeCables" || spec.type === "starMap" || spec.type === "tracery"
               ? spec.skipText
               : `Číslicu dostaneš, ale strhne sa ${SKIP_PENALTY} bodov.`}
           </p>

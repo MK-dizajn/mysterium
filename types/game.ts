@@ -328,6 +328,41 @@ export type MiniGameSpec = {
       /** Text v potvrdení „Preskočiť“ (hra nedáva číslicu). */
       skipText: string;
     }
+  | {
+      /**
+       * Kružba (kapitola II, scéna 6): kruhové gotické okno so sústrednými
+       * kamennými prstencami (od vonkajšieho po vnútorný). Na každom je hlavný
+       * výrez; cieľ je mať ho na každom prstenci pod pevnou značkou lúča hore.
+       * Ťuknutie otočí prstenec o krok v smere hodinových ručičiek a s ním aj
+       * najbližší vnútornejší prstenec (vnútorný sa otáča sám). Stav sa dá vždy
+       * vyriešiť (test kap2s6 prejde všetky stavy).
+       */
+      type: "tracery";
+      /** Počet polôh prstenca (otočenie o 360 / steps stupňov). */
+      steps: number;
+      /**
+       * Začiatočná poloha každého prstenca od vonkajšieho: o koľko krokov je
+       * hlavný výrez za značkou v smere hodinových ručičiek (0 = pod značkou).
+       */
+      start: number[];
+      /** Popis okna pre čítačku. */
+      boardLabel: string;
+      /**
+       * Stav prstenca pre čítačku: {prstenec}, {poloha}, {polohy} a {stav} sa
+       * nahradia (poloha od 1, 1 = hlavný výrez pod značkou).
+       */
+      ringText: string;
+      /** {stav} v `ringText`: výrez je, alebo nie je pod značkou. */
+      stateLabels: { aligned: string; notAligned: string };
+      /** Stav pre čítačku aj pod oknom: {zarovnane} a {spolu} sa nahradia. */
+      progressText: string;
+      /** Tlačidlo, ktoré vráti posledné otočenie. */
+      undoLabel: string;
+      /** Text po zarovnaní všetkých prstencov. */
+      solvedText: string;
+      /** Text v potvrdení „Preskočiť“ (hra nedáva číslicu). */
+      skipText: string;
+    }
 );
 
 /** Poloha poľa mriežky s rúrami (riadok zhora, stĺpec zľava, od 0). */
@@ -409,8 +444,8 @@ export type ShadowPlateView = {
   art: "shadowPlate";
   /** Rímske číslo na doske (I až V). */
   numeral: string;
-  /** Silueta vo výreze (zástupná kresba); bez nej je výrez tmavý. */
-  cutout?: "fountain" | "bridge";
+  /** Silueta vo výreze (zástupná kresba alebo silueta veže); bez nej je výrez tmavý. */
+  cutout?: "fountain" | "bridge" | "tower";
   /** Symbol vyrytý na okraji dosky. */
   rimSymbol?: "fish";
   /** Popis obrázka pre čítačku obrazovky. */
@@ -816,9 +851,11 @@ export type SceneKeyRitual = {
   /**
    * Druh obradu a kresby: minca do výklenku fontány (predvolené), lanovka na
    * moste, alebo pečať (Sad Janka Kráľa: vosk na starom liste, pečatidlo, otlačok
-   * s číslicou; samo, bez tlačidla).
+   * s číslicou; samo, bez tlačidla), alebo lúč (Gotická veža: svetlo prejde
+   * kružbou, na stene svetlý štvorlístok, zo škáry sa vysunie doska; samo, bez
+   * tlačidla, doska sa zapíše hneď na začiatku).
    */
-  kind?: "coin" | "cableCar" | "seal";
+  kind?: "coin" | "cableCar" | "seal" | "beam";
   /** Pečať: veta pre čítačku po odhalení číslice ({cislica} sa nahradí číslicou z dát). */
   revealText?: string;
   /** Druhé tlačidlo lanovky (západka kapsuly), keď kapsula dorazí. */
@@ -875,7 +912,7 @@ export type CodeSymbol = {
 
 /** Kreslený obrázok scény (v kóde, bez čísel), alebo obrázok fontány (kapitola II, scéna 2). */
 export type SceneImage = {
-  art: "stageLights" | "fountain" | "bridge" | "seal";
+  art: "stageLights" | "fountain" | "bridge" | "seal" | "tower";
   /** Popis obrázka pre čítačku obrazovky. */
   alt: string;
 };
