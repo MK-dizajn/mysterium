@@ -113,6 +113,23 @@ export function tapNonogramCell(
   return [...cells.map((cell, cellIndex) => (cellIndex === index ? next : cell)), 0];
 }
 
+/** Mriežka bez vyfarbených políčok aj bez krížikov („Začať odznova“ je vtedy neaktívne). */
+export function isNonogramGridEmpty(spec: NonogramSpec, values: number[]): boolean {
+  return getNonogramCells(spec, values).every((cell) => cell === NONOGRAM_EMPTY);
+}
+
+/**
+ * „Začať odznova“: vymaže vyfarbené políčka aj krížiky (bez trestu, nápovedy
+ * sa nemenia). Vyriešenú hru nemení.
+ */
+export function clearNonogram(spec: NonogramSpec, values: number[]): number[] {
+  if (isNonogramSolved(spec, values)) {
+    return values;
+  }
+
+  return createNonogramState(spec);
+}
+
 /** Vyfarbené políčka hráča presne zodpovedajú riešeniu (krížiky = prázdne). */
 export function isNonogramPatternCorrect(spec: NonogramSpec, values: number[]): boolean {
   const cells = getNonogramCells(spec, values);

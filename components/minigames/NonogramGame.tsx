@@ -6,9 +6,11 @@ import {
   NONOGRAM_CROSS,
   NONOGRAM_FILLED,
   checkNonogram,
+  clearNonogram,
   getNonogramCells,
   getNonogramClues,
   getNonogramSize,
+  isNonogramGridEmpty,
   isNonogramLineSatisfied,
   isNonogramSolved,
   tapNonogramCell,
@@ -44,7 +46,8 @@ function fill(template: string, values: Record<string, string | number>) {
  * patria riadkom, čísla hore stĺpcom; keď rad sedí so svojimi číslami, čísla
  * zosvetlejú. Ťuknutie podľa prepínača: „Vyfarbiť“ (prázdne → vyfarbené →
  * krížik → prázdne) alebo „Krížik“. „Skontrolovať“ bez trestu; po správnom
- * vzore krátka veta a asi po 1,8 s hra sama pokračuje.
+ * vzore krátka veta a asi po 1,8 s hra sama pokračuje. „Začať odznova“ vymaže
+ * políčka aj krížiky bez trestu (pri prázdnej mriežke je neaktívne).
  *
  * Na úzkom mobile je mriežka širšia ako karta (316 px, políčka 40 px), preto
  * je vycentrovaná na šírku obrazovky; stránka sa do strán neposúva.
@@ -62,6 +65,7 @@ export function NonogramGame({ spec, values, onChange, onSolved }: NonogramGameP
   const onSolvedRef = useRef(onSolved);
   const gridRef = useRef<HTMLDivElement>(null);
   const isSolved = stage === "solved";
+  const isEmpty = isNonogramGridEmpty(spec, values);
   const boardWidth = ROW_CLUE_PX + cols * NONOGRAM_CELL_PX;
 
   useEffect(() => {
@@ -126,6 +130,18 @@ export function NonogramGame({ spec, values, onChange, onSolved }: NonogramGameP
 
     soundManager.play("nonogram-wrong");
     setMessage(spec.wrongText);
+  }
+
+  // „Začať odznova“: bez trestu, nápovedy sa nemenia. Tlačidlo sa potom vypne,
+  // preto výber prejde na prvé políčko (klávesnica a čítačka ho nestratia).
+  function reset() {
+    if (isSolved || isEmpty) {
+      return;
+    }
+
+    onChange(clearNonogram(spec, values));
+    setMessage(spec.resetDoneText);
+    focusCell(0);
   }
 
   function focusCell(index: number) {
@@ -290,15 +306,27 @@ export function NonogramGame({ spec, values, onChange, onSolved }: NonogramGameP
         </p>
       )}
 
+      {/* Vedľa seba; keď sa nezmestia (úzky mobil), „Začať odznova“ sa zalomí pod „Skontrolovať“. */}
       {!isSolved && (
-        <button
-          type="button"
-          data-nonogram-check
-          onClick={check}
-          className="mt-3 min-h-12 w-full rounded-2xl border border-amber-300/60 bg-amber-300/15 px-5 py-3 text-sm font-black uppercase tracking-[0.1em] text-amber-100 outline-none transition focus-visible:ring-2 focus-visible:ring-amber-300"
-        >
-          {spec.checkLabel}
-        </button>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button
+            type="button"
+            data-nonogram-check
+            onClick={check}
+            className="min-h-12 flex-[3_1_9.5rem] rounded-2xl border border-amber-300/60 bg-amber-300/15 px-3 py-3 text-sm font-black uppercase tracking-[0.06em] text-amber-100 outline-none transition focus-visible:ring-2 focus-visible:ring-amber-300"
+          >
+            {spec.checkLabel}
+          </button>
+          <button
+            type="button"
+            data-nonogram-reset
+            onClick={reset}
+            disabled={isEmpty}
+            className="min-h-11 flex-[1_1_7.5rem] rounded-2xl border border-slate-600/60 bg-transparent px-2.5 text-[13px] font-bold text-slate-300 outline-none transition focus-visible:ring-2 focus-visible:ring-amber-300 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            {spec.resetLabel}
+          </button>
+        </div>
       )}
 
       <p data-nonogram-status role="status" aria-live="polite" className="sr-only">

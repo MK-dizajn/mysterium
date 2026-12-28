@@ -968,6 +968,8 @@ export const chapterTwo: Chapter = {
           crossLabel: "Krížik",
           checkLabel: "Skontrolovať",
           wrongText: "Ešte to nesedí. Porovnaj čísla pri riadkoch a stĺpcoch.",
+          resetLabel: "Začať odznova",
+          resetDoneText: "Mriežka je vymazaná",
           solvedText: "Znak je hotový.",
           skipText: "Pokračuješ rovno k histórii miesta, ale strhne sa 10 bodov.",
         },

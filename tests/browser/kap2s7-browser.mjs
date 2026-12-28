@@ -3,11 +3,11 @@
 // veta o bezpečnosti, OpenStreetMap so špendlíkom na plošine) → pátračova poznámka → úloha (zlá odpoveď,
 // políčko „Je hmla a most nevidím“: kresba až po zaškrtnutí, nápovedy počas zaškrtnutia zadarmo, F5,
 // odškrtnutie) → odpoveď (test ju nepozná, skúša písmená proti odtlačku z dát) → mini hra „Pixelový
-// znak“ (ťuknutie, prepínač „Vyfarbiť / Krížik“, klávesnica, zlá kontrola, nápovedy, F5, vyriešenie
+// znak“ (ťuknutie, prepínač „Vyfarbiť / Krížik“, klávesnica, zlá kontrola, nápovedy, „Začať odznova“, F5, vyriešenie
 // prstom) → po vyriešení sama História → znak na moste a symbol do Zápisníka (hneď na začiatku, F5 a
 // „Menu“ počas predstavenia) → Inventár (Zápisník symbolov: 3 symboly) → dočasná karta.
 // Ďalšie priechody: preskočenie s pokutou a ťuknutie na obrázok, čítačka a jedno tlačidlo, 320 px
-// (mriežka cez celú šírku, stránka sa neposúva do strán, tlačidlá nie sú zakryté).
+// (mriežka cez celú šírku, stránka sa neposúva do strán, tlačidlá nie sú zakryté ani sa neprekrývajú).
 const { pathToFileURL } = await import("node:url");
 const { join } = await import("node:path");
 const { createHash } = await import("node:crypto");
@@ -185,6 +185,9 @@ check("mini hra: úvod, mriežka 7 × 6, políčka 40 px, čísla podľa karty",
 check("prepínač „Vyfarbiť / Krížik“ (Vyfarbiť zapnuté), čísla a políčka pre čítačku", JSON.stringify(ng.modes) === JSON.stringify(["Vyfarbiť:true", "Krížik:false"]) && ng.label0 === "Riadok 1, stĺpec 1, prázdne" && ng.srClues?.includes("Riadok 3: prázdny") && ng.srClues.includes("Stĺpec 1: 2 1 1"), JSON.stringify(ng));
 check("mini hra: rozloženie (360 px), mriežka celá na obrazovke, odpoveď nikde", await layoutOk(360) && ng.board.l >= 0 && ng.board.r <= 360 && await answerHidden());
 await shot("5-mini-hra");
+const resetInfo = () => evaluate(`(() => { const b = document.querySelector('[data-nonogram-reset]'); const c = document.querySelector('[data-nonogram-check]'); if (!b) return null; const r = b.getBoundingClientRect(), rc = c.getBoundingClientRect(); return { text: b.textContent.trim(), disabled: b.disabled, h: Math.round(r.height), checkH: Math.round(rc.height), sameRow: Math.abs(r.top - rc.top) < 2 && r.left >= rc.right, oneLine: b.scrollWidth <= b.clientWidth && c.scrollWidth <= c.clientWidth, row: b.parentElement.clientWidth, natural: [c, b].map(e => { const k = e.cloneNode(true); k.style.cssText = 'position:absolute;visibility:hidden;width:max-content;flex:none'; e.parentElement.appendChild(k); const w = Math.round(k.getBoundingClientRect().width); k.remove(); return w; }) }; })()`);
+const r0 = await resetInfo();
+check("„Začať odznova“ vedľa „Skontrolovať“ (360 px), pri prázdnej mriežke neaktívne, aspoň 40 px", r0?.text === spec.resetLabel && r0.disabled === true && r0.h >= 40 && r0.h <= 52 && r0.checkH <= 52 && r0.oneLine && r0.sameRow, JSON.stringify(r0));
 await tapCell(8);
 const c1 = (await cells())[8];
 await tapCell(8);
@@ -216,6 +219,20 @@ check("3 nápovedy zadarmo podľa karty, potom „Preskočiť (−10 bodov)“",
 await click("Preskočiť (−10 bodov)", 600);
 check("potvrdenie preskočenia: veta z dát", (await bodyText()).includes(spec.skipText));
 await click("Späť k hre", 600);
+// „Začať odznova“ po otvorených nápovedách: vymaže políčka aj krížiky, body a nápovedy bez zmeny
+const beforeReset = await saved();
+const filledBefore = (await cells()).filter(v => v !== 0).length;
+check("pred vymazaním: vyfarbené aj krížik, tlačidlo aktívne", filledBefore >= 2 && (await cells()).includes(1) && (await cells()).includes(2) && (await resetInfo())?.disabled === false, JSON.stringify(await cells()));
+await touchTap("[data-nonogram-reset]", 500);
+ng = await nono();
+const afterReset = await saved();
+check("„Začať odznova“: mriežka prázdna (aj krížiky), uložené, hláška „nesedí“ zmizla", (await cells()).every(v => v === 0) && afterReset?.minigameState?.[MG]?.values?.length === N + 1 && afterReset.minigameState[MG].values.every(v => v === 0) && ng.result === null && ng.stage === "play", JSON.stringify(ng));
+check("„Začať odznova“: body a otvorené nápovedy bez zmeny, „Preskočiť“ ostalo", afterReset.score === beforeReset.score && afterReset.minigameState[MG].hintsRead === 3 && await (async () => { const now = await bodyText(); return spec.hints.every(h => now.includes(h)); })() && await evaluate(`!!${btn("Preskočiť (−10 bodov)")}`));
+check("„Začať odznova“: čítačke „Mriežka je vymazaná“, výber na prvom políčku, tlačidlo neaktívne", ng.status === spec.resetDoneText && (await evaluate(`document.activeElement?.dataset?.nonogramCell ?? null`)) === "0" && (await resetInfo())?.disabled === true, JSON.stringify({ status: ng.status }));
+check("neaktívne tlačidlo nič nespraví", !(await clickSel("[data-nonogram-reset]", 300)) && (await saved()).score === beforeReset.score);
+await evaluate(`document.activeElement?.blur(); true`);
+await tapCell(9);
+check("po vymazaní sa dá hneď hrať", (await cells())[9] === 1 && (await resetInfo())?.disabled === false);
 const beforeF5 = await values();
 check("F5 v mini hre: mriežka a nápovedy ostali", await reloadF5() && await has(`[data-scene-minigame="${MG}"]`) && JSON.stringify(await values()) === JSON.stringify(beforeF5) && JSON.stringify(await cells()) === JSON.stringify(beforeF5.slice(0, N)) && (await saved())?.minigameState?.[MG]?.hintsRead === 3);
 await shot("6-rozpracovane");
@@ -341,9 +358,10 @@ await shot("320-hmla");
 check("320: mini hra", await loadSave(solvedSave) && await has(`[data-scene-minigame="${MG}"]`));
 for (let i = 0; i < 3; i++) await click("Nápoveda", 400);
 ng = await nono();
-const geo = await evaluate(`(() => { const b = document.querySelector('[data-nonogram-board]').getBoundingClientRect(); const r = e => { const x = e.getBoundingClientRect(); return { l: x.left, r: x.right, t: x.top, b: x.bottom }; }; const check = r(document.querySelector('[data-nonogram-check]')); const skip = [...document.querySelectorAll('main button')].find(x => x.textContent.trim() === 'Preskočiť (−10 bodov)'); const modes = r(document.querySelector('[data-nonogram-mode="fill"]').parentElement); const cellsIn = [...document.querySelectorAll('[data-nonogram-cell]')].every(c => { const x = c.getBoundingClientRect(); return x.left >= 0 && x.right <= 320 && Math.round(x.width) === 40; }); const overlaps = o => !(o.b <= b.top || o.t >= b.bottom); return { boardL: b.left, boardR: b.right, cellsIn, check, skip: skip ? r(skip) : null, checkFree: !overlaps(check) && check.l >= 0 && check.r <= 320, skipFree: skip ? !overlaps(r(skip)) && r(skip).l >= 0 && r(skip).r <= 320 : false, modesFree: !overlaps(modes), scrollW: document.documentElement.scrollWidth, bodyW: document.body.scrollWidth }; })()`);
+const geo = await evaluate(`(() => { const b = document.querySelector('[data-nonogram-board]').getBoundingClientRect(); const r = e => { const x = e.getBoundingClientRect(); return { l: x.left, r: x.right, t: x.top, b: x.bottom }; }; const check = r(document.querySelector('[data-nonogram-check]')); const skip = [...document.querySelectorAll('main button')].find(x => x.textContent.trim() === 'Preskočiť (−10 bodov)'); const modes = r(document.querySelector('[data-nonogram-mode="fill"]').parentElement); const reset = r(document.querySelector('[data-nonogram-reset]')); const hit = (p, q) => p.l < q.r && q.l < p.r && p.t < q.b && q.t < p.b; const cellsIn = [...document.querySelectorAll('[data-nonogram-cell]')].every(c => { const x = c.getBoundingClientRect(); return x.left >= 0 && x.right <= 320 && Math.round(x.width) === 40; }); const overlaps = o => !(o.b <= b.top || o.t >= b.bottom); return { boardL: b.left, boardR: b.right, cellsIn, check, skip: skip ? r(skip) : null, checkFree: !overlaps(check) && check.l >= 0 && check.r <= 320, skipFree: skip ? !overlaps(r(skip)) && r(skip).l >= 0 && r(skip).r <= 320 : false, modesFree: !overlaps(modes), reset, resetFree: !overlaps(reset) && reset.l >= 0 && reset.r <= 320 && reset.b - reset.t >= 40 && !hit(reset, check) && (skip ? !hit(reset, r(skip)) : false), scrollW: document.documentElement.scrollWidth, bodyW: document.body.scrollWidth }; })()`);
 check("320: mriežka cez celú šírku (316 px), všetky políčka 40 px na obrazovke, stránka sa neposúva do strán", ng.board.w === 316 && geo.boardL >= 0 && geo.boardR <= 320 && geo.cellsIn && geo.scrollW <= 320 && geo.bodyW <= 320 && await layoutOk(320), JSON.stringify({ board: ng.board, geo }));
 check("320: mriežka nezakryje „Skontrolovať“, „Preskočiť“ ani prepínač", geo.checkFree && geo.skipFree && geo.modesFree, JSON.stringify(geo));
+check("320: „Začať odznova“ celé na obrazovke, aspoň 40 px, neprekrýva mriežku, „Skontrolovať“ ani „Preskočiť“", geo.resetFree, JSON.stringify({ reset: geo.reset, check: geo.check, skip: geo.skip }));
 const scrolledSideways = await evaluate(`(() => { window.scrollTo(200, window.scrollY); const x = window.scrollX; window.scrollTo(0, window.scrollY); return x; })()`);
 check("320: stránku sa nedá posunúť do strán", scrolledSideways === 0, String(scrolledSideways));
 await evaluate(`document.querySelector('[data-nonogram-board]')?.scrollIntoView({ block: 'center' }); true`); await sleep(200);

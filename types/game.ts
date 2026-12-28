@@ -391,6 +391,9 @@ export type MiniGameSpec = {
       /** Tlačidlo kontroly a hláška pri nesprávnom vzore (bez trestu). */
       checkLabel: string;
       wrongText: string;
+      /** Tlačidlo „Začať odznova“ (vymaže políčka aj krížiky, bez trestu) a ohlásenie pre čítačku. */
+      resetLabel: string;
+      resetDoneText: string;
       /** Text po správnej kontrole. */
       solvedText: string;
       /** Text v potvrdení „Preskočiť“ (hra nedáva číslicu). */
