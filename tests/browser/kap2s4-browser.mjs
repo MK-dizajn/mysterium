@@ -372,6 +372,14 @@ if (!reduced) {
   const r2 = await ritual(), l2 = await lights(), dbg2 = await debugLine();
   check("druhý prechod v tej istej karte (bez F5): predstavenie znova od tmy, nie pri západke", markerBefore && r2.phase === "show" && r2.capsule === "top" && l2.shade > 0.55 && l2.first < 0.05 && dbg2?.includes("krok: show"), JSON.stringify({ markerBefore, phase: r2.phase, shade: l2.shade, dbg2 }));
   await shot("14-druhy-prechod-tma");
+  // odchod cez „Menu“ počas predstavenia, F5 v menu, návrat „Pokračovať“: predstavenie od tmy
+  await sleep(1200);
+  await clickSel("[data-game-menu]", 1200);
+  const markerAfterMenu = await evaluate(`sessionStorage.getItem('mysterium-seen-shows')?.includes('cable-car:${S4}') ?? false`);
+  await reloadF5();
+  await click("Pokračovať v kapitole II", 600);
+  const r3 = await ritual(), l3 = await lights();
+  check("Menu počas predstavenia, F5 v menu, „Pokračovať“: značka zmazaná, predstavenie od tmy, nie pri západke", !markerAfterMenu && r3.phase === "show" && r3.capsule === "top" && l3.shade > 0.55, JSON.stringify({ markerAfterMenu, phase: r3.phase, shade: l3.shade }));
   // starý tvar značky (zoznam mien, ako na mobile pred opravou): nepoužije sa
   await clickSel("[data-game-menu]", 1200);
   await evaluate(`sessionStorage.setItem('mysterium-seen-shows', JSON.stringify(['cable-car:${S4}'])); true`);

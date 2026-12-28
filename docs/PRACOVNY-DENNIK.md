@@ -8312,3 +8312,11 @@ Odpoveď úlohy dodal Miloš počas kódovania. Prvé dve správy obsahovali iba
 - **Číslica:** overené testom `kap2s5`. Nerovná sa odpovedi ani žiadnemu samostatnému číslu v textoch scény (aj slovom, napr. „štyri“).
 - **Značky predstavení po F5:** značku zapisujú iba lanovka (scéna 4) a pečať (scéna 5). Po konci sa zmaže (overené testami `kap2s4` a `kap2s5`). Obrad s mincou (scéna 2) značku nepoužíva: vloženie mince sa hneď zapíše do uloženia, F5 ukáže koniec. Našiel som jeden okrajový prípad (iba čítaním kódu, nevyskúšaný): keď hráč odíde z predstavenia cez „Menu“, značka ostane. Ak potom obnoví stránku mimo scény a vráti sa „Pokračovať“, predstavenie preskočí na koniec. Necháva sa na samostatný commit.
 - Testy po oprave: typecheck OK, Node 53 z 53 OK, build OK, prehliadač `kap2s5` a `kap2s4` (oba režimy) OK.
+- Commitnuté ako `d985f5e`.
+
+## 28. 12. 2026 – Značka predstavenia po odchode cez „Menu“ (samostatný commit)
+
+- **Najprv vyskúšané:** do testov `kap2s4` a `kap2s5` v prehliadači pribudol prípad: počas predstavenia ťuk na „Menu“, F5 v menu, návrat „Pokračovať v kapitole II“. Pred opravou `kap2s5` zlyhal: značka po „Menu“ ostala a pečatenie skočilo rovno na koniec. Chyba sa teda potvrdila.
+- **Oprava** (`components/screens/HistoryScreen.tsx`): keď sa obrazovka Histórie s predstavením odpojí (odchod zo scény, napr. cez „Menu“), značka sa zmaže. Pri F5 počas predstavenia sa obrazovka neodpája, takže značka ostane a nová stránka ukáže koniec ako doteraz.
+- `docs/MECHANIKY-SUPIS.md`: jedna veta pri lanovke (platí aj pre pečatenie).
+- Testy: typecheck, lint zmeneného súboru a build OK, Node 53 z 53 OK. Prehliadač (port 3100) po oprave: `kap2s5` a `kap2s4` v oboch režimoch, S1, `kap2s2` a `kap2s3` OK (v nich aj F5 počas predstavenia s koncovým stavom a značka po skutočnom F5). Celú sériu som nespúšťal.

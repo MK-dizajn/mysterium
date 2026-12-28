@@ -346,6 +346,14 @@ if (!reduced) {
   await click("Pokračovať v kapitole II", 600);
   const r2 = await seal();
   check("druhý prechod v tej istej karte (bez F5): pečatenie znova od tmy, číslica ešte nie", markerBefore && r2.phase === "show" && r2.letter < 0.5 && await digitAbsent(), JSON.stringify({ markerBefore, r2 }));
+  // odchod cez „Menu“ počas pečatenia, F5 v menu, návrat „Pokračovať“: pečatenie od tmy
+  await sleep(1200);
+  await clickSel("[data-game-menu]", 1200);
+  const markerAfterMenu = await evaluate(`sessionStorage.getItem('mysterium-seen-shows')?.includes('seal:${S5}') ?? false`);
+  await reloadF5();
+  await click("Pokračovať v kapitole II", 600);
+  const r3 = await seal();
+  check("Menu počas pečatenia, F5 v menu, „Pokračovať“: značka zmazaná, pečatenie od tmy, číslica ešte nie", !markerAfterMenu && r3.phase === "show" && r3.letter < 0.5 && await digitAbsent(), JSON.stringify({ markerAfterMenu, phase: r3.phase, letter: r3.letter }));
 }
 await send("Page.navigate", { url: appUrl }); await sleep(2500);
 

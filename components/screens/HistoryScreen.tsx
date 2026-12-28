@@ -166,6 +166,17 @@ export function HistoryScreen({
     }
   }, [hasShow, ritualPhase, cableCarShow]);
 
+  // Odchod zo scény počas predstavenia (napr. cez „Menu“): značka sa zmaže, aby
+  // neskoršie F5 mimo scény a „Pokračovať“ nepreskočili predstavenie na koniec.
+  // Pri F5 počas predstavenia sa obrazovka neodpája, značka ostane.
+  useEffect(() => {
+    if (!hasShow) {
+      return;
+    }
+
+    return () => clearShowSeen(cableCarShow);
+  }, [hasShow, cableCarShow]);
+
   // Začiatok predstavenia: prvých asi 1,5 s sa ťuknutia a klávesy nerátajú.
   useEffect(() => {
     if (ritualPhase !== "show") {
