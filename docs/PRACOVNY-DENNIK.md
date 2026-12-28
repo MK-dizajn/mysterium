@@ -8377,3 +8377,9 @@ Odpoveď úlohy dodal Miloš počas kódovania. Prvé dve správy obsahovali iba
 - **Chyba:** prvá číslica od Miloša neprešla testom „číslica sa nerovná číslu z príbehu scény“ (rovnala sa číslu napísanému slovom v texte scény). Miloš vybral inú, tá prešla.
 - **Staré uloženia sa neopravujú** (Miloš rozhodol; hra zatiaľ nemá skutočných hráčov). Predmet sa pri zisku kopíruje do uloženia, takže staré uloženie by ukazovalo starú číslicu. **Po zmene číslice v scéne 5 treba na testovacích zariadeniach vymazať uloženie** (Kapitoly → Kapitola II → „Začať odznova“ → „Áno, začať odznova“; odomknutie kapitoly ostane).
 - **Testy:** typecheck OK, lint OK, build OK, Node 55/55, prehliadač `kap2s5` v troch režimoch (3D, reduced, ?bez3d) OK. Celú sériu som nespúšťal. Testovací server na porte 3100 zastavený.
+- Commitnuté ako `512c45f`.
+
+## 28. 12. 2026 – Koniec testu na mobile
+
+- Miloš potvrdil, že na mobile všetko funguje. Vývojový server je zastavený, žiadne procesy hry nebežia. Z `.env.local` som odstránil adresu doplnenú pre dnešný test; súbor je ako predtým (v gite nie je).
+- Ďalej: návrh scény 8 „Modrý kostolík“ (kresby v `docs/nahlady` čakajú, zatiaľ necommitnuté).
