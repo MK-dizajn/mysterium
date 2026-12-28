@@ -699,7 +699,7 @@ export const chapterTwo: Chapter = {
                   digitText: "V kartuši otlačku je číslica {cislica}.",
                   hint: "V otlačku je ukrytá číslica. Prezri ho pozorne.",
                 },
-                secretCode: "0",
+                secretCode: "8",
               },
             },
           ],

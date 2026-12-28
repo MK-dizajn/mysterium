@@ -8368,3 +8368,12 @@ Odpoveď úlohy dodal Miloš počas kódovania. Prvé dve správy obsahovali iba
 - **Chyba počas testov:** pri šírke 360 px sa tlačidlá nezmestili vedľa seba (potrebovali 312 px, v riadku je 294 px). Oprava: „Skontrolovať“ má menšie okraje a riedenie písma, „Začať odznova“ o pixel menšie písmo; teraz 164 + 114 px. Pri 320 px sa „Začať odznova“ zalomí pod „Skontrolovať“ (aj to je schválené správanie).
 - `docs/MECHANIKY-SUPIS.md`: odstavec o tlačidle.
 - **Testy:** typecheck OK, lint zmenených súborov bez chýb, build OK, Node 55/55 (v `kap2s7` 7 nových kontrol vymazania). Prehliadač `kap2s7` v troch režimoch (3D, reduced, ?bez3d) OK: tlačidlo na začiatku neaktívne, vymazanie po otvorených nápovedách (body, nápovedy aj „Preskočiť“ bez zmeny, ohlásenie, výber na prvom políčku), pri 360 px v jednom riadku, pri 320 px celé na obrazovke, 44 px, neprekrýva mriežku, „Skontrolovať“ ani „Preskočiť“. Snímky pozreté. Celú sériu som nespúšťal. Testovací server na porte 3100 zastavený.
+- Commitnuté ako `022b3f1`.
+
+## 28. 12. 2026 – Scéna 5: číslica v otlačku pečate od Miloša (samostatný commit)
+
+- **Pravidlo od Miloša:** číslice, kódy a odpovede nevymýšľam ja. V scéne 5 som predtým použil vlastnú číslicu; nahradená číslicou, ktorú Miloš napísal do okienka (v texte ju neuvádzam nikde).
+- **Zmena:** iba hodnota číslice v predmete „Otlačok pečate“ (`data/chapter-two.ts`). Číslica nie je uložená ako odtlačok, lebo ju hra kreslí do kartuše; rovnako ako minca v scéne 2 a číslice v kapitole I. Kartuša, veta pre čítačku a zväčšený otlačok v Inventári ju berú z dát. Testy ju berú z dát, v testoch nie je napísaná.
+- **Chyba:** prvá číslica od Miloša neprešla testom „číslica sa nerovná číslu z príbehu scény“ (rovnala sa číslu napísanému slovom v texte scény). Miloš vybral inú, tá prešla.
+- **Staré uloženia sa neopravujú** (Miloš rozhodol; hra zatiaľ nemá skutočných hráčov). Predmet sa pri zisku kopíruje do uloženia, takže staré uloženie by ukazovalo starú číslicu. **Po zmene číslice v scéne 5 treba na testovacích zariadeniach vymazať uloženie** (Kapitoly → Kapitola II → „Začať odznova“ → „Áno, začať odznova“; odomknutie kapitoly ostane).
+- **Testy:** typecheck OK, lint OK, build OK, Node 55/55, prehliadač `kap2s5` v troch režimoch (3D, reduced, ?bez3d) OK. Celú sériu som nespúšťal. Testovací server na porte 3100 zastavený.
